@@ -959,3 +959,29 @@ Extraction:
     Xldo_load_active_1 ... LDENB PGOOD
     Xldo_pgood_4       VIN VSS PGOOD   (not PGOOD2)
 KLayout 0 markers; VIN/VSS/VOUT untouched.
+
+## Top routing batch: VFB, PB, VREF/VREF_SS, EN, ENB, IBIAS, STBY, startup caps
+All routes occupancy-verified before drawing; KLayout full deck 0 markers.
+Extraction (fresh `ldo_top`):
+  VSS  11 pins: all 7 blocks + CIREF/CMODE_D/CPRE_D/CSS bottoms
+  GATE  5: amp, bias, power, CGF_TOP, CM_BOT
+  VFB   3: amp VFB, pgood VFB, CFF_BOT
+  PB    3: amp, bias, pgood
+  EN    3: bias, power, pgood
+  ENB   6: softstart, amp, bias, startup, power, pgood
+  IBIAS 3: bias, CIREF_TOP, load IREF
+  VREF_SS 3: softstart VREF_SS, amp VREF (schematic: amp ref is the ramp), CSS_TOP
+  VREF  2: softstart, pgood
+  STBY  2: bias + amp (load STBY still open)
+  startup CCF/CGFF/SWGC/SWGCC connect to CC/CGF/CSWGC/CSWGCC;
+  BLD is now internal (was wrongly tied to CCF).
+Routing facts fixed this batch:
+  - pgood VSS escape moved x=100.5 -> x=97 (0.03 um overlap with PGOOD).
+  - softstart VSS escape moved x=601 -> x=705 (x=601 crossed the
+    softstart VREF_SS bar at y=216.2, shorting VREF_SS to VSS).
+  - bias VSS escape moved x=795 -> x=797.5 (crossed the IBIAS pin bar).
+  - startup cap routes were 12 um low (drawn before the +12 row shift);
+    pin y updated to the actual labels.
+  - EN pgood riser is m2 through the VFB m3 row at y=174, not m3.
+Still open: load STBY/LDENB/VLOAD (cell-edge escapes needed), amp
+GATE_uq0, top-level port labels for EN/STBY/IBIAS/LDENB, top LVS.

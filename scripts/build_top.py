@@ -64,12 +64,12 @@ def main():
     # band, where the m4 plate is absent (MIMTM.10).
     ROUTES = [
         # net,     cap port          active pin        pin layer, track y, riser x
-        ('CCF',    (709.99, 314.55), (267.25, 236.10), 'm3', 330.0, 267.0),
-        ('CGFF',   (1250.71, 280.41), (267.25, 240.10), 'm3', 326.0, 271.0),
-        ('SWGC',   (1142.77, 190.40), (251.25, 248.10), 'm3', 338.0, 251.0),
-        ('SWGCC',  (755.44, 295.60), (255.25, 244.10), 'm3', 342.0, 255.0),
+        ('CCF',    (709.99, 314.55), (267.25, 248.10), 'm3', 330.0, 267.0),
+        ('CGFF',   (1250.71, 280.41), (267.25, 252.10), 'm3', 326.0, 271.0),
+        ('SWGC',   (1142.77, 190.40), (251.25, 260.10), 'm3', 338.0, 251.0),
+        ('SWGCC',  (755.44, 295.60), (255.25, 256.10), 'm3', 342.0, 255.0),
         ('IREF',   (950.21, 295.60), (94.30, 134.40), 'm2', 346.0, 94.0),
-        ('VREF_SS', (1134.08, 364.42), (356.20, 204.20), 'm2', 350.0, 356.0),
+        ('VREF_SS', (1134.08, 364.42), (356.20, 216.20), 'm2', 350.0, 356.0),
     ]
 
     def cap_route(net, port, pin, pin_layer, ty, rx):
@@ -127,12 +127,18 @@ def main():
     wire(c, 'metal3', (97.0, 154.0), (99.0, 154.0))
     vss_pin(97.0, 154.0); m2v(97.0, 154.0, 145.0)
     via(c, 97.0, 145.0, 'metal2', 'metal3', enc=0.07)
-    # softstart -> y=230 -> x=1025 -> y=145
-    vss_pin(601.0, 193.0); m2v(601.0, 193.0, 230.0)
-    via(c, 601.0, 230.0, 'metal2', 'metal3', enc=0.07)
-    # bias -> y=210 -> x=1025
-    vss_pin(795.0, 187.0); m2v(795.0, 187.0, 210.0)
-    via(c, 795.0, 210.0, 'metal2', 'metal3', enc=0.07)
+    # softstart VSS: its pin bar runs to x=690, so leave at x=705 and
+    # rise to the y=230 stitch.  (x=601 crosses the cell's VREF_SS bar
+    # at y=216.2 - that was a VREF_SS-to-VSS short.)
+    wire(c, 'metal2', (601.0, 193.2), (705.0, 193.2))
+    wire(c, 'metal2', (705.0, 193.2), (705.0, 230.0))
+    via(c, 705.0, 230.0, 'metal2', 'metal3', enc=0.07)
+    # bias VSS: its bottom m3 bar ends at x=795.6; extend it to x=797.5
+    # and rise there (the x=795 riser crossed the cell's IBIAS pin bar).
+    wire(c, 'metal3', (795.0, 187.3), (797.5, 187.3), width=0.6)
+    via(c, 797.5, 187.3, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (797.5, 187.3), (797.5, 210.0))
+    via(c, 797.5, 210.0, 'metal2', 'metal3', enc=0.07)
     # startup -> top segment
     vss_pin(285.0, 244.0); m2v(285.0, 244.0, 270.0)
     via(c, 285.0, 270.0, 'metal2', 'metal3', enc=0.07)
@@ -233,6 +239,7 @@ def main():
     c.label('metal3', 1000.0, 7.6, 1002.0, 8.4, 'GATE', port='GATE')
 
     # ---- ENB strap (power escape raised to y=50, clear of VOUT) --------
+    via(c, 848.65, 45.2, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (849.0, 45.0), (849.0, 50.0), width=0.6)
     wire(c, 'metal3', (849.0, 50.0), (875.0, 50.0), width=0.6)
     via(c, 875.0, 50.0, 'metal2', 'metal3', enc=0.07)
@@ -277,6 +284,101 @@ def main():
     wire(c, 'metal3', (max_, 136.0), (1010.0, 136.0))
     via(c, max_, 136.0, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal2', (max_, 136.0), (max_, 128.0))  # 4 um into the pin stub (pin y=132)
+
+    # ---- VFB net --------------------------------------------------------
+    # pgood VFB pin top (51.8,172.58) -> m3 y=174 channel -> right-edge
+    # column x=1252 -> cap VFB rail y=312.  The error-amp VFB pin
+    # (1001.65,107.2) taps the same column along y=107.2.  Every segment
+    # was verified clear by occ.py before drawing.
+    via(c, 51.8, 172.4, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (51.8, 172.4), (51.8, 174.0), width=0.6)
+    wire(c, 'metal3', (51.8, 174.0), (1249.0, 174.0), width=0.6)
+    wire(c, 'metal3', (1001.65, 107.2), (1249.0, 107.2), width=0.6)
+    via(c, 1249.0, 107.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1249.0, 107.2), (1249.0, 312.0))
+    via(c, 1249.0, 174.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1249.0, 312.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (931.0, 312.0), (1249.0, 312.0), width=0.6)
+
+    # ---- PB net ---------------------------------------------------------
+    # pgood pin -> m3 y=178 -> m2 right-edge column x=1253 (crosses the
+    # m3 rows above/below without vias) -> m3 y=202.5 -> bias PB pin;
+    # the error-amp PB pin taps the column at y=97.2.
+    via(c, 18.3, 172.4, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (18.3, 172.4), (18.3, 178.0), width=0.6)
+    wire(c, 'metal3', (18.3, 178.0), (1253.0, 178.0), width=0.6)
+    via(c, 1253.0, 178.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1253.0, 97.2), (1253.0, 202.5))
+    via(c, 1253.0, 97.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (938.65, 97.2), (1253.0, 97.2), width=0.6)
+    via(c, 1253.0, 202.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (805.8, 202.5), (1253.0, 202.5), width=0.6)
+    via(c, 805.8, 201.1, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (805.8, 201.1), (805.8, 202.5), width=0.6)
+
+    # ---- VREF net -------------------------------------------------------
+    # pgood pin -> m2 jog to x=10 (left of the startup cell) -> m2 column
+    # to the y=276 bus; softstart pin -> m2 riser at x=739.2; error-amp
+    # pin's m2 column ends at y=86.87 -> m3 row to x=1257 -> m2 column up.
+    wire(c, 'metal2', (8.3, 183.4), (10.0, 183.4))
+    wire(c, 'metal2', (10.0, 183.4), (10.0, 276.0))
+    via(c, 10.0, 276.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 739.2, 225.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (739.2, 225.2), (739.2, 276.0))
+    via(c, 739.2, 276.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (10.0, 276.0), (739.2, 276.0), width=0.6)
+    c.label('metal3', 600.0, 275.6, 602.0, 276.4, 'VREF', port='VREF')
+    # The error-amp VREF input is the soft-start ramp (VREF_SS), not the
+    # external VREF: tap the existing VREF_SS m3 track at y=350.
+    via(c, 992.65, 86.87, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (992.65, 86.87), (1257.0, 86.87), width=0.6)
+    via(c, 1257.0, 86.87, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1257.0, 86.87), (1257.0, 350.0))
+    via(c, 1257.0, 350.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1134.08, 350.0), (1257.0, 350.0), width=0.6)
+
+    # ---- EN net ---------------------------------------------------------
+    # pgood pin -> y=176 channel -> m2 column x=1222.5 (crosses the
+    # VSS/VIN/VFB m3 rows) -> m3 y=111.2 -> power pin; bias branch at
+    # x=741 (m2) up to y=202.3.
+    wire(c, 'metal2', (92.8, 172.4), (92.8, 176.0))
+    via(c, 92.8, 176.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (92.8, 176.0), (1222.5, 176.0), width=0.6)
+    via(c, 1222.5, 176.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1222.5, 111.2), (1222.5, 176.0))
+    via(c, 1222.5, 111.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (838.65, 111.2), (1222.5, 111.2), width=0.6)
+    via(c, 838.65, 111.2, 'metal2', 'metal3', enc=0.07)
+    via(c, 741.0, 176.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (741.0, 176.0), (741.0, 202.3))
+    via(c, 741.0, 202.3, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (741.0, 202.3), (749.3, 202.3), width=0.6)
+    wire(c, 'metal3', (749.3, 202.3), (749.3, 201.0), width=0.6)
+
+    # ---- ENB: error-amp and power pins ----------------------------------
+    wire(c, 'metal2', (929.65, 88.5), (929.65, 91.87))
+    via(c, 929.65, 88.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (929.65, 88.5), (1260.0, 88.5), width=0.6)
+    via(c, 1260.0, 88.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1260.0, 88.5), (1260.0, 185.2))
+    via(c, 1260.0, 185.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1230.0, 185.2), (1260.0, 185.2), width=0.6)
+
+    # ---- IBIAS / IREF ---------------------------------------------------
+    wire(c, 'metal2', (791.3, 201.3), (791.3, 346.0))
+    via(c, 791.3, 346.0, 'metal2', 'metal3', enc=0.07)
+
+    # ---- STBY: bias and error-amp (load pin escape still open) ----------
+    via(c, 771.8, 201.1, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (771.8, 201.1), (771.8, 205.5))
+    via(c, 771.8, 205.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (771.8, 205.5), (1264.0, 205.5), width=0.6)
+    via(c, 1264.0, 205.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1264.0, 134.5), (1264.0, 205.5))
+    via(c, 1264.0, 134.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1200.2, 134.5), (1264.0, 134.5), width=0.6)
+    via(c, 1200.2, 134.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1200.2, 121.4), (1200.2, 134.5))
 
     # ---- remaining cap terminals onto net rails -------------------------
     RAILS = {'GATE': 304.0, 'VOUT': 308.0, 'VFB': 312.0,
