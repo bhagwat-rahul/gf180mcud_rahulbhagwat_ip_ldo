@@ -449,3 +449,15 @@ extracts on the same net (`ldo_error_amp_active_3/MODEG`).
 Extraction of `ldo_caps`: **20/20 pins on the intended nets, no shorts**.
 KLayout: **0 markers**.  Still missing: block global straps, schematic
 cap W/L/m updates, top-level LVS/antenna/PEX.
+
+## First top-level LVS run (after cap-schematic retile)
+`run_checks.py lvs ldo_top`: several subcircuits match uniquely
+(8 devices/10 nets, 4/7, 15/15, 4/7) confirming the cap banks and the
+retiled schematic values agree.  Every remaining NET mismatch is a
+global net that has no strap yet, e.g.:
+
+    ldo_softstart_active/VREF_SS  vs  VREF   (VREF not strapped)
+    SWGCC                         vs  EN     (SWGCC not strapped to EN)
+
+So the cap network is correct and the open item is exactly the
+block-to-block VIN/VSS/VOUT/GATE/COMP2/ENB/PGOOD/VFB strap network.
