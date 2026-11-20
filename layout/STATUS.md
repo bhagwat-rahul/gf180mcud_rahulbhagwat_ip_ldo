@@ -938,3 +938,13 @@ Result with the pgood stub at the bar end:
 Both PGOOD halves are now correct on their own named nets; only the
 final physical join between PGOOD (load rail, y=16.8) and PGOOD2 (bar
 end at 100..120,169.18) remains.
+
+## PGOOD join: geometry blocks the obvious routes
+occupancy check of the left-edge link:
+  x=2 riser 16.8..169.18 crosses the VIN band (y=149, x 0.7..1245) and
+  the load rails (36/38) - all m3, so the riser must be m2 over them.
+  y=169.18 row 2..79 blocked by the cell's own m3 pads (x 40.9/48.9/63.8
+  at y 168.2..168.6, 0.28 um below) and a vertical bar at x=5.
+So the join needs an m2 riser on the left plus a short m3 hop into the
+bar at a clear x (between 64 and 79, or from the bar's right end with a
+vertical riser outside the cell's y 152..183 body).
