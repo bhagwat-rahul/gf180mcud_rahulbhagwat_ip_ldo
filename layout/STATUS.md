@@ -461,3 +461,34 @@ global net that has no strap yet, e.g.:
 
 So the cap network is correct and the open item is exactly the
 block-to-block VIN/VSS/VOUT/GATE/COMP2/ENB/PGOOD/VFB strap network.
+
+## Global-net pin table (for the strap pass)
+Current placement; every pin is inside its block, so a top-level wire
+cannot reach it without crossing the block's own m1-m3:
+
+```
+VIN  : load(1,26) power(836,31) error_amp(917,16) pgood(1,140) bias(745,177)
+VSS  : load(1,24) power(842,11) error_amp(917,14) pgood(99,142)
+       startup(285,232) softstart(601,181) bias(795,175)
+VOUT : load(445,0) power(863,29) startup(215,220)
+GATE : power(450,107) error_amp(876,12) error_amp(1030,30) bias(779,189)
+ENB  : power(843,33) error_amp(930,96) pgood(69,160) startup(274,188)
+       softstart(739,201) bias(764,189)
+PGOOD: load(81,46) pgood(100,157)
+VFB  : error_amp(1002,95) pgood(52,160)
+EN   : power(833,99) pgood(93,160) bias(749,190)
+STBY : load(81,44) error_amp(1198,109) bias(772,189)
+PB   : error_amp(939,85) pgood(18,160) bias(806,189)
+VREF : error_amp(993,94) pgood(8,171) softstart(739,213)
+```
+
+Plus the cap-side rails already drawn: VIN y=320, VSS y=324, GATE
+y=304, VOUT y=308, VFB y=312, COMP2/PREG top pins.
+
+**Method needed for the next pass:** the MODEG fix showed the pattern.
+Each active cell must first bring its global pins out to a cell edge
+(top edge preferred) with an m2 stub, exactly as MODEG was moved.  Then
+the top level routes only in the free band y=270..300 and the bottom
+channel, with no wire entering a block.  Doing the straps before the
+per-block pin escapes means every wire has to cross a dense block, which
+is why they are not drawn here.
