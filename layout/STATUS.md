@@ -1073,3 +1073,19 @@ KLayout 0 markers; VIN/VOUT/VSS ports intact.
 Device count now 63 of 68.  Remaining: MSWZ (pfet m=16), MPPRE (m=30),
 RPRE (W=200 L=68.229, two 100-wide halves), MPDIO (W=10 L=1),
 RPRE_D (W=0.8 L=257.311).
+
+## MSWZ zero switch placed (DRC 0)
+16-finger pfet array (W=50 L=0.5) at x=1038..1059, y=160..247.
+Gate -> STBY row; bulk ring + source bus -> COMP; drain bus ->
+COMP2.  Risers at the m3 bus ends (between-finger drops are only
+0.78 um apart, too tight for a 0.4 um via pad); the COMP2 bus was
+extended 1 um right because the array bus ends at x=1058.55.
+Extraction: X0..X16 `COMP2 STBY w_... w_...` (D=COMP2, G=STBY,
+S=COMP, B=COMP) - exactly the reference MSWZ.  KLayout 0 markers.
+
+Device count now 64 of 68.  Remaining: MPPRE (m=30), RPRE (two
+100-wide halves), MPDIO (W=10 L=1), RPRE_D (W=0.8 L=257.311).
+Placement notes: MPPRE 30 fingers at x=1070..1107, y=190..247 (buses
+free at y=160/161); PREG extended down at x=813.13 to a y=190 m3 row;
+RPRE halves stacked at x=1110..1211 (y=184..254 and y=260..330);
+MPDIO/RPRE_D near PREG.

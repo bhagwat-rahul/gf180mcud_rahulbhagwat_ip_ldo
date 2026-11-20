@@ -541,6 +541,26 @@ def main():
     via(c, 1100.0, 279.0, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (980.0, 279.0), (1100.0, 279.0), width=0.6)
 
+    # ---- MSWZ: pfet array 16 x W=50 L=0.5 (zero switch) ----------------
+    c.flatten('arr_p50_l05_n16', 1040.0, 190.0)
+    # gate -> STBY row (the array gate pad is already m2)
+    wire(c, 'metal2', (1039.45, 216.0), (1039.45, 205.5))
+    via(c, 1039.45, 205.5, 'metal2', 'metal3', enc=0.07)
+    # bulk ring + source bus (y=160.2) -> COMP, riser at the bus left end
+    c.rect('metal3', 1038.4, 159.95, 1039.2, 160.75)
+    via(c, 1038.7, 216.6, 'metal1', 'metal2')
+    wire(c, 'metal2', (1038.7, 216.6), (1038.7, 160.2))
+    via(c, 1038.7, 160.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1038.7, 160.2), (1038.7, 292.0))
+    via(c, 1038.7, 292.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1038.7, 292.0), (1189.0, 292.0), width=0.6)
+    # drain bus (y=161.4) -> COMP2; extend the bus right, riser at 1059
+    c.rect('metal3', 1058.40, 161.15, 1059.60, 161.95)
+    via(c, 1059.0, 161.4, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1059.0, 161.4), (1059.0, 305.5))
+    via(c, 1059.0, 305.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1011.0, 305.5), (1059.0, 305.5), width=0.6)
+
     cx0, cy0, cx1, cy1 = bbox('ldo_caps')
     print(f'actives extend to {maxx:.1f} x {maxy:.1f} um')
     print(f'ldo_caps bbox {cx1-cx0:.2f} x {cy1-cy0:.2f} um at ({cx0:.2f},{cy0:.2f})')
