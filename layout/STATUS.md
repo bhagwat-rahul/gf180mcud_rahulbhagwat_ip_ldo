@@ -857,3 +857,17 @@ devices on it).
 
 Fix: start the escape from the MIDDLE of the PGOOD bar, e.g. via at
 (80, 11.0) (bar 72.77..94.70), then m2 up to the y=23.5 corridor.
+
+## PGOOD: the cell + tap method is PROVEN; failure is ldo_top-environment-specific
+Built `layout/pg_test.mag` = `use ldo_pgood` + a parent m3 stub at the
+PGOOD bar's true absolute position (x 94..120, y 11) + a PGOOD2 label.
+Extraction of pg_test:
+    .subckt pg_test PGOOD2
+    Xldo_pgood_0 ... PGOOD2 ...
+So the cell's PGOOD pin connects to a parent m3 tap **in isolation**.
+
+The identical tap in ldo_top (at y=169.18, the same bar) extracts VSS.
+The difference is environmental.  Next step: bisect ldo_top - start with
+only `ldo_pgood` placed at (0,152) plus the stub, confirm PGOOD2, then
+add the other six cells one at a time until the net flips to VSS; that
+identifies the offending cell/shape/label.
