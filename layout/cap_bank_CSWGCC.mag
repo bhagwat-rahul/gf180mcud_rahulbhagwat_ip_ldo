@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1795183534
+timestamp 1795183873
 << mimcap >>
 rect -9370 9170 9130 9250
 rect -9370 -9170 -9290 9170
@@ -114,9 +114,9 @@ rect -1600 48629 -60 48749
 rect 28619 48189 28707 49489
 rect 28263 49089 29063 49489
 << labels >>
-flabel metal5 -1600 48489 -1520 48569 0 FreeSans 700 0 0 0 CSWGCC_TOP
+flabel metal5 -1240 48649 -1160 48729 0 FreeSans 700 0 0 0 CSWGCC_TOP
 port 0 nsew
-flabel metal5 28263 49169 28343 49249 0 FreeSans 700 0 0 0 CSWGCC_BOT
+flabel metal5 28623 49249 28703 49329 0 FreeSans 700 0 0 0 CSWGCC_BOT
 port 1 nsew
 << properties >>
 << end >>

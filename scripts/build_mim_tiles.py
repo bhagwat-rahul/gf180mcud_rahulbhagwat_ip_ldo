@@ -120,10 +120,10 @@ def cap_bank(name, s, count, nx):
     c.rect('metal5', xr - 2.0, y_hi + s / 2 + 6.4, xr + 2.0,
            y_hi + s / 2 + 8.4)
     tag = name.replace('cap_bank_', '').upper()
-    c.label('metal5', -8.0, y_hi + s / 2 + 3.4, -7.6, y_hi + s / 2 + 3.8,
+    c.label('metal5', -6.2, y_hi + s / 2 + 4.2, -5.8, y_hi + s / 2 + 4.6,
             tag + '_TOP', port=tag + '_TOP')
-    c.label('metal5', xr - 2.0, y_hi + s / 2 + 6.8, xr - 1.6,
-            y_hi + s / 2 + 7.2, tag + '_BOT', port=tag + '_BOT')
+    c.label('metal5', xr - 0.2, y_hi + s / 2 + 7.2, xr + 0.2,
+            y_hi + s / 2 + 7.6, tag + '_BOT', port=tag + '_BOT')
     c.write(str(LAYOUT / f'{name}.mag'))
     return name
 
