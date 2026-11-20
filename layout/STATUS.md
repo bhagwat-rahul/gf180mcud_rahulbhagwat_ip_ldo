@@ -834,3 +834,15 @@ the m2 riser at x=1015 from 179.2 to 390 was never occupancy-checked
 above y=190, and the m3 at y=390 crosses the chip above the cap banks.
 Next: scan x=1015 over 190..390 and y=390 over 890..1015 with occ.py
 (including m4/m5 now), then re-run the isolation test.
+
+## PGOOD contradiction: cell gate PASS but top-level pin is VSS
+Isolation tests at the pgood pad (1005.8,179.2), all with DRC 0:
+  - label only -> pin 3 still VSS
+  - parent m2 stub + label -> still VSS
+Yet `run_checks.py all ldo_pgood` PASSES (LVS 15 statements).  So the
+cell is clean standalone but its PGOOD pin extracts on VSS inside
+ldo_top.  This inconsistency cannot be explained by geometry alone and
+needs a net-level comparison: dump `layout/ldo_pgood.ext` port records,
+extract the pgood subckt from both the block check and ldo_top, and diff
+the PGOOD net membership.  Do not add more top-level PGOOD routes until
+that diff explains the discrepancy.
