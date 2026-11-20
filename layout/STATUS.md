@@ -91,3 +91,28 @@ and re-certify, enlarge the slot to ~1.2M um^2, or use a denser MIM).
 - Area decision (blocking tapeout): reduce caps / bigger slot / denser MIM.
 - Inter-block routing inside ldo_top and the full-chip checker gate.
 - bulk=VSS PVT re-certification.
+
+## Corrected area analysis (caps over circuitry)
+The MIM stack is metal4/metal5; every FET/resistor block uses metal1-3
+only, so the MIM arrays can be placed **over** the active circuitry.
+The 2.30x figure above came from disjoint placement and is NOT the
+feasibility bound.
+
+Correct bound = MIM footprint only:
+  80x50x50 (CC)      876 x 280 = 245k
+  205 x 20x12.2 x2   375 x 226 = 85k each
+  62                 391 x  86 = 34k
+  40 x2              203 x  86 = 17k each
+  20                 250 x  31 = 8k
+  10                 125 x  31 = 4k
+  total MIM bbox              = 494k um2 (94% of the 525.9k slot)
+The FET/resistor content (~230k um2 of metal1-3) can be placed under
+that footprint, so the chip is close to fit but has almost no margin.
+
+The real obstacle is cap *shape*: the two 205-unit arrays are
+375x226, which forces any simple shelf pack to >412 um tall.  Re-tiling
+the large arrays into shorter sub-arrays (e.g. five 41-unit strips =
+205 units, same capacitance, same model) is a layout-only change, no
+re-certification.  Next: generate strip sub-arrays, co-locate the MIM
+over the FET blocks (blocks rebuilt with their caps lifted), and
+measure.  Only if that still misses do we reduce capacitance.
