@@ -846,3 +846,14 @@ needs a net-level comparison: dump `layout/ldo_pgood.ext` port records,
 extract the pgood subckt from both the block check and ldo_top, and diff
 the PGOOD net membership.  Do not add more top-level PGOOD routes until
 that diff explains the discrepancy.
+
+## PGOOD pgood-side root cause: the added corridor was FLOATING
+`layout/ldo_pgood.ext` after the y=23.5 rebuild lists no node at the pad
+(x~199900): the via2 at x=94.5 sits at the very end of the PGOOD bar
+(bar spans x 72.77..94.70), so it never connected.  The pad is thus an
+unconnected island inside the cell, which is why it behaves like VSS in
+the top-level extraction and why the block gate still passed (no
+devices on it).
+
+Fix: start the escape from the MIDDLE of the PGOOD bar, e.g. via at
+(80, 11.0) (bar 72.77..94.70), then m2 up to the y=23.5 corridor.
