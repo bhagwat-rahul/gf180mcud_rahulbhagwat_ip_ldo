@@ -184,6 +184,23 @@ def main():
     wire(c, 'metal3', (3.0, 10.0), (1245.0, 10.0), width=0.6)
     c.label('metal3', 600.0, 9.6, 602.0, 10.4, 'VIN', port='VIN')
 
+    # ---- VOUT strap ----------------------------------------------------
+    # bottom rail y=2 (below VSS y=6 / VIN y=10), top segment y=274
+    for x, y, ty in ((445.0, 12.0, 2.0), (863.0, 41.0, 2.0),
+                     (215.0, 232.0, 274.0)):
+        via(c, x, y, 'metal2', 'metal3', enc=0.07); m2v(x, y, ty)
+        via(c, x, ty, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (215.0, 274.0), (1235.0, 274.0), width=0.6)
+    via(c, 1235.0, 274.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1235.0, 274.0, 2.0)
+    via(c, 1235.0, 2.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (445.0, 2.0), (1235.0, 2.0), width=0.6)
+    # cap-side VOUT rail (single pad at 913,308) into the riser
+    wire(c, 'metal3', (913.0, 308.0), (1235.0, 308.0), width=0.6)
+    via(c, 1235.0, 308.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1235.0, 308.0, 274.0)
+    c.label('metal3', 600.0, 1.6, 602.0, 2.4, 'VOUT', port='VOUT')
+
     # MODEG now exits on the error-amp top edge at (896,132.0): cross on
     # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
     # m3 at y=136 (between the error-amp top and pgood) to the pin.

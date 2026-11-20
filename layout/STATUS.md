@@ -528,3 +528,12 @@ to VIN; KLayout 0 markers.
 
 Globals done: VSS (11 pins), VIN (7 pins).  Remaining: VOUT, GATE, ENB,
 PGOOD, VFB, EN, STBY, PB, VREF.
+
+## VOUT global strap complete (DRC 0)
+Bottom rail y=2 (below VSS y=6 / VIN y=10), top segment y=274 (4 above
+the VSS segment), right riser x=1235, cap VOUT pad (913,308) tied in.
+Escapes: load(445,12) down, power(863,41) down, startup(215,232) up.
+Extraction: CFF_TOP and the power-stage VOUT pin on VOUT; DRC 0.
+
+Globals done: VSS (11 pins), VIN (7), VOUT (4).  Remaining: GATE, ENB,
+PGOOD, VFB, EN, STBY, PB, VREF.
