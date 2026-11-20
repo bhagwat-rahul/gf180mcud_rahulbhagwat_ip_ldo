@@ -164,8 +164,9 @@ c_width=c_length=side.  `cap_bank_<name>` joins its tiles with m5
 top/bottom buses and exposes <NAME>_TOP / <NAME>_BOT.
 
 `ldo_caps.mag` is the skyline-packed cap-only floorplan:
-**1270.30 x 403.39 um = 512.4k um2 (97.4% of the slot)**, bank area
-394.4k (77% pack).  KLayout DRC **0 markers**; magic extraction gives
+**1270.30 x 381.60 um = 484.7k um2 (92.2% of the slot)**, bank area
+391.7k (80.8% pack; the two 205-unit banks are 2 columns wide and
+CSWGC is 1 column, which brings the height down from 403 to 382).  KLayout DRC **0 markers**; magic extraction gives
 **43 caps on 10 independent net pairs**.  Render: `checks/ldo_caps.png`.
 The FET/resistor content is metal1-3 and goes **under** this m4/m5
 overlay (MIMTM.10 only forbids via3 under the bottom plate, so top-level

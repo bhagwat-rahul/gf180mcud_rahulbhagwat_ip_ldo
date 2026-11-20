@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1795181867
+timestamp 1795182306
 use cap_bank_CC cap_bank_CC_0
 timestamp 0
 transform 1 0 10022 0 1 10962
@@ -9,38 +9,38 @@ box -10022 -10962 132082 51648
 use cap_bank_CSWGCC cap_bank_CSWGCC_1
 timestamp 0
 transform 1 0 151994 0 1 10430
-box -9490 -10430 48049 29709
+box -9490 -10430 28770 48989
 use cap_bank_CIREF cap_bank_CIREF_2
 timestamp 0
-transform 1 0 151994 0 1 50969
-box -9490 -10430 48049 29709
+transform 1 0 190654 0 1 10430
+box -9490 -10430 28770 48989
 use cap_bank_CSWGC cap_bank_CSWGC_3
 timestamp 0
-transform 1 0 209493 0 1 9990
-box -9050 -9990 27449 9990
+transform 1 0 228874 0 1 9990
+box -9050 -9990 9050 28389
 use cap_bank_CGF cap_bank_CGF_4
 timestamp 0
-transform 1 0 207754 0 1 28631
+transform 1 0 227135 0 1 47030
 box -7311 -8251 22234 8251
 use cap_bank_CSS cap_bank_CSS_5
 timestamp 0
-transform 1 0 207754 0 1 45533
+transform 1 0 227135 0 1 63932
 box -7311 -8251 22234 8251
 use cap_bank_CM cap_bank_CM_6
 timestamp 0
-transform 1 0 244653 0 1 8251
+transform 1 0 149815 0 1 68070
 box -7311 -8251 7311 8251
 use cap_bank_CMODE_D cap_bank_CMODE_D_7
 timestamp 0
-transform 1 0 235621 0 1 36779
+transform 1 0 174583 0 1 65992
 box -5233 -6173 5233 6173
 use cap_bank_CPRE_D cap_bank_CPRE_D_8
 timestamp 0
-transform 1 0 243054 0 1 23554
+transform 1 0 163238 0 1 66471
 box -5712 -6652 5712 6652
 use cap_bank_CFF cap_bank_CFF_9
 timestamp 0
-transform 1 0 243714 0 1 34006
+transform 1 0 182676 0 1 63219
 box -2460 -3400 2460 3400
 << properties >>
 << end >>

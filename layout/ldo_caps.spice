@@ -1,0 +1,91 @@
+* NGSPICE file created from ldo_caps.ext - technology: gf180mcuD
+
+.subckt cap_bank_CFF CFF_TOP CFF_BOT
+X0 CFF_TOP CFF_BOT cap_mim_2f0_m4m5_noshield c_width=22.2u c_length=22.2u
+.ends
+
+.subckt cap_bank_CM CM_TOP CM_BOT
+X0 CM_TOP CM_BOT cap_mim_2f0_m4m5_noshield c_width=70.71u c_length=70.71u
+.ends
+
+.subckt cap_bank_CGF CGF_TOP CGF_BOT
+X0 CGF_TOP CGF_BOT cap_mim_2f0_m4m5_noshield c_width=70.71u c_length=70.71u
+X1 CGF_TOP CGF_BOT cap_mim_2f0_m4m5_noshield c_width=70.71u c_length=70.71u
+.ends
+
+.subckt cap_bank_CSWGCC CSWGCC_TOP CSWGCC_BOT
+X0 CSWGCC_TOP CSWGCC_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X1 CSWGCC_TOP CSWGCC_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X2 CSWGCC_TOP CSWGCC_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X3 CSWGCC_TOP CSWGCC_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X4 CSWGCC_TOP CSWGCC_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X5 CSWGCC_TOP CSWGCC_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+.ends
+
+.subckt cap_bank_CSS CSS_TOP CSS_BOT
+X0 CSS_TOP CSS_BOT cap_mim_2f0_m4m5_noshield c_width=70.71u c_length=70.71u
+X1 CSS_TOP CSS_BOT cap_mim_2f0_m4m5_noshield c_width=70.71u c_length=70.71u
+.ends
+
+.subckt cap_bank_CC CC_TOP CC_BOT
+X0 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X1 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X2 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X3 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X4 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X5 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X6 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X7 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X8 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X9 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X10 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X11 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X12 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X13 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X14 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X15 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X16 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X17 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X18 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X19 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+X20 CC_TOP CC_BOT cap_mim_2f0_m4m5_noshield c_width=97.82u c_length=97.82u
+.ends
+
+.subckt cap_bank_CSWGC CSWGC_TOP CSWGC_BOT
+X0 CSWGC_TOP CSWGC_BOT cap_mim_2f0_m4m5_noshield c_width=88.1u c_length=88.1u
+X1 CSWGC_TOP CSWGC_BOT cap_mim_2f0_m4m5_noshield c_width=88.1u c_length=88.1u
+.ends
+
+.subckt cap_bank_CMODE_D CMODE_D_TOP CMODE_D_BOT
+X0 CMODE_D_TOP CMODE_D_BOT cap_mim_2f0_m4m5_noshield c_width=49.93u c_length=49.93u
+.ends
+
+.subckt cap_bank_CIREF CIREF_TOP CIREF_BOT
+X0 CIREF_TOP CIREF_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X1 CIREF_TOP CIREF_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X2 CIREF_TOP CIREF_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X3 CIREF_TOP CIREF_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X4 CIREF_TOP CIREF_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+X5 CIREF_TOP CIREF_BOT cap_mim_2f0_m4m5_noshield c_width=92.5u c_length=92.5u
+.ends
+
+.subckt cap_bank_CPRE_D CPRE_D_TOP CPRE_D_BOT
+X0 CPRE_D_TOP CPRE_D_BOT cap_mim_2f0_m4m5_noshield c_width=54.72u c_length=54.72u
+.ends
+
+
+* Top level circuit ldo_caps
+
+Xcap_bank_CFF_9 cap_bank_CFF_9/CFF_TOP cap_bank_CFF_9/CFF_BOT cap_bank_CFF
+Xcap_bank_CM_6 cap_bank_CM_6/CM_TOP cap_bank_CM_6/CM_BOT cap_bank_CM
+Xcap_bank_CGF_4 cap_bank_CGF_4/CGF_TOP cap_bank_CGF_4/CGF_BOT cap_bank_CGF
+Xcap_bank_CSWGCC_1 cap_bank_CSWGCC_1/CSWGCC_TOP cap_bank_CSWGCC_1/CSWGCC_BOT cap_bank_CSWGCC
+Xcap_bank_CSS_5 cap_bank_CSS_5/CSS_TOP cap_bank_CSS_5/CSS_BOT cap_bank_CSS
+Xcap_bank_CC_0 cap_bank_CC_0/CC_TOP cap_bank_CC_0/CC_BOT cap_bank_CC
+Xcap_bank_CSWGC_3 cap_bank_CSWGC_3/CSWGC_TOP cap_bank_CSWGC_3/CSWGC_BOT cap_bank_CSWGC
+Xcap_bank_CMODE_D_7 cap_bank_CMODE_D_7/CMODE_D_TOP cap_bank_CMODE_D_7/CMODE_D_BOT
++ cap_bank_CMODE_D
+Xcap_bank_CIREF_2 cap_bank_CIREF_2/CIREF_TOP cap_bank_CIREF_2/CIREF_BOT cap_bank_CIREF
+Xcap_bank_CPRE_D_8 cap_bank_CPRE_D_8/CPRE_D_TOP cap_bank_CPRE_D_8/CPRE_D_BOT cap_bank_CPRE_D
+.end
+

@@ -35,9 +35,9 @@ BUS = 5.9          # m5 bus band offset outside the tile array
 # name, m, unit W, unit L, preferred columns
 CAPS = [
     ('CC',       80, 50.0, 50.0, 7),
-    ('CSWGCC',  205, 20.0, 12.2, 3),
-    ('CIREF',   205, 20.0, 12.2, 3),
-    ('CSWGC',    62, 20.0, 12.2, 2),
+    ('CSWGCC',  205, 20.0, 12.2, 2),
+    ('CIREF',   205, 20.0, 12.2, 2),
+    ('CSWGC',    62, 20.0, 12.2, 1),
     ('CGF',      40, 20.0, 12.2, 2),
     ('CSS',      40, 20.0, 12.2, 2),
     ('CM',       20, 20.0, 12.2, 1),
