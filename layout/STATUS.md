@@ -1199,3 +1199,14 @@ So the p-well tap is not the cause; the failure is the hierarchical
 port/well interaction with the parent rails.  Reverted.
 Top remains the clean 64/68 layout; compact ldo_preload (with tap)
 remains the verified standalone block.
+
+## Flattened preload integration: 1655 markers, VIN/VOUT still shorted
+Flattened the verified compact ldo_preload into ldo_top and connected
+the pads at the same level (no hierarchy).  Result: 1655 markers
+(SB.4 497, SB.8 492, NP/DF/PL/PRes clusters) and the top subckt still
+lost VIN/VOUT/STBY.  So the failure is geometric: the preload's
+nwell/pwell islands and resistor bodies conflict with the parent
+rails in the only free region.  Reverted; top remains 64/68, DRC 0.
+
+Conclusion: the preload cannot be added at x=1008..1268 without
+moving parent rails or providing a dedicated well/guard-ring region.
