@@ -156,6 +156,10 @@ def main():
     c.label('metal2', a[0] - 0.6, 24.8, a[0] + 0.6, 25.6,
             'VREF', port='VREF')
 
+    # PGOOD driver-level escape: extend the m2 riser from the driver
+    # down to the cell bottom, well clear of the y=11/11.6/12.4 m3 bars
+    c.rect('metal2', 94.3, -6.0, 94.7, 2.6)
+
     c.write(str(LAYOUT / 'ldo_pgood.mag'))
     print('wrote layout/ldo_pgood.mag')
 

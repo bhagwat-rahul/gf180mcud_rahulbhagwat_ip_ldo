@@ -657,3 +657,18 @@ IREF and PGOOD onto VSS in the load instance, i.e. the load-side
 PGOOD needs a proper intra-cell pin trace on BOTH blocks before another
 top-level attempt: dump ldo_load_active's labels/m3 around local (81,46)
 and ldo_pgood's around (94,11), and confirm which shapes are PGOOD.
+
+## ldo_pgood: driver-level PGOOD escape added (block gate PASS)
+`build_pgood.py` now extends the PGOOD driver's m2 riser (x=94.3..94.7)
+from y=2.6 down to local y=-6, away from the y=11/11.6/12.4 m3 bars
+that are 0.4 um from the VSS distribution.  Full block gate re-run:
+drc 0, lvs PASS (15 statements), antenna 0, pex PASS.
+
+Top-level tap attempted at (94.5,146) but that point is inside the LOAD
+cell's extent (load spans y=12..147) and lands on the load IREF stub,
+so IREF/PGOOD merged into VSS.  Reverted the top-level change.
+
+Next: the pgood bottom escape needs to be tapped BELOW the load cell
+(y<145.8 is only 0.2 um of clearance) - either raise pgood by ~12 um,
+or bring the pgood escape out horizontally above the load (y=148) to a
+free column.  Also the load-side PGOOD needs its own driver-level tap.
