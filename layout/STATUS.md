@@ -716,3 +716,17 @@ instance transform.  Use an m2 riser in a column clear of the VSS
 stairs (not x=60, not x=81.2 - e.g. x=78 or x=84 within the bar
 55.1..81.5) and a short m3 exit, then verify PGOOD extracts on PGOOD
 with VOUT/IREF/VSS untouched.
+
+## PGOOD net extent proven by flood-fill (tap point valid; descent is the bug)
+Union-find over the flattened ldo_top from (78,57.8):
+    component: 15 shapes (m2 x6, m3 x3, m1 x2, via1 x2, via2 x2)
+    bbox: x 55.0..81.5, y 45.3..58.0
+That is the PGOOD net, isolated from VSS.  So the bar/tap point is
+correct; every failed attempt shorted in the **downward m2 riser**,
+which crosses the load's VSS m2 stairs between y=45 and y=16.
+
+Correct repair: from the PGOOD component's own m3 at y~45.3, extend a
+dedicated m3 track inside the cell to the nearest edge along a y that
+has no other m3 (the load's row tracks are y 8..17, the rails y 36/38),
+then drop to the top-level in free space.  Do this inside
+build_load.py as a cell port (MODEG pattern), not as a top-level tap.
