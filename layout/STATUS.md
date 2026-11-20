@@ -672,3 +672,15 @@ Next: the pgood bottom escape needs to be tapped BELOW the load cell
 (y<145.8 is only 0.2 um of clearance) - either raise pgood by ~12 um,
 or bring the pgood escape out horizontally above the load (y=148) to a
 free column.  Also the load-side PGOOD needs its own driver-level tap.
+
+## Load-side PGOOD label located (local 74.5,16) but tap missed
+The load's PGOOD label is on an m3 bar at local y=15.8..16.2 (x
+48.8..75.2), clear of neighbours by 0.6 um - a good tap point.  But the
+absolute mapping is not +12: the cell bbox min is -29.8, so local 16 is
+absolute ~57.8 (matching the pin-map y=58), and a tap at (74.5,28) hit
+nothing.  Reverted.
+
+Next: compute the load cell's absolute offset correctly (x0,y0 from
+parse_mag bbox) and tap (74.5,57.8), then the pgood side needs its own
+bottom escape tapped at (94.5,145.8) with the load moved or the tap
+brought out horizontally.
