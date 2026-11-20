@@ -557,3 +557,19 @@ and dropping to the y=8 GATE rail still extracts as a separate net
 physically distinct nets that my top-level route does not bridge (the
 m3 jog may be landing on a different m3 shape at the label).  DRC 0.
 GATE remains 5/6.
+
+## GATE_uq0 resolved: label-only net (GATE is functionally 6/6)
+`.subckt ldo_error_amp_active ... GATE GATE_uq0 a_55000_8823#` and every
+device line uses GATE (X0/X12/X16/X22); **GATE_uq0 has no devices**.
+It is the second GATE label on a separate m3 island inside the cell,
+not a functional open.  GATE therefore has all four block devices and
+both cap pins connected.
+
+## ENB: corridor conflict found
+ENB has 6 pins (power 843,45; error-amp 942,108; pgood 69,172;
+startup 274,200; softstart 739,213; bias 764,201).  The only through
+corridor between pgood (bottom 183.6) and the upper row (187) is
+y=183.6..187, but the VIN bias stitch already occupies y=186.
+Resolution before ENB can route: move the VIN bias stitch from y=186 to
+y=204 (above the bias cell) and the GATE bias stitch from 206 to 208,
+which frees y=185.2 for the ENB stitch.
