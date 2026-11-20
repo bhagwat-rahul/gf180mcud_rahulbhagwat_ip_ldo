@@ -609,3 +609,17 @@ same name.  Reverted to cd37a1f (DRC 0).
 
 Fix for next attempt: jog the pgood PGOOD escape on m3 from (100,169) to
 x=104 before dropping, keeping >=1 um from the VSS escape at 100.5.
+
+## CORRECTION: ENB strap from cd37a1f shorted VOUT to ENB (reverted)
+The ENB power-stage escape jogged on m3 at y=45 from x=843 to x=875 and
+crossed the power cell's VOUT net (VOUT pin at 863,41).  Extraction of
+the committed cd37a1f state shows `Xldo_load_active_1 ... VOUT -> ENB`
+and the power VOUT pin also on ENB.  That commit is therefore wrong.
+
+Reverted `build_top.py` and `ldo_top.mag` to 36c0b78 (VSS/VIN/VOUT/GATE
+only).  Re-verified: KLayout **0 markers**, power VOUT and load VOUT
+back on VOUT, ENB unrouted.
+
+For the next ENB attempt: the power escape must not cross the VOUT net
+inside the cell - jog on m3 at a y clear of the VOUT bar (e.g. y=50) or
+leave the cell on the right edge without crossing x=863 at y=45.

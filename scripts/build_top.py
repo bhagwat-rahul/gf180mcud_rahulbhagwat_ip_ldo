@@ -172,10 +172,10 @@ def main():
     wire(c, 'metal3', (1.0, 149.0), (1245.0, 149.0), width=0.6)
     via(c, 1245.0, 149.0, 'metal2', 'metal3', enc=0.07)
     # bias VIN -> y=186 -> right riser
-    via(c, 745.0, 189.0, 'metal2', 'metal3', enc=0.07); m2v(745.0, 189.0, 204.0)
-    via(c, 745.0, 204.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (745.0, 204.0), (1245.0, 204.0), width=0.6)
-    via(c, 1245.0, 204.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 745.0, 189.0, 'metal2', 'metal3', enc=0.07); m2v(745.0, 189.0, 186.0)
+    via(c, 745.0, 186.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (745.0, 186.0), (1245.0, 186.0), width=0.6)
+    via(c, 1245.0, 186.0, 'metal2', 'metal3', enc=0.07)
     # cap VIN rail (y=320) into the riser
     wire(c, 'metal3', (1193.0, 320.0), (1245.0, 320.0), width=0.6)
     via(c, 1245.0, 320.0, 'metal2', 'metal3', enc=0.07)
@@ -212,41 +212,25 @@ def main():
     m2v(876.0, 24.0, 8.0)
     via(c, 876.0, 8.0, 'metal2', 'metal3', enc=0.07)
     # second error-amp GATE pad: step on m3 away from the pad's m2 edge
-    wire(c, 'metal3', (1030.5, 41.7), (1035.5, 41.7))
-    via(c, 1035.5, 41.7, 'metal2', 'metal3', enc=0.07)
-    m2v(1035.5, 41.7, 8.0)
-    via(c, 1035.5, 8.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1030.0, 42.0), (1035.0, 42.0))
+    via(c, 1035.0, 42.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1035.0, 42.0, 8.0)
+    via(c, 1035.0, 8.0, 'metal2', 'metal3', enc=0.07)
     via(c, 779.0, 201.0, 'metal2', 'metal3', enc=0.07)
-    m2v(779.0, 201.0, 208.0)
-    via(c, 779.0, 208.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (779.0, 208.0), (1220.0, 208.0), width=0.6)
+    m2v(779.0, 201.0, 206.0)
+    via(c, 779.0, 206.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (779.0, 206.0), (1220.0, 206.0), width=0.6)
     # right riser x=1220 from the cap rail down to the bottom rail
     via(c, 1220.0, 300.0, 'metal2', 'metal3', enc=0.07)
     m2v(1220.0, 300.0, 8.0)
     via(c, 1220.0, 130.0, 'metal2', 'metal3', enc=0.07)
-    via(c, 1220.0, 208.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1220.0, 206.0, 'metal2', 'metal3', enc=0.07)
     via(c, 1220.0, 8.0, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (876.0, 8.0), (1220.0, 8.0), width=0.6)
     # cap GATE rail (1134,304) into the riser
     wire(c, 'metal3', (1134.0, 304.0), (1220.0, 304.0), width=0.6)
     wire(c, 'metal3', (1220.0, 300.0), (1220.0, 304.0), width=0.6)
     c.label('metal3', 1000.0, 7.6, 1002.0, 8.4, 'GATE', port='GATE')
-
-    # ---- ENB strap -----------------------------------------------------
-    # power ENB: jog right on m3 to the 1 um power/error-amp gap, then down
-    wire(c, 'metal3', (843.0, 45.0), (875.0, 45.0), width=0.6)
-    via(c, 875.0, 45.0, 'metal2', 'metal3', enc=0.07)
-    m2v(875.0, 45.0, 14.0); via(c, 875.0, 14.0, 'metal2', 'metal3', enc=0.07)
-    via(c, 69.0, 172.0, 'metal2', 'metal3', enc=0.07)
-    m2v(69.0, 172.0, 185.2); via(c, 69.0, 185.2, 'metal2', 'metal3', enc=0.07)
-    for x, y in ((274.0, 200.0), (739.0, 213.0), (764.0, 201.0)):
-        via(c, x, y, 'metal2', 'metal3', enc=0.07); m2v(x, y, 185.2)
-        via(c, x, 185.2, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (69.0, 185.2), (1230.0, 185.2), width=0.6)
-    via(c, 1230.0, 185.2, 'metal2', 'metal3', enc=0.07)
-    m2v(1230.0, 185.2, 14.0); via(c, 1230.0, 14.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (875.0, 14.0), (1230.0, 14.0), width=0.6)
-    c.label('metal3', 1000.0, 13.6, 1002.0, 14.4, 'ENB', port='ENB')
 
     # MODEG now exits on the error-amp top edge at (896,132.0): cross on
     # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
