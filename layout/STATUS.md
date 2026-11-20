@@ -515,3 +515,16 @@ one net.  KLayout DRC 0.
 
 Remaining globals: VIN, VOUT, GATE, ENB, PGOOD, VFB, EN, STBY, PB,
 VREF (same method: per-pin escape into the two free bands).
+
+## VIN global strap complete (DRC 0)
+Bottom rail y=10 (under the VSS rail y=6), right-edge riser x=1245,
+band stitches y=149 (pgood) and y=186 (bias), cap-side VIN rail y=320
+tied at x=1245.  Escapes: load(3,38), power(836,43), error-amp jogged
+917->921 at y=28 (its VIN and VSS pins share x=917; both downward
+escapes overlapped and shorted VIN to VSS on the first attempt).
+
+Extraction: ldo_caps VIN pins and the power-stage VIN pin all resolve
+to VIN; KLayout 0 markers.
+
+Globals done: VSS (11 pins), VIN (7 pins).  Remaining: VOUT, GATE, ENB,
+PGOOD, VFB, EN, STBY, PB, VREF.

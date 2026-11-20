@@ -157,6 +157,33 @@ def main():
     m2v(1240.0, 324.0, 270.0)
     c.label('metal3', 600.0, 5.6, 602.0, 6.4, 'VSS', port='VSS')
 
+    # ---- VIN strap -----------------------------------------------------
+    for x, y in ((3.0, 38.0), (836.0, 43.0)):
+        via(c, x, y, 'metal2', 'metal3', enc=0.07); m2v(x, y, 10.0)
+        via(c, x, 10.0, 'metal2', 'metal3', enc=0.07)
+    # error-amp VIN sits at x=917, same column as its VSS pin: jog to 921
+    wire(c, 'metal3', (917.0, 28.0), (921.0, 28.0))
+    via(c, 921.0, 28.0, 'metal2', 'metal3', enc=0.07)
+    m2v(921.0, 28.0, 10.0)
+    via(c, 921.0, 10.0, 'metal2', 'metal3', enc=0.07)
+    # pgood VIN -> y=149 -> right riser
+    via(c, 1.0, 152.0, 'metal2', 'metal3', enc=0.07); m2v(1.0, 152.0, 149.0)
+    via(c, 1.0, 149.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1.0, 149.0), (1245.0, 149.0), width=0.6)
+    via(c, 1245.0, 149.0, 'metal2', 'metal3', enc=0.07)
+    # bias VIN -> y=186 -> right riser
+    via(c, 745.0, 189.0, 'metal2', 'metal3', enc=0.07); m2v(745.0, 189.0, 186.0)
+    via(c, 745.0, 186.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (745.0, 186.0), (1245.0, 186.0), width=0.6)
+    via(c, 1245.0, 186.0, 'metal2', 'metal3', enc=0.07)
+    # cap VIN rail (y=320) into the riser
+    wire(c, 'metal3', (1193.0, 320.0), (1245.0, 320.0), width=0.6)
+    via(c, 1245.0, 320.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1245.0, 320.0, 10.0)
+    via(c, 1245.0, 10.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (3.0, 10.0), (1245.0, 10.0), width=0.6)
+    c.label('metal3', 600.0, 9.6, 602.0, 10.4, 'VIN', port='VIN')
+
     # MODEG now exits on the error-amp top edge at (896,132.0): cross on
     # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
     # m3 at y=136 (between the error-amp top and pgood) to the pin.
