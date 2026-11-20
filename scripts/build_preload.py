@@ -4,83 +4,88 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from magcanvas import Canvas
 from build_softstart import wire, via
-
 LAYOUT = Path(__file__).resolve().parents[1] / 'layout'
 c = Canvas(library_dir=str(LAYOUT))
+# single row of four RPRE halves
+for cx in (90.0, 142.0, 194.0, 246.0):
+    c.flatten('ppolyf_u_3k_rpre_50', cx, 100.0)
+c.flatten('arr_p50_l05_n30', 10.0, 20.0)
+c.flatten('pfet_03v3_w10_l1', 250.0, 20.0)
+c.flatten('ppolyf_u_3k_rpre_d', 130.0, 155.0, rot=90)
 
-# devices
-c.flatten('arr_p50_l05_n30', 100.0, 100.0)          # MPPRE
-for cx in (170.0, 222.0, 274.0, 326.0):
-    c.flatten('ppolyf_u_3k_rpre_50', cx, 200.0)      # RPRE x4
-c.flatten('pfet_03v3_w10_l1', 420.0, 200.0)          # MPDIO
-c.flatten('ppolyf_u_3k_rpre_d', 250.0, 300.0, rot=90)
+# PRE: MPPRE drain -> y=40 row -> four bottom pads (65.61)
+c.rect('metal3', 9.0, -8.85, 50.2, -8.05)
+via(c, 50.0, -8.6, 'metal2', 'metal3', enc=0.07)
+wire(c, 'metal2', (50.0, -8.6), (50.0, 40.0))
+via(c, 50.0, 40.0, 'metal2', 'metal3', enc=0.07)
+wire(c, 'metal3', (10.0, 40.0), (246.0, 40.0), width=0.6)
+for cx in (90.0, 142.0, 194.0, 246.0):
+    via(c, cx, 65.61, 'metal1', 'metal2')
+    wire(c, 'metal2', (cx, 65.61), (cx, 40.0))
+    via(c, cx, 40.0, 'metal2', 'metal3', enc=0.07)
+wire(c, 'metal2', (20.0, 40.0), (20.0, 160.0))
+via(c, 20.0, 40.0, 'metal2', 'metal3', enc=0.07)
+c.label('metal2', 19.0, 159.6, 21.0, 160.4, 'PRE', port='PRE')
 
-# PRE: MPPRE drain bus -> row y=180 -> four RPRE bottom pads
-c.rect('metal3', 99.0, 69.95, 140.2, 70.75)          # extend drain bus
-via(c, 140.0, 70.2, 'metal2', 'metal3', enc=0.07)
-wire(c, 'metal2', (140.0, 70.2), (140.0, 180.0))
-via(c, 140.0, 180.0, 'metal2', 'metal3', enc=0.07)
-wire(c, 'metal3', (140.0, 180.0), (350.0, 180.0), width=0.6)
-for cx in (170.0, 222.0, 274.0, 326.0):
-    via(c, cx, 165.61, 'metal1', 'metal2')
-    wire(c, 'metal2', (cx, 165.61), (cx, 180.0))
-    via(c, cx, 180.0, 'metal2', 'metal3', enc=0.07)
-c.label('metal3', 142.0, 179.6, 144.0, 180.4, 'PRE', port='PRE')
+# VOUT: source bus + bulk
+c.rect('metal3', 9.0, -7.65, 100.2, -6.85)
+via(c, 26.7, 46.6, 'metal1', 'metal2')
+wire(c, 'metal2', (26.7, 46.6), (26.7, -7.4))
+via(c, 26.7, -7.4, 'metal2', 'metal3', enc=0.07)
+via(c, 100.0, -7.4, 'metal2', 'metal3', enc=0.07)
+wire(c, 'metal2', (100.0, -7.4), (100.0, 160.0))
+c.label('metal2', 99.0, 159.6, 101.0, 160.4, 'VOUT', port='VOUT')
 
-# VOUT: source bus + bulk ring
-c.rect('metal3', 80.0, 71.15, 99.2, 71.95)
-via(c, 116.0, 126.6, 'metal1', 'metal2')
-wire(c, 'metal2', (116.0, 126.6), (116.0, 71.4))
-via(c, 116.0, 71.4, 'metal2', 'metal3', enc=0.07)
-c.label('metal3', 81.0, 71.0, 83.0, 71.8, 'VOUT', port='VOUT')
+# PREG: gate, MPDIO D/G, RPRE_D right
+via(c, 9.45, 45.87, 'metal2', 'metal3', enc=0.07)
+wire(c, 'metal2', (9.45, 45.87), (9.45, 55.0))
+via(c, 9.45, 55.0, 'metal2', 'metal3', enc=0.07)
+wire(c, 'metal3', (9.45, 55.0), (258.935, 55.0), width=0.6)
+wire(c, 'metal2', (60.0, 55.0), (60.0, 160.0))
+via(c, 60.0, 55.0, 'metal2', 'metal3', enc=0.07)
+c.label('metal2', 59.0, 159.6, 61.0, 160.4, 'PREG', port='PREG')
+via(c, 252.715, 25.89, 'metal1', 'metal2')
+wire(c, 'metal2', (252.715, 25.89), (252.715, 26.71))
+wire(c, 'metal2', (252.715, 26.71), (250.0, 26.71))
+wire(c, 'metal2', (250.0, 26.71), (250.0, 55.0))
+via(c, 250.0, 55.0, 'metal2', 'metal3', enc=0.07)
+via(c, 258.935, 155.0, 'metal1', 'metal2')
+wire(c, 'metal2', (258.935, 155.0), (258.935, 55.0))
+via(c, 258.935, 55.0, 'metal2', 'metal3', enc=0.07)
 
-# PREG: MPPRE gate, MPDIO D/G, RPRE_D right end
-via(c, 99.45, 125.87, 'metal2', 'metal3', enc=0.07)
-wire(c, 'metal3', (99.45, 125.87), (99.45, 140.0), width=0.6)
-wire(c, 'metal3', (99.45, 140.0), (420.0, 140.0), width=0.6)
-# MPDIO diode D+G
-via(c, 417.285, 205.89, 'metal1', 'metal2')
-via(c, 417.285, 205.89, 'metal2', 'metal3', enc=0.07)
-via(c, 420.0, 206.71, 'metal2', 'metal3', enc=0.07)
-wire(c, 'metal3', (417.285, 205.89), (420.0, 205.89), width=0.4)
-wire(c, 'metal3', (420.0, 205.89), (420.0, 206.71), width=0.4)
-wire(c, 'metal2', (420.0, 206.71), (420.0, 140.0))
-via(c, 420.0, 140.0, 'metal2', 'metal3', enc=0.07)
-# RPRE_D PREG end
-via(c, 378.94, 300.0, 'metal1', 'metal2')
-wire(c, 'metal2', (378.94, 300.0), (378.94, 140.0))
-via(c, 378.94, 140.0, 'metal2', 'metal3', enc=0.07)
-c.label('metal3', 100.45, 139.6, 102.45, 140.4, 'PREG', port='PREG')
+# VSS: four top pads (134.39) -> y=145 row; RPRE_D left
+wire(c, 'metal3', (1.065, 145.0), (250.0, 145.0), width=0.6)
+for cx in (90.0, 142.0, 194.0, 246.0):
+    via(c, cx, 134.39, 'metal1', 'metal2')
+    wire(c, 'metal2', (cx, 134.39), (cx, 145.0))
+    via(c, cx, 145.0, 'metal2', 'metal3', enc=0.07)
+via(c, 1.065, 155.0, 'metal1', 'metal2')
+wire(c, 'metal2', (1.065, 155.0), (1.065, 145.0))
+via(c, 1.065, 145.0, 'metal2', 'metal3', enc=0.07)
+wire(c, 'metal2', (140.0, 145.0), (140.0, 160.0))
+via(c, 140.0, 145.0, 'metal2', 'metal3', enc=0.07)
+c.label('metal2', 139.0, 159.6, 141.0, 160.4, 'VSS', port='VSS')
 
-# VSS: four RPRE top pads + RPRE_D left end
-wire(c, 'metal3', (120.0, 250.0), (350.0, 250.0), width=0.6)
-for cx in (170.0, 222.0, 274.0, 326.0):
-    via(c, cx, 234.39, 'metal1', 'metal2')
-    wire(c, 'metal2', (cx, 234.39), (cx, 250.0))
-    via(c, cx, 250.0, 'metal2', 'metal3', enc=0.07)
-via(c, 121.06, 300.0, 'metal1', 'metal2')
-wire(c, 'metal2', (121.06, 300.0), (121.06, 250.0))
-via(c, 121.06, 250.0, 'metal2', 'metal3', enc=0.07)
-c.label('metal3', 130.0, 249.6, 132.0, 250.4, 'VSS', port='VSS')
+# STBY: MPDIO R straight up at x=252.7
+via(c, 247.285, 25.89, 'metal1', 'metal2')
+wire(c, 'metal2', (247.285, 25.89), (240.0, 25.89))
+wire(c, 'metal2', (240.0, 25.89), (240.0, 160.0))
+c.label('metal2', 239.0, 159.6, 241.0, 160.4, 'STBY', port='STBY')
+# VIN: MPDIO B -> x=230 up
+via(c, 248.055, 14.78, 'metal1', 'metal2')
+wire(c, 'metal2', (248.055, 14.78), (248.055, 10.0))
+wire(c, 'metal2', (248.055, 10.0), (230.0, 10.0))
+wire(c, 'metal2', (230.0, 10.0), (230.0, 160.0))
+c.label('metal2', 229.0, 159.6, 231.0, 160.4, 'VIN', port='VIN')
 
-# STBY / VIN
-via(c, 422.715, 205.89, 'metal1', 'metal2')
-wire(c, 'metal2', (422.715, 205.89), (422.715, 215.0))
-c.label('metal2', 421.7, 214.6, 423.7, 215.4, 'STBY', port='STBY')
-via(c, 418.055, 194.78, 'metal1', 'metal2')
-wire(c, 'metal2', (418.055, 194.78), (418.055, 180.0))
-wire(c, 'metal2', (418.055, 180.0), (410.0, 180.0))
-c.label('metal2', 409.0, 179.6, 411.0, 180.4, 'VIN', port='VIN')
-
-# substrate tap so the p-substrate extracts as VSS, not VSUBS
-c.rect('pwell', 100.0, 260.0, 112.0, 272.0)
-c.rect('psubdiff', 101.0, 261.0, 111.0, 271.0)
-c.rect('psubdiffcont', 102.0, 262.0, 110.0, 270.0)
-c.rect('metal1', 101.5, 261.5, 110.5, 270.5)
-via(c, 106.0, 266.0, 'metal1', 'metal2')
-wire(c, 'metal2', (106.0, 266.0), (106.0, 250.0))
-via(c, 106.0, 250.0, 'metal2', 'metal3', enc=0.07)
-wire(c, 'metal3', (100.0, 250.0), (120.0, 250.0), width=0.6)
+# substrate tap (free area left of the RPRE row)
+c.rect('pwell', 34.0, 114.0, 46.0, 126.0)
+c.rect('psubdiff', 35.0, 115.0, 45.0, 125.0)
+c.rect('psubdiffcont', 36.0, 116.0, 44.0, 124.0)
+c.rect('metal1', 35.5, 115.5, 44.5, 124.5)
+via(c, 40.0, 120.0, 'metal1', 'metal2')
+wire(c, 'metal2', (40.0, 120.0), (40.0, 145.0))
+via(c, 40.0, 145.0, 'metal2', 'metal3', enc=0.07)
 
 c.write(str(LAYOUT / 'ldo_preload.mag'))
-print('wrote layout/ldo_preload.mag')
+print('wrote single-row compact ldo_preload')
