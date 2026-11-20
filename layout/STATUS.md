@@ -623,3 +623,16 @@ back on VOUT, ENB unrouted.
 For the next ENB attempt: the power escape must not cross the VOUT net
 inside the cell - jog on m3 at a y clear of the VOUT bar (e.g. y=50) or
 leave the cell on the right edge without crossing x=863 at y=45.
+
+## ENB strap re-applied correctly (5/6, DRC 0, VOUT intact)
+Power escape now rises on m3 to y=50 before going right to x=875, so it
+no longer crosses the power VOUT bar at y=41..45.  Corridor moves:
+VIN bias y=204, GATE bias y=208.  ENB: rail y=14, riser x=1230,
+stitch y=185.2.
+
+Verified: power, pgood, startup, softstart, bias on ENB; **power VOUT
+and load VOUT still on VOUT** (the previous attempt's short is gone);
+KLayout 0 markers.  Error-amp ENB remains open (M3.1 slivers at x=930).
+
+Globals: VSS 11/11, VIN 7/7, VOUT 4/4, GATE functional, ENB 5/6.
+Remaining: error-amp ENB, PGOOD, VFB, EN, STBY, PB, VREF.
