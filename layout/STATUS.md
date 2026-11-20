@@ -1100,3 +1100,21 @@ The 4 missing devices are exactly the preload network:
     RPRE_D ppolyf_u W=0.8 L=257.311
 All other top-level devices (RTOP, RBOT, RBLEED, RZERO, RZB, MSWZ)
 are present and extracted with the correct values; DRC 0.
+
+## Preload fit: obstacle found, packing solution identified
+Attempted the four preload devices.  MPPRE at x=950 collides with the
+pgood cell (pgood spans x 0..1006, y 152..183.6) and RPRE stacked at
+x=1115..1216, y=260..330 collides with RZB (y 281..303): 709 KLayout
+markers.  Reverted; HEAD is the clean 64/68 layout (0 markers).
+
+Occupancy-checked solution for the next pass:
+  - Move RZB vertical to x=1008..1029, y=100..299 (ends COMP2 at
+    y~100, COMP at y~299).  The PGOOD riser (x=1015) and VSS riser
+    (x=1025) cross the ring on m2, no via; pgood ends at x=1006.
+  - MPPRE at x0=1062, y=190 (content 1060..1097): M1/diff/poly
+    occupancy check is 0 blockers there.
+  - MSWZ stays at x=1038..1059.
+  - RPRE halves stacked at x=1115..1216, y=184..254 and y=260..330
+    (RZB moved away); PRE strap x~1117, VSS strap x~1213.
+  - RPRE_D at y=334, x=1006..1264 (already routed in the attempt).
+  - PREG row at y=187.5, x=813.13..1266.5.
