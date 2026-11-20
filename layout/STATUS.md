@@ -761,3 +761,16 @@ attempt rebuilt only the full block and the tap missed).
 PGOOD pgood-side still open (its bottom escape at 94.5,145.8 lies in the
 load's cap area and hits the IREF lane).  Remaining: pgood side, VFB,
 EN, STBY, PB, VREF.
+
+## ldo_pgood cell-edge PGOOD port (block gate PASS)
+Rises from the PGOOD riser (local 94.5,10.9) to the free y=21 corridor,
+runs m3 to the right edge, and leaves an m2 pad at local (997,21) ->
+absolute (1003.8,179.2).  Full ldo_pgood gate: DRC 0, LVS PASS (15
+statements), antenna 0.
+
+Top-level tap attempted but the y=16.8 PGOOD rail extended across the
+power cell's lower m3 and shorted to VSS; reverted.  The two side pads
+sit at (452.3,66.8) and (1003.8,179.2), both boxed in by pgood (y
+152..183.6, x 0..1005) and error-amp (y 24..132, x 876..1216), so the
+interconnect must use the free top band y~266-268 and the right column
+x~1250, or be routed inside the blocks.

@@ -160,6 +160,15 @@ def main():
     # down to the cell bottom, well clear of the y=11/11.6/12.4 m3 bars
     c.rect('metal2', 94.3, -6.0, 94.7, 2.6)
 
+    # PGOOD cell-edge port: rise above the y=11.6/12.4 VSS bars to the
+    # free y=21 corridor, run m3 to the right edge, leave an m2 pad
+    via(c, 94.5, 10.9, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (94.5, 10.9), (94.5, 21.0))
+    via(c, 94.5, 21.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (94.5, 21.0), (997.0, 21.0), width=0.6)
+    via(c, 997.0, 21.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (997.0, 21.0), (998.0, 21.0), width=0.6)
+
     c.write(str(LAYOUT / 'ldo_pgood.mag'))
     print('wrote layout/ldo_pgood.mag')
 
