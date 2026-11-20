@@ -774,3 +774,17 @@ sit at (452.3,66.8) and (1003.8,179.2), both boxed in by pgood (y
 152..183.6, x 0..1005) and error-amp (y 24..132, x 876..1216), so the
 interconnect must use the free top band y~266-268 and the right column
 x~1250, or be routed inside the blocks.
+
+## PGOOD interconnect: route proven clear, but the pgood pad lands on VSS
+Built `scripts/occ.py`, a validated m2/m3/via2 occupancy checker
+(self-test PASS: blocked at the VSS rail y=6 and the x=1 escape, clear
+at y=266 and x=1100).  It found a via2-free path
+y=69 (452->890) / x=890 (69->177) / y=177 (890->1003.8).  KLayout 0
+markers, but extraction still shows both PGOOD pins on VSS.
+
+Therefore the short is at a pad, not the route.  The pgood edge pad at
+absolute (1003.8,179.2) is inside the pgood cell's own extent
+(x 0..1005), and a top-level via there bridges to the VSS structure.
+Next: move the pgood pad OUT of the cell, e.g. at local (999.5,21) ->
+absolute (1005.8,179.2) in the 1005..1216 free gap, or route the cell's
+PGOOD m3 down the right edge to a pad clear of the cell body.
