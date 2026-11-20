@@ -429,3 +429,13 @@ MODEG is therefore an **open** (CMADE_D_TOP), not a short.
 Extraction: 19 of 20 cap pins on the right nets; only CMODE_D_TOP open.
 KLayout DRC 0.  No LVS/antenna/PEX has been run; block global straps and
 the three schematic cap W/L/m updates are still absent.
+
+## MODEG top-edge attempt (WIP, still open)
+`build_amp.py` ACTIVE mode now brings the MODEG pin to the error-amp
+top edge (896,132.0) and `build_top.py` routes it m3 y=376 -> m2
+x=1010 (right of pgood) -> m3 y=136 -> m2 down to the pin.  KLayout
+DRC 0, but the extraction still shows CMODE_D_TOP and the error-amp
+MODEG pin on separate internal nets: the route does not merge.
+
+State is unchanged electrically: 19/20 cap pins, CMODE_D_TOP open, **no
+shorts**.  Not tapeout-ready; globals/LVS still absent.

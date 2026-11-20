@@ -110,6 +110,21 @@ def main():
         wire(c, 'metal2', (xb, chan), (xb, ay))
         c.label('metal2', xb + 1, chan - 0.4, xb + 3, chan + 0.4, net, port=net)
 
+    # MODEG now exits on the error-amp top edge at (896,132.0): cross on
+    # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
+    # m3 at y=136 (between the error-amp top and pgood) to the pin.
+    mpx, mpy = 871.33, 361.82
+    max_, may = 896.0, 132.0
+    down_to(c, mpx, mpy, 'metal5', 'metal3')
+    wire(c, 'metal3', (mpx, mpy), (mpx, 376.0))
+    wire(c, 'metal3', (min(mpx, 1010.0), 376.0), (max(mpx, 1010.0), 376.0))
+    via(c, 1010.0, 376.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1010.0, 376.0), (1010.0, 136.0))
+    via(c, 1010.0, 136.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (max_, 136.0), (1010.0, 136.0))
+    via(c, max_, 136.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (max_, 136.0), (max_, may))
+
     # ---- remaining cap terminals onto net rails -------------------------
     RAILS = {'GATE': 304.0, 'VOUT': 308.0, 'VFB': 312.0,
              'VIN': 320.0, 'VSS': 324.0}

@@ -125,9 +125,17 @@ def main():
             if net == 'VSS':
                 return
             x = PORTX[net]
-            wire(c, 'metal2', (x, y), (x, CUT_Y))
-            via(c, x, y, 'metal2', 'metal3', enc=0.07)
-            c.label('metal2', x - 0.6, CUT_Y - 0.8, x + 0.6, CUT_Y, net, port=net)
+            if net == 'MODEG':
+                # route from the top edge: the bottom channel has no legal
+                # crossing around the MC pin
+                wire(c, 'metal2', (x, y), (x, 66.0))
+                via(c, x, y, 'metal2', 'metal3', enc=0.07)
+                c.label('metal2', x - 0.6, 65.6, x + 0.6, 66.0, net, port=net)
+            else:
+                wire(c, 'metal2', (x, y), (x, CUT_Y))
+                via(c, x, y, 'metal2', 'metal3', enc=0.07)
+                c.label('metal2', x - 0.6, CUT_Y - 0.8, x + 0.6, CUT_Y,
+                        net, port=net)
             add(net, x, y)
             return
         down_to(c, a[0], a[1], 'metal5', 'metal3')
