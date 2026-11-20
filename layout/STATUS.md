@@ -220,3 +220,43 @@ Next steps:
    the cap ports down to them on m3 (drops on the bank bus bands).
 3. Run the top-level gate; then the bulk=VSS PVT matrix on the PEX
    netlist.
+
+## ldo_startup_active -- compact active cell (DRC 0, 20 devices)
+`scripts/build_startup_active.py` -> `layout/ldo_startup_active.mag`.
+The four MIM arrays are gone; the cell keeps the 3 switch arrays
+(MPCC 10 fingers, MPCG 4, MNBLD), the 5 poly resistors and their
+routing, and exposes the cap nets as labelled m3 ports:
+
+| port | connects to |
+|---|---|
+| CCF | CC bottom (MPCC drain) |
+| CGFF | CGF bottom (MPCG drain) |
+| SWGC | CSWGC top (MPCG/MNBLD gates, R1, R3, R4) |
+| SWGCC | CSWGCC top (MPCC gate, R2, R4) |
+| VSS / VOUT / ENB | rails |
+
+Measured **344.5 x 91.3 um = 31.5k um2** vs 569.7k for the full block.
+KLayout DRC **0**.  Extraction: 14 pfet_03v3 + 1 nfet_03v3 + 5 ppolyf_u
+= **20 devices**, identical classes and resistor lengths
+(0.25731m x3, 64.24u, 57.14u) to the clean full block; the five
+resistor endpoint pairs map exactly to VSS-SWGC, SWGCC-ENB, SWGC-ENB,
+SWGCC-SWGC, VOUT-BLD.  The nfet p-substrate ring is tied to VSS so the
+bulk extracts as VSS (matching the reference).
+
+## Projected chip after the actives are split
+| block active | area |
+|---|---|
+| ldo_startup_active | 31.5k |
+| ldo_load (still full) | 163.4k |
+| ldo_softstart (full, cap inside) | 39.1k |
+| ldo_error_amp (still full) | 61.6k |
+| ldo_power_stage | 45.5k |
+| ldo_pgood | 31.8k |
+| ldo_bias | 1.0k |
+| **sum** | **373.9k** |
+
+All of it fits under the 484.7k cap overlay (1270 x 382), which is the
+top-level target.  Remaining: emit `ldo_load_active` and
+`ldo_error_amp_active` (and `ldo_softstart_active`), update their
+schematic cap W/L/m, then assemble `ldo_top` = ldo_caps + actives and
+run the top-level gate.
