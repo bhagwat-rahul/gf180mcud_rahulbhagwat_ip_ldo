@@ -825,3 +825,12 @@ regardless of the top-level route.
 Fix: inside build_pgood.py, move the pad's m2 to a y clear of the
 y=21 VSS stub (e.g. y=23 or y=19) or delete the overlapping VSS stub
 segment, then re-run the block gate and the validated interconnect.
+
+## Correction: the pgood pad m2 span is our own wire, not a VSS stub
+metal2 x 1003.0..1006.1 at y~179 is the pad wire added in build_pgood
+(local 997..999.5 plus the via pad), i.e. PGOOD.  The isolation test
+that gave VSS therefore points at the **top-level branch**, not the pad:
+the m2 riser at x=1015 from 179.2 to 390 was never occupancy-checked
+above y=190, and the m3 at y=390 crosses the chip above the cap banks.
+Next: scan x=1015 over 190..390 and y=390 over 890..1015 with occ.py
+(including m4/m5 now), then re-run the isolation test.
