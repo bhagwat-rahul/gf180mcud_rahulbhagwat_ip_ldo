@@ -730,3 +730,15 @@ dedicated m3 track inside the cell to the nearest edge along a y that
 has no other m3 (the load's row tracks are y 8..17, the rails y 36/38),
 then drop to the top-level in free space.  Do this inside
 build_load.py as a cell port (MODEG pattern), not as a top-level tap.
+
+## PGOOD cell-edge attempt (build_load) shorted to VSS - reverted
+Tried lifting the PGOOD m3 bar at local y=16 to the y=20 corridor and
+running m3 to the right cell edge.  Block LVS: "Ports PGOOD and VSS are
+electrically shorted" (14 vs 15 nets), so the y=20 corridor or the m2
+lift crosses a VSS net.  Reverted; ldo_load gate clean at HEAD.
+
+Conclusion: PGOOD is boxed by VSS on all four sides in the load cell
+(row tracks at y 8..17, rails, and apparently a VSS m3 at y~20).  The
+only reliable fix is to place the port on the PGOOD *device* node
+(m1/m2 at the XMP1/XMN1 drains) and rebuild the cell with a dedicated
+route, not to extend the existing bar.
