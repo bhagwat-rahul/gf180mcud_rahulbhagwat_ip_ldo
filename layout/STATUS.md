@@ -286,3 +286,38 @@ Measured exported GDS: **1246.85 x 382.20 um = 476.6k um2 = 90.6% of the
 Still open: inter-block routing (cap bank pins -> active pins and the
 top-level ports), which is what LVS/antenna/PEX need; and the block
 schematic cap W/L/m updates that go with it.
+
+## ldo_top pin map and the routing constraint (measured)
+Full hierarchical pin extraction of `ldo_top` gives 74 pins.  The ten
+cap banks' pins are (um):
+
+| bank | TOP | BOT |
+|---|---|---|
+| CC | (42.3,310.8) | (42.3,0.7) |
+| CSWGCC | (752.2,294.8) | (752.2,0.7) |
+| CIREF | (945.5,294.8) | (945.5,0.7) |
+| CSWGC | (1136.6,189.6) | (1136.6,0.7) |
+| CGF | (1127.9,274.1) | (1127.9,194.6) |
+| CSS | (1127.9,358.6) | (1127.9,279.1) |
+| CM | (741.3,379.3) | (741.3,299.8) |
+| CPRE_D | (808.4,363.3) | (808.4,299.8) |
+| CMODE_D | (865.1,358.5) | (865.1,299.8) |
+| CFF | (905.6,330.8) | (905.6,299.8) |
+
+Key active pins: CCF (267.3,236.1), CGFF (267.3,240.1), SWGC
+(251.3,248.1), SWGCC (255.3,244.1), IREF (94.3,134.4), VREF_SS
+(356.2/521.2,204.2), MC (886.2,-0.2), MODEG (896.2,-0.2), GATE
+(876.2,-0.2 / 1030.5,17.7), VOUT (215.3,220.1 / 445.0,0.25 / 863.2,29.2),
+VIN (0.9,25.8 / 744.8,177.1 / 836.2,31.3 / 916.8,4.2), VSS
+(0.9,24.3 / 98.9,142.2 / 285.3,232.1 / 601.2,181.2 / 794.8,175.3 /
+841.9,10.7 / 916.8,2.2).
+
+Constraint found: the four BOT pins at y=0.70 sit **inside the active
+row** (load x 0..447, power 450..874, error_amp 876..1216, all y>=0), and
+MIMTM.10 makes the bank bus bands the *only* legal m4->m3 drop points.
+The TOP pins (y 190..379) are in the free band above the actives and are
+usable.  So a correct top-level route needs a routing-aware refioorplan:
+orient each bank so its active-facing net is on TOP, reserve a bottom
+channel for the four BOT pins (or move the active row up), and add a
+VIN/VSS/VOUT/GATE/COMP2 ring.  This is the remaining work; the current
+placed assembly is DRC-clean but deliberately unrouted.
