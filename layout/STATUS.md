@@ -191,3 +191,32 @@ antenna PASS (0), pex PASS, gds PASS, exit 0.
 Same retile pending: their schematic cap lines and cell placements must
 change together (CC 21 x 97.817, CSWGCC 6 x 92.498, CSWGC 2 x 88.096,
 CGF 2 x 70.713; CIREF 6 x 92.498; CM 1 x 70.713, CMODE_D 1 x 49.932).
+
+## Measured state after the retile round
+| block | bbox um | area | note |
+|---|---|---|---|
+| ldo_startup | 1267.4 x 449.5 | 569.7k | old 50x50 / 20x12.2 arrays |
+| ldo_load | 462.5 x 353.3 | 163.4k | old 205-unit array |
+| ldo_softstart | **392.6 x 99.6** | **39.1k** | dense bank, gate PASS |
+| ldo_error_amp | 327.4 x 188.2 | 61.6k | old arrays |
+| ldo_power_stage | 423.9 x 107.4 | 45.5k | no caps |
+| ldo_pgood | 1006.1 x 31.6 | 31.8k | no caps |
+| ldo_bias | 65.2 x 14.8 | 1.0k | no caps |
+| **sum** | | **912.1k** | vs 525.9k slot |
+
+Self-contained blocks cannot fit even after retiling (startup's own cap
+banks are ~313k, so a packed startup block is ~398k and the other six
+would add ~254k).  The only fitting architecture is the one measured
+above: **one cap overlay (484.7k) with every block's metal1-3 active
+content placed underneath it**.  The active ink is 167k, so it fits in
+the 484.7k overlay footprint; MIMTM.10 only requires that no via3 sits
+under a bottom plate.
+
+Next steps:
+1. Emit an active-only cell for each cap block (`*_active`: no m4/m5,
+   cap nets end at labelled m3 ports).  `ldo_softstart` is the template:
+   its active is the current cell minus `cap_bank_CSS` and the m5 stubs.
+2. Place the seven active cells under `ldo_caps` in `ldo_top` and route
+   the cap ports down to them on m3 (drops on the bank bus bands).
+3. Run the top-level gate; then the bulk=VSS PVT matrix on the PEX
+   netlist.
