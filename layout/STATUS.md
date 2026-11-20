@@ -1051,3 +1051,25 @@ end metal as a separate node no matter where the via/m1 extension is
 placed on the body side.  The same custom-narrowing was applied to RZB
 (nplus), so it will need the same investigation.  RBLEED routes were
 removed to keep the verified divider; layout still DRC 0.
+
+## RBLEED + zero network (RZERO/RZB) placed and connected
+RBLEED (pplus_u W=0.5 L=863.541): top band.  The gencell end metal is
+two tiny strips; extending m1 over the body and via1 there works.  The
+VSS drop to y=270 had to cross the VOUT segment at y=274 on m2 (an m3
+drop shorted VOUT to VSS).
+Extraction: X1 VSS VOUT VIN pplus_u r_width=0.5 ... (all three correct).
+RZB (nplus_u W=0.5 L=179.5): x 1010..1190, y 292.  End taps must be
+inside the body (x=1011 and 1189), not at the checkpaint ends.
+RZERO (ppolyf W=20 L=22.514): x 1211..1233, y 292.
+Extraction:
+    X0 a_... GATE VSS ppolyf_u r_width=20u l=22.51u   (RZERO, COMP=GATE end)
+    X3 COMP2 a_... VSS nplus_u r_width=0.5 l=0.1795m  (RZB, COMP=COMP2 end)
+The shared a_... is the COMP net.  The COMP m2 row had to cross the VIN
+cap riser at x=1193.49 on m3.
+COMP2 is routed on m3 at y=305.5 back to the CC cap top pad at x=44.11.
+RZB body (p-well ring) is tapped to VSS at x=1100.
+KLayout 0 markers; VIN/VOUT/VSS ports intact.
+
+Device count now 63 of 68.  Remaining: MSWZ (pfet m=16), MPPRE (m=30),
+RPRE (W=200 L=68.229, two 100-wide halves), MPDIO (W=10 L=1),
+RPRE_D (W=0.8 L=257.311).

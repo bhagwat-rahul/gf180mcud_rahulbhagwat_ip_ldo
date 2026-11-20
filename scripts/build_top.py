@@ -486,6 +486,61 @@ def main():
     via(c, 1000.265, 8.0, 'metal1', 'metal2')
     wire(c, 'metal2', (1000.265, 8.0), (1000.265, 6.0))
     via(c, 1000.265, 6.0, 'metal2', 'metal3', enc=0.07)
+
+    # RBLEED (pplus_u W=0.5 L=863.541) in the free top band.
+    # The gencell end metal is two tiny strips; extend it over the body
+    # and via1 there (the left end is otherwise boxed by the guard ring).
+    c.flatten('pplus_u_rbleed', 541.0, 292.0, rot=90)
+    c.rect('metal1', 108.60, 291.40, 110.20, 292.60)
+    c.rect('metal1', 971.80, 291.40, 973.40, 292.60)
+    via(c, 109.80, 292.0, 'metal1', 'metal2')
+    via(c, 972.20, 292.0, 'metal1', 'metal2')
+    # left end -> VSS segment y=270
+    wire(c, 'metal2', (109.80, 292.0), (109.80, 279.0))
+    via(c, 109.80, 279.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (109.80, 279.0), (980.0, 279.0), width=0.6)
+    via(c, 980.0, 279.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (980.0, 279.0), (980.0, 270.0))
+    via(c, 980.0, 270.0, 'metal2', 'metal3', enc=0.07)
+    # right end -> VOUT rail y=308
+    wire(c, 'metal2', (972.20, 292.0), (972.20, 308.0))
+    via(c, 972.20, 308.0, 'metal2', 'metal3', enc=0.07)
+    # body (n-well ring) -> VIN cap riser at x=1193.49
+    via(c, 500.0, 290.86, 'metal1', 'metal2')
+    wire(c, 'metal2', (500.0, 290.86), (500.0, 280.5))
+    via(c, 500.0, 280.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (500.0, 280.5), (1193.49, 280.5), width=0.6)
+    via(c, 1193.49, 280.5, 'metal2', 'metal3', enc=0.07)
+
+    # ---- compensation zero: RZB (nplus) and RZERO (ppolyf) --------------
+    c.flatten('nplus_u_rzb', 1100.0, 292.0, rot=90)
+    c.rect('metal1', 1009.50, 291.40, 1011.50, 292.60)
+    c.rect('metal1', 1188.50, 291.40, 1190.50, 292.60)
+    via(c, 1011.00, 292.0, 'metal1', 'metal2')
+    via(c, 1189.00, 292.0, 'metal1', 'metal2')
+    c.flatten('ppolyf_u_3k_rzero', 1222.0, 292.0, rot=90)
+    via(c, 1210.7, 292.0, 'metal1', 'metal2')
+    via(c, 1233.3, 292.0, 'metal1', 'metal2')
+    # COMP between the RZB right end and the RZERO left end
+    # (m3 across the VIN cap riser at x=1193.49)
+    via(c, 1189.0, 292.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1210.7, 292.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1189.0, 292.0), (1210.7, 292.0), width=0.6)
+    # GATE: RZERO right end up to the GATE rail (extended to x=1233.3)
+    wire(c, 'metal2', (1233.3, 292.0), (1233.3, 304.0))
+    via(c, 1233.3, 304.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1220.0, 304.0), (1233.3, 304.0), width=0.6)
+    # COMP2: RZB left end up to y=305.5, across to the CC cap top pad
+    wire(c, 'metal2', (1011.0, 292.0), (1011.0, 305.5))
+    via(c, 1011.0, 305.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (44.11, 305.5), (1011.0, 305.5), width=0.6)
+    wire(c, 'metal3', (44.11, 305.5), (44.11, 311.55), width=0.6)
+    # RZB body (p-well ring) -> VSS
+    via(c, 1100.0, 290.87, 'metal1', 'metal2')
+    wire(c, 'metal2', (1100.0, 290.87), (1100.0, 279.0))
+    via(c, 1100.0, 279.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (980.0, 279.0), (1100.0, 279.0), width=0.6)
+
     cx0, cy0, cx1, cy1 = bbox('ldo_caps')
     print(f'actives extend to {maxx:.1f} x {maxy:.1f} um')
     print(f'ldo_caps bbox {cx1-cx0:.2f} x {cy1-cy0:.2f} um at ({cx0:.2f},{cy0:.2f})')
