@@ -813,3 +813,15 @@ short is not in the modelled geometry - likely the cell-edge pad
 touching the psubdiff/substrate ring (VSS) through a via1/contact not
 covered by the m2/m3/via2 occupancy model.  Needs a layer-complete
 (via1/contact/psubdiff) check or a pad moved further from the cell body.
+
+## PGOOD root cause isolated: pgood pad overlaps a VSS m2 stub
+Isolation test: load pad alone -> PGOOD (correct, DRC 0).  Pgood pad
+alone (labelled PGOOD2) -> still VSS.  Flattened geometry at
+(1005.8,179.2) shows metal2 x 1003.0..1006.1, y 178.88..179.48 - the
+cell's PGOOD pad (1005.5..1006.1) overlaps an existing VSS m2 stub that
+reaches 1003.0.  That is why every interconnect collapses PGOOD to VSS,
+regardless of the top-level route.
+
+Fix: inside build_pgood.py, move the pad's m2 to a y clear of the
+y=21 VSS stub (e.g. y=23 or y=19) or delete the overlapping VSS stub
+segment, then re-run the block gate and the validated interconnect.
