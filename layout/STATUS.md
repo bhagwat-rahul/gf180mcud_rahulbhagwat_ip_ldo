@@ -1173,3 +1173,20 @@ VSS (the first run failed with VSUBS vs VSS).
 The cell is intentionally spacious (343 x 230 um); the next step is a
 compact 2x2 RPRE re-floorplan (~260 x 180) and integration into the
 free region right of pgood, then top LVS/DRC/antenna/PEX/GDS.
+
+## Compact single-row ldo_preload verified; integration attempt reverted
+The compact cell (260x170) is DRC 0 and LVS PASS (4/4 devices, 6/6
+nets) as a standalone block; committed in d352ebb.  Features:
+  - four RPRE 50-wide halves in ONE row (verified strap topology)
+  - MPPRE 30 fingers, MPDIO (drain/gate = PREG, source = STBY)
+  - RPRE_D; top-edge pads PRE/PREG/VOUT/VSS/STBY/VIN at distinct x
+Instantiation at (1008,160) in ldo_top produced 1686 KLayout markers
+(SB.4/SB.8/PRES.7 clusters around the RPRE pads/wells at y 290-293)
+and the child ports extracted all-VSS.  Reverted; top remains the
+clean 64/68 layout.
+
+Likely cause: the child's p-well tap (needed for standalone LVS
+VSUBS->VSS) is redundant in the top (the global substrate is VSS) and
+the child's well islands interact with the parent's substrate taps.
+Next: build an integration variant WITHOUT the child p-well tap (the
+top-level substrate names VSS), re-verify cell DRC, then instantiate.
