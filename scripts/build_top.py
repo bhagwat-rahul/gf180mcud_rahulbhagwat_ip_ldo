@@ -65,7 +65,7 @@ def main():
     ROUTES = [
         # net,     cap port          active pin        pin layer, track y, riser x
         ('CCF',    (709.99, 314.55), (267.25, 236.10), 'm3', 330.0, 267.0),
-        ('CGFF',   (1250.71, 280.41), (267.25, 240.10), 'm3', 334.0, 271.0),
+        ('CGFF',   (1250.71, 280.41), (267.25, 240.10), 'm3', 326.0, 271.0),
         ('SWGC',   (1142.77, 190.40), (251.25, 248.10), 'm3', 338.0, 251.0),
         ('SWGCC',  (755.44, 295.60), (255.25, 244.10), 'm3', 342.0, 255.0),
         ('IREF',   (950.21, 295.60), (94.30, 134.40), 'm2', 346.0, 94.0),
@@ -94,19 +94,56 @@ def main():
 
     # error-amp pins exit on the chip-bottom side: run m3 down the right
     # edge, along the channel under the (raised) error-amp cell, then up.
-    # these cross the m3 tracks, so they run on metal2 all the way
-    for net, port, ay, xb, chan, edge, hy in (
-            ('MC',    (744.54, 382.61), 12.2, 886.0, 4.0, 1240.0, 372.0),
-            ('MODEG', (871.33, 361.82), 12.2, 896.0, 8.0, 1232.0, 368.0)):
+    # MC/MODEG exit on the error-amp's bottom edge.  Cross the chip on
+    # m3 at y=380/376 (above every other m3 run), then descend on m2 in
+    # the right-edge columns x=1225/1233 (right of pgood and error-amp),
+    # and enter the pins from the bottom channel.
+    for net, port, ay, xb, chan, edge, hy3 in (
+            ('MC',    (744.54, 382.61), 12.2, 886.0, 4.0, 1225.0, 380.0),
+            ('MODEG', (871.33, 361.82), 12.2, 896.0, 8.0, 1233.0, 376.0)):
         px, py = port
         down_to(c, px, py, 'metal5', 'metal3')
-        via(c, px, py, 'metal2', 'metal3', enc=0.07)
-        wire(c, 'metal2', (px, py), (px, hy))
-        wire(c, 'metal2', (min(px, edge), hy), (max(px, edge), hy))
-        wire(c, 'metal2', (edge, hy), (edge, chan))
+        wire(c, 'metal3', (px, min(py, hy3)), (px, max(py, hy3)))
+        wire(c, 'metal3', (min(px, edge), hy3), (max(px, edge), hy3))
+        via(c, edge, hy3, 'metal2', 'metal3', enc=0.07)
+        wire(c, 'metal2', (edge, hy3), (edge, chan))
         wire(c, 'metal2', (min(edge, xb), chan), (max(edge, xb), chan))
         wire(c, 'metal2', (xb, chan), (xb, ay))
         c.label('metal2', xb + 1, chan - 0.4, xb + 3, chan + 0.4, net, port=net)
+
+    # ---- remaining cap terminals onto net rails -------------------------
+    RAILS = {'GATE': 304.0, 'VOUT': 308.0, 'VFB': 312.0,
+             'VIN': 320.0, 'VSS': 324.0}
+    TERMS = [
+        ('VIN',  (904.75, 298.60), None), ('VIN',  (1193.49, 193.40), None),
+        ('VSS',  (1099.52, 298.60), None), ('VSS',  (1250.71, 367.42), 1249.4),
+        ('VSS',  (847.16, 369.62), None), ('VSS',  (902.96, 364.82), None),
+        ('GATE', (1134.08, 277.41), None), ('GATE', (786.57, 385.61), None),
+        ('VOUT', (913.26, 334.10), None), ('VFB', (931.03, 337.10), None),
+    ]
+    rail_x = {}
+    for net, (px, py), xo in TERMS:
+        ty = RAILS[net]
+        x = xo if xo else px
+        down_to(c, px, py, 'metal5', 'metal3')
+        via(c, px, py, 'metal2', 'metal3', enc=0.07)
+        if abs(x - px) > 0.01:
+            wire(c, 'metal3', (min(px, x), py), (max(px, x), py))
+            via(c, x, py, 'metal2', 'metal3', enc=0.07)
+        wire(c, 'metal2', (x, py), (x, ty))
+        via(c, x, ty, 'metal2', 'metal3', enc=0.07)
+        rail_x.setdefault(net, []).append(x)
+    for net, y in RAILS.items():
+        xs = rail_x[net]
+        wire(c, 'metal3', (min(xs), y), (max(xs), y), width=0.5)
+        c.label('metal3', min(xs) + 1, y - 0.4, min(xs) + 3, y + 0.4, net, port=net)
+    # COMP2 and PREG are cap-only nets: bring them to the top edge
+    for net, (px, py) in (('COMP2', (44.11, 311.55)),
+                          ('PREG', (813.13, 366.62))):
+        down_to(c, px, py, 'metal5', 'metal3')
+        via(c, px, py, 'metal2', 'metal3', enc=0.07)
+        wire(c, 'metal2', (px, py), (px, 392.0))
+        c.label('metal2', px - 1.0, 391.0, px + 1.0, 392.0, net, port=net)
 
     cx0, cy0, cx1, cy1 = bbox('ldo_caps')
     print(f'actives extend to {maxx:.1f} x {maxy:.1f} um')

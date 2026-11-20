@@ -387,3 +387,35 @@ Rule for the retry: every long run needs a y (m2) or x (m3) that no
 other net's riser crosses on the same layer; the y=330..350 m3 tracks
 already own that band for the 8 nets that pass.  The reverted state is
 commit 1a4da46/d534c14: 8 cap nets routed, DRC 0, extraction-verified.
+
+## ldo_top WIP: 17 of 20 cap pins correct (NOT tapeout-ready)
+Fixes applied from the last attempt: CGFF track moved y=334->326 (off
+CFF_TOP at 334.10); MC/MODEG now cross on m3 at y=380/376 and descend
+on m2 at x=1225/1233, clear of the GATE/PREG risers.
+
+Extraction of `ldo_caps` pins now gives 17/20 correct:
+
+| pin | net | status |
+|---|---|---|
+| CSWGCC_BOT | VIN | ok |
+| CIREF_TOP | load IREF | ok |
+| CIREF_BOT / CMODE_D_BOT / CPRE_D_BOT | VSS | ok |
+| CPRE_D_TOP | PREG | ok |
+| CGF_TOP | GATE | ok |
+| CGF_BOT | CGFF | ok |
+| CSWGC_TOP | SWGC | ok |
+| CSWGC_BOT | VIN | ok |
+| CC_TOP | COMP2 | ok |
+| CC_BOT | CCF | ok |
+| CM_TOP | MC | ok |
+| CM_BOT | GATE | ok |
+| CSS_TOP | VREF_SS | ok |
+| CSS_BOT | VSS | ok |
+| CSWGCC_TOP | SWGCC | ok |
+| **CMODE_D_TOP** | **MC (should be MODEG)** | **short** |
+| **CFF_TOP** | internal (VOUT) | **open** |
+| **CFF_BOT** | internal (VFB) | **open** |
+
+KLayout DRC 0.  The MODEG short and the two CFF opens must be fixed
+before any LVS claim; the block global straps, schematic cap updates
+and top-level LVS/antenna/PEX are still absent.
