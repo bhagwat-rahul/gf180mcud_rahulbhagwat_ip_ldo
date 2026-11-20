@@ -788,3 +788,14 @@ absolute (1003.8,179.2) is inside the pgood cell's own extent
 Next: move the pgood pad OUT of the cell, e.g. at local (999.5,21) ->
 absolute (1005.8,179.2) in the 1005..1216 free gap, or route the cell's
 PGOOD m3 down the right edge to a pad clear of the cell body.
+
+## PGOOD interconnect still collapses to VSS even with an external pad
+Extended the pgood m2 pad to local 1004 (absolute 1010.3,179.2, outside
+the 999.1 body) and reconnected via the validated y=69/x=890/y=177 path.
+Block gate for ldo_pgood still PASS; ldo_top DRC 0; but extraction still
+gives both PGOOD pins on VSS.  With the route proven clear of m2/m3/via2
+and the pad now outside the body, the remaining short is not explained
+by the occupancy model - it needs a net-by-net shape trace inside the
+power/load cells (the y=69 row runs through the power cell body, whose
+internal nets are not visible to the m2/m3/via2 checker if the short is
+through a layer not modelled, e.g. m1/poly or an unlabelled node).
