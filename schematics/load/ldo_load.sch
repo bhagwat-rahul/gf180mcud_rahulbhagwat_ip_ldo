@@ -72,7 +72,7 @@ N 470 220 470 250 {lab=ISET}
 N 720 400 720 430 {lab=VSS}
 N 970 400 970 430 {lab=VSS}
 N 620 520 620 550 {lab=VSS}
-C {gf180mcu_fd_pr/cap_mim_analog.sym} 850 500 0 0 {name=CIREF W=20u L=12.2u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=205}
+C {gf180mcu_fd_pr/cap_mim_analog.sym} 850 500 0 0 {name=CIREF W=92.498u L=92.498u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=6}
 N 850 470 850 440 {lab=IREF}
 C {lab_pin.sym} 850 440 0 0 {name=lc1 lab=IREF}
 N 850 530 850 560 {lab=VSS}

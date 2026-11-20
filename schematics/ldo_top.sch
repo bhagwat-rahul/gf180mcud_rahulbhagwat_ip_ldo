@@ -45,7 +45,7 @@ N 500 250 550 250 {lab=VFB}
 C {lab_pin.sym} 1640 500 0 1 {name=l4 lab=VFB}
 N 850 130 900 130 {lab=STBY}
 C {lab_pin.sym} 900 130 0 1 {name=l36 lab=STBY}
-C {gf180mcu_fd_pr/cap_mim_analog.sym} 1800 400 0 0 {name=CFF W=20u L=12.2u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=2}
+C {gf180mcu_fd_pr/cap_mim_analog.sym} 1800 400 0 0 {name=CFF W=22.199u L=22.199u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=1}
 N 1800 220 1800 370 {lab=VOUT}
 N 1800 430 1800 500 {lab=VFB}
 N 1800 500 1640 500 {lab=VFB}
@@ -85,7 +85,7 @@ C {gf180mcu_fd_pr/ppolyf_u_3k.sym} 2600 370 0 0 {name=RPRE_D W=0.8u L=257.311u m
 C {lab_pin.sym} 2580 370 0 0 {name=lrb6 lab=VSS}
 N 2600 340 2600 320 {lab=PREG}
 N 2600 400 2600 420 {lab=VSS}
-C {gf180mcu_fd_pr/cap_mim_analog.sym} 2700 370 0 0 {name=CPRE_D W=20u L=12.2u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=12}
+C {gf180mcu_fd_pr/cap_mim_analog.sym} 2700 370 0 0 {name=CPRE_D W=54.72u L=54.72u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=1}
 N 2700 340 2700 320 {lab=PREG}
 N 2700 400 2700 420 {lab=VSS}
 C {lab_wire.sym} 2450 270 0 0 {name=l50 lab=STBY}
