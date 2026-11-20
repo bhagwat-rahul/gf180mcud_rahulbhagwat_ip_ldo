@@ -123,7 +123,7 @@ def main():
     via(c, 1010.0, 136.0, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (max_, 136.0), (1010.0, 136.0))
     via(c, max_, 136.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal2', (max_, 136.0), (max_, may))
+    wire(c, 'metal2', (max_, 136.0), (max_, 116.0))  # 4 um into the pin stub (pin y=120)
 
     # ---- remaining cap terminals onto net rails -------------------------
     RAILS = {'GATE': 304.0, 'VOUT': 308.0, 'VFB': 312.0,

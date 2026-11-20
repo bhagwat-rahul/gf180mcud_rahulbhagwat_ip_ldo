@@ -439,3 +439,13 @@ MODEG pin on separate internal nets: the route does not merge.
 
 State is unchanged electrically: 19/20 cap pins, CMODE_D_TOP open, **no
 shorts**.  Not tapeout-ready; globals/LVS still absent.
+
+## ldo_top: all 20 cap pins connected (DRC 0)
+Root cause of the MODEG open: the error-amp is placed at y=12, so its
+top-edge MODEG pin is at y=120, not 132; the m2 riser stopped 8 um
+short.  Extended it 4 um into the pin stub (y=116) and the cap pin now
+extracts on the same net (`ldo_error_amp_active_3/MODEG`).
+
+Extraction of `ldo_caps`: **20/20 pins on the intended nets, no shorts**.
+KLayout: **0 markers**.  Still missing: block global straps, schematic
+cap W/L/m updates, top-level LVS/antenna/PEX.
