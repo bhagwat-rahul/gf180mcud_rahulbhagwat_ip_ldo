@@ -339,3 +339,31 @@ the y=270..372 band (free above the actives) with m2 verticals down to
 each pin, and m5->m4->m3 drops only at the bank top bands.  Active cap
 pins must first be extended to their cells' top edges (startup pins are
 18-30 um below; error_amp pins are still on its bottom edge).
+
+## ldo_top: eight cap nets routed (DRC 0, connectivity checked)
+Drawn in `build_top.py`:
+- m3 horizontal tracks at y=330..350 in the free band above the actives,
+  m2 risers at each end, via2 at every layer change;
+- cap ports drop m5->m4->m3 only inside the bank top bands (MIMTM.10);
+- the two error-amp pins (MC, MODEG) exit on the chip-bottom side, so
+  they run **on m2** down the right edge (x=1240/1232) and along the
+  channel under the raised error-amp cell (y=4/8) to risers at x=886/896.
+
+The first version shorted CGFF to MC because the m3 vertical at x=1240
+crossed the m3 horizontal at y=334; moving those two nets to m2 fixed it.
+
+Verified: KLayout full deck **0 markers**.  Extraction shows the
+`ldo_caps` pins landing on the right nets:
+
+```
+Xldo_caps_0 ldo_load_active_1/IREF MODEG SWGC CGFF MC
++ ldo_softstart_active_6/VREF_SS CCF SWGCC ldo_caps
+Xldo_startup_active_5 ... VSUBS CCF CGFF SWGCC SWGC ldo_startup_active
+```
+i.e. CIREF_TOP->load IREF, CMODE_D_TOP->MODEG, CSWGC_TOP->SWGC,
+CGF_BOT->CGFF, CM_TOP->MC, CSS_TOP->softstart VREF_SS, CC_BOT->CCF,
+CSWGCC_TOP->SWGCC.
+
+Still to connect: the caps' other terminals (COMP2, GATE, VIN, VSS,
+VOUT, VFB, PREG), the global straps (VIN/VSS/VOUT/GATE/COMP2/ENB/PGOOD),
+the three schematic cap W/L/m updates, then top-level LVS/antenna/PEX.
