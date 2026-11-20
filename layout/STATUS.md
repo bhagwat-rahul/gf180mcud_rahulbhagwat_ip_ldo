@@ -1004,3 +1004,33 @@ amp `GATE_uq0` (the m2 GATE label duplicates the m3 GATE port), and
 startup `BLD` (internal node exposed as a pin).  COMP2/PREG are cap-only
 top ports (the on-chip compensation discretes are not in this macro).
 KLayout 0 markers.
+
+## Top LVS: pin list fixed; 10 top-level discretes are MISSING from the layout
+The layout top now exposes exactly the reference pin set:
+    .subckt ldo_top VSS VIN VOUT PGOOD VREF IBIAS STBY EN LDENB
+Internal nets (GATE, ENB, VFB, CCF, CGFF, SWGC, SWGCC, MODEG, MC,
+VREF_SS, COMP2, PREG) are plain labels, not chip pins.  The load IREF
+is separated from the external IBIAS (the reference IBIAS goes to the
+bias block only; the load IREF is its own mirror node with CIREF).
+
+Netgen after flattening unmatched subcells:
+    Circuit 1 (layout):    58 devices, 40 nets
+    Circuit 2 (reference): 68 devices, 43 nets
+The 10 missing devices are the prototype's top-level discretes, which
+exist only in ldo_top.sch, not in any block sheet and not in the layout:
+    RTOP     ppolyf_u     W=2     L=399.978   (feedback divider)
+    RBOT     ppolyf_u     W=2     L=799.978   (feedback divider)
+    RBLEED   pplus_u      W=0.5   L=863.541   (output bleed)
+    RZERO    ppolyf_u     W=20    L=22.514    (compensation zero)
+    RZB      nplus_u      W=0.5   L=179.5     (STANDBY zero)
+    MSWZ     pfet_03v3    W=50 L=0.5 m=16     (zero switch)
+    MPPRE    pfet_03v3    W=50 L=0.5 m=30     (preload)
+    RPRE     ppolyf_u     W=200   L=68.229
+    MPDIO    pfet_03v3    W=10 L=1
+    RPRE_D   ppolyf_u     W=0.8   L=257.311
+CFF and CPRE_D are already in ldo_caps.  Until these 10 are placed and
+routed (or the top schematic is changed to declare them off-chip),
+top-level LVS cannot pass even though all block-to-block nets connect.
+Free active-area regions under the m4/m5 caps are available: y 0..12,
+the bands above the power stage (y 120..152) and amp (y 132..152), the
+right of pgood (x 1006..1270), and the band y 280..304 / x 809..1270.

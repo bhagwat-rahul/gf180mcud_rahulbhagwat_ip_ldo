@@ -68,7 +68,7 @@ def main():
         ('CGFF',   (1250.71, 280.41), (267.25, 252.10), 'm3', 326.0, 271.0),
         ('SWGC',   (1142.77, 190.40), (251.25, 260.10), 'm3', 338.0, 251.0),
         ('SWGCC',  (755.44, 295.60), (255.25, 256.10), 'm3', 342.0, 255.0),
-        ('IREF',   (950.21, 295.60), (94.30, 134.40), 'm2', 346.0, 94.0),
+        ('LOAD_IREF', (950.21, 295.60), (94.30, 134.40), 'm2', 346.0, 94.0),
         ('VREF_SS', (1134.08, 364.42), (356.20, 216.20), 'm2', 350.0, 356.0),
     ]
 
@@ -87,7 +87,8 @@ def main():
             if abs(rx - ax) > 0.01:
                 wire(c, 'metal3', (min(rx, ax), ay), (max(rx, ax), ay))
         c.label('metal3' if pin_layer == 'm3' else 'metal2',
-                min(px, rx) + 1, ty - 0.4, min(px, rx) + 3, ty + 0.4, net, port=net)
+                min(px, rx) + 1, ty - 0.4, min(px, rx) + 3, ty + 0.4, net,
+                port=net if net == 'IBIAS' else None)
 
     for spec in ROUTES:
         cap_route(*spec)
@@ -108,7 +109,7 @@ def main():
         wire(c, 'metal2', (edge, hy3), (edge, chan))
         wire(c, 'metal2', (min(edge, xb), chan), (max(edge, xb), chan))
         wire(c, 'metal2', (xb, chan), (xb, ay))
-        c.label('metal2', xb + 1, chan - 0.4, xb + 3, chan + 0.4, net, port=net)
+        c.label('metal2', xb + 1, chan - 0.4, xb + 3, chan + 0.4, net)
     # The error-amp cell exposes two MC stubs: the labelled MC pin (lower,
     # y<=24.4) and the internal compensation node a_55000_8823# (upper,
     # y>=24.0).  Bridge both at the parent level.
@@ -240,7 +241,7 @@ def main():
     # cap GATE rail (1134,304) into the riser
     wire(c, 'metal3', (1134.0, 304.0), (1220.0, 304.0), width=0.6)
     wire(c, 'metal3', (1220.0, 300.0), (1220.0, 304.0), width=0.6)
-    c.label('metal3', 1000.0, 7.6, 1002.0, 8.4, 'GATE', port='GATE')
+    c.label('metal3', 1000.0, 7.6, 1002.0, 8.4, 'GATE')
 
     # ---- ENB strap (power escape raised to y=50, clear of VOUT) --------
     via(c, 848.65, 45.2, 'metal2', 'metal3', enc=0.07)
@@ -257,7 +258,7 @@ def main():
     via(c, 1230.0, 185.2, 'metal2', 'metal3', enc=0.07)
     m2v(1230.0, 185.2, 14.0); via(c, 1230.0, 14.0, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (875.0, 14.0), (1230.0, 14.0), width=0.6)
-    c.label('metal3', 1000.0, 13.6, 1002.0, 14.4, 'ENB', port='ENB')
+    c.label('metal3', 1000.0, 13.6, 1002.0, 14.4, 'ENB')
 
     # ---- PGOOD: load cell-edge pad at (452.3,66.8) ---------------------
     via(c, 452.3, 66.8, 'metal2', 'metal3', enc=0.07)
@@ -368,9 +369,11 @@ def main():
     via(c, 1260.0, 185.2, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (1230.0, 185.2), (1260.0, 185.2), width=0.6)
 
-    # ---- IBIAS / IREF ---------------------------------------------------
-    wire(c, 'metal2', (791.3, 201.3), (791.3, 346.0))
-    via(c, 791.3, 346.0, 'metal2', 'metal3', enc=0.07)
+    # ---- IBIAS: external bias input, bias block only -------------------
+    # (the load's IREF is its own mirror node with the CIREF cap; it must
+    # not be tied to the external IBIAS pin)
+    wire(c, 'metal2', (791.3, 201.3), (791.3, 204.8))
+    c.label('metal2', 790.3, 204.4, 792.3, 205.2, 'IBIAS', port='IBIAS')
 
     # ---- STBY: bias and error-amp (load pin escape still open) ----------
     via(c, 771.8, 201.1, 'metal2', 'metal3', enc=0.07)
@@ -449,14 +452,16 @@ def main():
     for net, y in RAILS.items():
         xs = rail_x[net]
         wire(c, 'metal3', (min(xs), y), (max(xs), y), width=0.5)
-        c.label('metal3', min(xs) - 1, y - 0.4, min(xs) + 1, y + 0.4, net, port=net)
-    # COMP2 and PREG are cap-only nets: bring them to the top edge
+        c.label('metal3', min(xs) - 1, y - 0.4, min(xs) + 1, y + 0.4, net,
+                port=net if net in ('VOUT', 'VIN', 'VSS') else None)
+    # COMP2 and PREG are internal cap-only nets: bring them to the top
+    # edge for observation, but do not make them chip pins.
     for net, (px, py) in (('COMP2', (44.11, 311.55)),
                           ('PREG', (813.13, 366.62))):
         down_to(c, px, py, 'metal5', 'metal3')
         via(c, px, py, 'metal2', 'metal3', enc=0.07)
         wire(c, 'metal2', (px, py), (px, 392.0))
-        c.label('metal2', px - 1.0, 391.0, px + 1.0, 392.0, net, port=net)
+        c.label('metal2', px - 1.0, 391.0, px + 1.0, 392.0, net)
 
     cx0, cy0, cx1, cy1 = bbox('ldo_caps')
     print(f'actives extend to {maxx:.1f} x {maxy:.1f} um')

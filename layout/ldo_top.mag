@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1795198346
+timestamp 1795198565
 << metal5 >>
 rect 141956 62868 142040 62952
 rect 250100 56040 250184 56124
@@ -279,7 +279,6 @@ rect 185870 17640 252060 17760
 rect 251960 17660 252040 17740
 rect 251960 37000 252040 37080
 rect 245940 36980 252060 37100
-rect 158220 69160 158300 69240
 rect 154320 40180 154400 40260
 rect 154320 41060 154400 41140
 rect 154300 41040 252860 41160
@@ -556,8 +555,7 @@ rect 185890 17660 185970 17740
 rect 251960 17660 252040 17740
 rect 251960 17660 252040 37080
 rect 251960 37000 252040 37080
-rect 158220 40220 158300 69240
-rect 158220 69160 158300 69240
+rect 158220 40220 158300 41000
 rect 154320 40180 154400 40260
 rect 154320 40180 154400 41140
 rect 154320 41060 154400 41140
@@ -744,7 +742,6 @@ rect 148174 40434 148226 40486
 rect 185904 17674 185956 17726
 rect 251974 17674 252026 17726
 rect 251974 37014 252026 37066
-rect 158234 69174 158286 69226
 rect 154334 40194 154386 40246
 rect 154334 41074 154386 41126
 rect 252774 41074 252826 41126
@@ -820,52 +817,41 @@ transform 1 0 149860 0 1 38620
 box -1060 -1220 11983 1740
 << labels >>
 flabel metal3 53600 65920 54000 66080 0 FreeSans 700 0 0 0 CCF
-port 0 nsew
 flabel metal3 54400 65120 54800 65280 0 FreeSans 700 0 0 0 CGFF
-port 1 nsew
 flabel metal3 50400 67520 50800 67680 0 FreeSans 700 0 0 0 SWGC
-port 2 nsew
 flabel metal3 51200 68320 51600 68480 0 FreeSans 700 0 0 0 SWGCC
-port 3 nsew
-flabel metal2 19000 69120 19400 69280 0 FreeSans 700 0 0 0 IREF
-port 4 nsew
+flabel metal2 19000 69120 19400 69280 0 FreeSans 700 0 0 0 LOAD_IREF
 flabel metal2 71400 69920 71800 70080 0 FreeSans 700 0 0 0 VREF_SS
-port 5 nsew
 flabel metal2 177400 720 177800 880 0 FreeSans 700 0 0 0 MC
-port 6 nsew
 flabel metal3 120000 1120 120400 1280 0 FreeSans 700 0 0 0 VSS
-port 7 nsew
+port 0 nsew
 flabel metal3 120000 1920 120400 2080 0 FreeSans 700 0 0 0 VIN
-port 8 nsew
+port 1 nsew
 flabel metal3 120000 320 120400 480 0 FreeSans 700 0 0 0 VOUT
-port 9 nsew
+port 2 nsew
 flabel metal3 200000 1520 200400 1680 0 FreeSans 700 0 0 0 GATE
-port 10 nsew
 flabel metal3 200000 2720 200400 2880 0 FreeSans 700 0 0 0 ENB
-port 11 nsew
 flabel metal3 100000 3280 100400 3440 0 FreeSans 700 0 0 0 PGOOD
-port 12 nsew
+port 3 nsew
 flabel metal3 120000 55120 120400 55280 0 FreeSans 700 0 0 0 VREF
-port 13 nsew
+port 4 nsew
+flabel metal2 158060 40880 158460 41040 0 FreeSans 700 0 0 0 IBIAS
+port 5 nsew
 flabel metal3 120000 26820 120400 26980 0 FreeSans 700 0 0 0 STBY
-port 14 nsew
+port 6 nsew
 flabel metal3 120000 35120 120400 35280 0 FreeSans 700 0 0 0 EN
-port 15 nsew
+port 7 nsew
 flabel metal3 120000 27220 120400 27380 0 FreeSans 700 0 0 0 LDENB
-port 16 nsew
+port 8 nsew
 flabel metal3 157114 60720 157514 60880 0 FreeSans 700 0 0 0 GATE
-port 17 nsew
 flabel metal3 182452 61520 182852 61680 0 FreeSans 700 0 0 0 VOUT
-port 18 nsew
+port 9 nsew
 flabel metal3 186006 62320 186406 62480 0 FreeSans 700 0 0 0 VFB
-port 19 nsew
 flabel metal3 180750 63920 181150 64080 0 FreeSans 700 0 0 0 VIN
-port 20 nsew
+port 10 nsew
 flabel metal3 169232 64720 169632 64880 0 FreeSans 700 0 0 0 VSS
-port 21 nsew
+port 11 nsew
 flabel metal2 8622 78200 9022 78400 0 FreeSans 700 0 0 0 COMP2
-port 22 nsew
 flabel metal2 162426 78200 162826 78400 0 FreeSans 700 0 0 0 PREG
-port 23 nsew
 << properties >>
 << end >>
