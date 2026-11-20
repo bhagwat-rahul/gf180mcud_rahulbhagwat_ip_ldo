@@ -107,16 +107,23 @@ def cap_bank(name, s, count, nx):
                y_hi + s / 2 + 1.9)
     c.rect('metal5', s / 2 + 0.45, -s / 2 - 5.9,
            (nx - 1) * p + s / 2 + 0.89, -s / 2 - 2.9)
-    # landing pads on the left, above/below the tile array
+    # TOP pad on the top-left
     c.rect('metal5', -8.0, y_hi + s / 2 + 3.4, -4.0, y_hi + s / 2 + 5.4)
-    c.rect('metal5', -8.0, -s / 2 - 5.4, -4.0, -s / 2 - 3.4)
     c.rect('metal5', -8.0, y_hi + s / 2 + 4.1, -0.3, y_hi + s / 2 + 4.7)
-    c.rect('metal5', -8.0, -s / 2 - 4.7, s / 2 + 0.45, -s / 2 - 4.1)
+    # BOT brought to the TOP-RIGHT: extend the rightmost via4 trunk above
+    # the top bus and land a pad there, so both terminals are reachable
+    # from above (the bottom edge of a packed bank sits inside the
+    # active row and cannot be used as a drop point).
+    xr = (nx - 1) * p + s / 2 + 0.67
+    c.rect('metal5', xr - 0.22, y_hi + s / 2 + 1.9, xr + 0.22,
+           y_hi + s / 2 + 8.4)
+    c.rect('metal5', xr - 2.0, y_hi + s / 2 + 6.4, xr + 2.0,
+           y_hi + s / 2 + 8.4)
     tag = name.replace('cap_bank_', '').upper()
     c.label('metal5', -8.0, y_hi + s / 2 + 3.4, -7.6, y_hi + s / 2 + 3.8,
             tag + '_TOP', port=tag + '_TOP')
-    c.label('metal5', -8.0, -s / 2 - 5.4, -7.6, -s / 2 - 5.0,
-            tag + '_BOT', port=tag + '_BOT')
+    c.label('metal5', xr - 2.0, y_hi + s / 2 + 6.8, xr - 1.6,
+            y_hi + s / 2 + 7.2, tag + '_BOT', port=tag + '_BOT')
     c.write(str(LAYOUT / f'{name}.mag'))
     return name
 

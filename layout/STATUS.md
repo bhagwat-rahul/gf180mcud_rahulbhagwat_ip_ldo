@@ -321,3 +321,21 @@ orient each bank so its active-facing net is on TOP, reserve a bottom
 channel for the four BOT pins (or move the active row up), and add a
 VIN/VSS/VOUT/GATE/COMP2 ring.  This is the remaining work; the current
 placed assembly is DRC-clean but deliberately unrouted.
+
+## Cap banks: both terminals moved to the top edge
+`cap_bank` now brings the bottom plate out through the rightmost via4
+trunk to a **top-right pad**, so every bank exposes <NAME>_TOP and
+<NAME>_BOT on its top edge (all 20 pins now at y=189..385, in the free
+band above the active row).  This removes the blocker where four BOT
+pins sat at y=0.70 inside the actives and the only legal m4->m3 drop
+points were inaccessible.
+
+Re-verified: ldo_caps DRC **0**, extraction **43 caps / 10 net pairs**.
+Rebuilt ldo_top: **1252.71 x 387.20 um = 485.1k um2 (92.2% of slot)**,
+full KLayout deck **0 markers**.
+
+The routing itself is a two-layer channel problem now: m3 horizontals in
+the y=270..372 band (free above the actives) with m2 verticals down to
+each pin, and m5->m4->m3 drops only at the bank top bands.  Active cap
+pins must first be extended to their cells' top edges (startup pins are
+18-30 um below; error_amp pins are still on its bottom edge).
