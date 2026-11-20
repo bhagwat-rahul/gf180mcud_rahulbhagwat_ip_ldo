@@ -40,7 +40,7 @@ def main():
     # slot placement of the actives (shelf pack): (cell, x, y)
     PLAN = [
         ('ldo_load_active', 0.0, 12.0),
-        ('ldo_power_stage', 450.0, 12.0),
+        ('ldo_power_stage', 456.0, 12.0),
         ('ldo_error_amp_active', 876.0, 24.0),
         ('ldo_pgood', 0.0, 152.0),
         ('ldo_startup_active', 0.0, 187.0),
@@ -120,7 +120,7 @@ def main():
         wire(c, 'metal2', (x, min(y0, y1)), (x, max(y0, y1)))
 
     # bottom pins -> y=6
-    for x, y in ((1.0, 36.0), (842.0, 23.0), (917.0, 26.0)):
+    for x, y in ((1.0, 36.0), (848.0, 23.0), (917.0, 26.0)):
         vss_pin(x, y); m2v(x, y, 6.0)
         via(c, x, 6.0, 'metal2', 'metal3', enc=0.07)
     # pgood -> band y=145
@@ -158,7 +158,7 @@ def main():
     c.label('metal3', 600.0, 5.6, 602.0, 6.4, 'VSS', port='VSS')
 
     # ---- VIN strap -----------------------------------------------------
-    for x, y in ((3.0, 38.0), (836.0, 43.0)):
+    for x, y in ((3.0, 38.0), (842.0, 43.0)):
         via(c, x, y, 'metal2', 'metal3', enc=0.07); m2v(x, y, 10.0)
         via(c, x, 10.0, 'metal2', 'metal3', enc=0.07)
     # error-amp VIN sits at x=917, same column as its VSS pin: jog to 921
@@ -186,7 +186,7 @@ def main():
 
     # ---- VOUT strap ----------------------------------------------------
     # bottom rail y=2 (below VSS y=6 / VIN y=10), top segment y=274
-    for x, y, ty in ((445.0, 12.0, 2.0), (863.0, 41.0, 2.0),
+    for x, y, ty in ((445.0, 12.0, 2.0), (869.0, 41.0, 2.0),
                      (215.0, 232.0, 274.0)):
         via(c, x, y, 'metal2', 'metal3', enc=0.07); m2v(x, y, ty)
         via(c, x, ty, 'metal2', 'metal3', enc=0.07)
@@ -204,10 +204,10 @@ def main():
     # ---- GATE strap ----------------------------------------------------
     # right riser x=1220 (between the error-amp 1216 and MC 1225),
     # bottom rail y=8, mid stitches y=130 (power) and y=206 (bias)
-    via(c, 450.0, 119.0, 'metal2', 'metal3', enc=0.07)
-    m2v(450.0, 119.0, 130.0)
-    via(c, 450.0, 130.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (450.0, 130.0), (1220.0, 130.0), width=0.6)
+    via(c, 456.0, 119.0, 'metal2', 'metal3', enc=0.07)
+    m2v(456.0, 119.0, 130.0)
+    via(c, 456.0, 130.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (456.0, 130.0), (1220.0, 130.0), width=0.6)
     via(c, 876.0, 24.0, 'metal2', 'metal3', enc=0.07)
     m2v(876.0, 24.0, 8.0)
     via(c, 876.0, 8.0, 'metal2', 'metal3', enc=0.07)
@@ -233,8 +233,8 @@ def main():
     c.label('metal3', 1000.0, 7.6, 1002.0, 8.4, 'GATE', port='GATE')
 
     # ---- ENB strap (power escape raised to y=50, clear of VOUT) --------
-    wire(c, 'metal3', (843.0, 45.0), (843.0, 50.0), width=0.6)
-    wire(c, 'metal3', (843.0, 50.0), (875.0, 50.0), width=0.6)
+    wire(c, 'metal3', (849.0, 45.0), (849.0, 50.0), width=0.6)
+    wire(c, 'metal3', (849.0, 50.0), (875.0, 50.0), width=0.6)
     via(c, 875.0, 50.0, 'metal2', 'metal3', enc=0.07)
     m2v(875.0, 50.0, 14.0); via(c, 875.0, 14.0, 'metal2', 'metal3', enc=0.07)
     via(c, 69.0, 172.0, 'metal2', 'metal3', enc=0.07)

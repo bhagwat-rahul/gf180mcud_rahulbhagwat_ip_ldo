@@ -700,3 +700,19 @@ power stage starts at x=450.  The two actives overlap by ~3 um.  The
 DRC is clean only because the overlap region is empty; any strap or
 port work near x=450..453 is unsafe.  The floorplan must be adjusted
 (power moved to x>=456) before further top-level routing.
+
+## Active overlap fixed: power stage moved x=450 -> 456
+The load's content (instance x offset +6.3) ends at 453.1; the power
+stage now starts at 456, removing the ~3 um active overlap.  The five
+straps that reference power pins were shifted +6 accordingly (VSS
+848, VIN 842, VOUT 869, GATE 456, ENB 849).
+
+Re-verified: KLayout **0 markers**; power VIN/GATE/VOUT/ENB/VSS and
+load VOUT/IREF all still on their nets.
+
+## Next: PGOOD tap at the extracted port (80.8,57.8)
+The `.ext` port is local (74.5,16) m3 -> absolute (80.8,57.8) with the
+instance transform.  Use an m2 riser in a column clear of the VSS
+stairs (not x=60, not x=81.2 - e.g. x=78 or x=84 within the bar
+55.1..81.5) and a short m3 exit, then verify PGOOD extracts on PGOOD
+with VOUT/IREF/VSS untouched.
