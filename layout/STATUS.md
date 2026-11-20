@@ -500,3 +500,18 @@ Re-verified: KLayout **0 markers**, extraction **20/20 cap pins correct**.
 Free routing bands are now the top band y=270..300 and the bottom
 channel y=0..12, so the global straps can run without entering a block
 once each global pin is escaped to an edge.
+
+## VSS global strap complete (DRC 0, extraction-verified)
+Pilot for the global network.  Topology: bottom m3 rail y=6, right-edge
+m2 riser x=1240, band stitch y=145, upper stitch y=230/210, top m3
+segment y=270, and a tie at x=1240 down from the cap-side VSS rail
+(y=324).  Escapes: load(1,36)/power(842,23)/error-amp(917,26) down to
+y=6; pgood(100.5,154) to y=145; softstart(601,193) via y=230 and
+x=1025; bias(795,187) via y=210; startup(285,244) up to y=270.
+
+Extraction: the `ldo_caps` instance shows VSS on pins 4/6/8/16/19 and
+every block instance has its VSS pin on VSS.  All 11 VSS terminals are
+one net.  KLayout DRC 0.
+
+Remaining globals: VIN, VOUT, GATE, ENB, PGOOD, VFB, EN, STBY, PB,
+VREF (same method: per-pin escape into the two free bands).

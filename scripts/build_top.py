@@ -110,6 +110,53 @@ def main():
         wire(c, 'metal2', (xb, chan), (xb, ay))
         c.label('metal2', xb + 1, chan - 0.4, xb + 3, chan + 0.4, net, port=net)
 
+    # ---- VSS strap (pilot for the global network) ----------------------
+    # bottom rail y=6, right-edge m2 riser x=1240, top segment y=270;
+    # every VSS pin is escaped to one of those.
+    def vss_pin(x, y):
+        via(c, x, y, 'metal2', 'metal3', enc=0.07)
+
+    def m2v(x, y0, y1):
+        wire(c, 'metal2', (x, min(y0, y1)), (x, max(y0, y1)))
+
+    # bottom pins -> y=6
+    for x, y in ((1.0, 36.0), (842.0, 23.0), (917.0, 26.0)):
+        vss_pin(x, y); m2v(x, y, 6.0)
+        via(c, x, 6.0, 'metal2', 'metal3', enc=0.07)
+    # pgood -> band y=145
+    wire(c, 'metal3', (99.0, 154.0), (100.5, 154.0))
+    vss_pin(100.5, 154.0); m2v(100.5, 154.0, 145.0)
+    via(c, 100.5, 145.0, 'metal2', 'metal3', enc=0.07)
+    # softstart -> y=230 -> x=1025 -> y=145
+    vss_pin(601.0, 193.0); m2v(601.0, 193.0, 230.0)
+    via(c, 601.0, 230.0, 'metal2', 'metal3', enc=0.07)
+    # bias -> y=210 -> x=1025
+    vss_pin(795.0, 187.0); m2v(795.0, 187.0, 210.0)
+    via(c, 795.0, 210.0, 'metal2', 'metal3', enc=0.07)
+    # startup -> top segment
+    vss_pin(285.0, 244.0); m2v(285.0, 244.0, 270.0)
+    via(c, 285.0, 270.0, 'metal2', 'metal3', enc=0.07)
+    # horizontal stitches
+    wire(c, 'metal3', (100.5, 145.0), (1240.0, 145.0), width=0.6)
+    wire(c, 'metal3', (601.0, 230.0), (1025.0, 230.0), width=0.6)
+    wire(c, 'metal3', (795.0, 210.0), (1025.0, 210.0), width=0.6)
+    wire(c, 'metal3', (285.0, 270.0), (1240.0, 270.0), width=0.6)
+    # risers at x=1025 joining 230/210 down to 145
+    via(c, 1025.0, 230.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1025.0, 230.0, 145.0)
+    via(c, 1025.0, 145.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1025.0, 210.0, 'metal2', 'metal3', enc=0.07)
+    # right-edge riser and bottom rail
+    via(c, 1240.0, 270.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1240.0, 270.0, 6.0)
+    via(c, 1240.0, 6.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1240.0, 145.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1.0, 6.0), (1240.0, 6.0), width=0.6)
+    # tie the cap-side VSS rail (y=324) into the strap at x=1240
+    vss_pin(1240.0, 324.0)
+    m2v(1240.0, 324.0, 270.0)
+    c.label('metal3', 600.0, 5.6, 602.0, 6.4, 'VSS', port='VSS')
+
     # MODEG now exits on the error-amp top edge at (896,132.0): cross on
     # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
     # m3 at y=136 (between the error-amp top and pgood) to the pin.
