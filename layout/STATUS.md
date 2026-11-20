@@ -890,3 +890,21 @@ the cap overlay.  Next: bisect build_top.py's routing groups (VSS strap,
 VIN, VOUT, GATE, ENB, cap routers) until the flip is found - the stub
 position is (100..120, 169.18) and the only overlay geometry there is a
 mimcapcontact region (102.7..199.7, 108..205).
+
+## PGOOD routing bisection: VSS strap contributes, but more than one wire
+b8  = all seven cells + ldo_caps + parent stub      -> PGOOD2 OK
+b9  = b8 + the full VSS strap                       -> PGOOD VSS (flip)
+b10 = b9 minus the pgood VSS escape (100.5,154)     -> PGOOD2 OK
+Production with the pgood escape moved to x=97      -> still VSS
+Production with the pgood escape removed entirely   -> still VSS
+
+So the pgood VSS escape is *a* contributor (b9 -> b10 restored PGOOD2),
+but production still flips with it removed, i.e. at least one more
+routing wire also merges PGOOD into VSS.  The pgood cell's VSS pin is
+the substrate (VSUBS); in b8 the substrate is unnamed and PGOOD stays
+separate, while in production the VSS label names the substrate and the
+PGOOD net follows it through some remaining connection.
+
+Next: continue the same bisection against b10 adding VIN, VOUT, GATE,
+ENB and the cap routers one group at a time; the group that still flips
+contains the second connection.
