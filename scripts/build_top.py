@@ -99,8 +99,7 @@ def main():
     # the right-edge columns x=1225/1233 (right of pgood and error-amp),
     # and enter the pins from the bottom channel.
     for net, port, ay, xb, chan, edge, hy3 in (
-            ('MC',    (744.54, 382.61), 12.2, 886.0, 4.0, 1225.0, 380.0),
-            ('MODEG', (871.33, 361.82), 12.2, 896.0, 8.0, 1233.0, 376.0)):
+            ('MC',    (744.54, 382.61), 12.2, 886.0, 4.0, 1225.0, 380.0),):
         px, py = port
         down_to(c, px, py, 'metal5', 'metal3')
         wire(c, 'metal3', (px, min(py, hy3)), (px, max(py, hy3)))
@@ -136,7 +135,7 @@ def main():
     for net, y in RAILS.items():
         xs = rail_x[net]
         wire(c, 'metal3', (min(xs), y), (max(xs), y), width=0.5)
-        c.label('metal3', min(xs) + 1, y - 0.4, min(xs) + 3, y + 0.4, net, port=net)
+        c.label('metal3', min(xs) - 1, y - 0.4, min(xs) + 1, y + 0.4, net, port=net)
     # COMP2 and PREG are cap-only nets: bring them to the top edge
     for net, (px, py) in (('COMP2', (44.11, 311.55)),
                           ('PREG', (813.13, 366.62))):

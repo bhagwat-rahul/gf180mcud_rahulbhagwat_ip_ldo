@@ -419,3 +419,13 @@ Extraction of `ldo_caps` pins now gives 17/20 correct:
 KLayout DRC 0.  The MODEG short and the two CFF opens must be fixed
 before any LVS claim; the block global straps, schematic cap updates
 and top-level LVS/antenna/PEX are still absent.
+
+## ldo_top WIP update: 19/20 cap pins correct, no shorts
+Fixed: rail labels moved onto the rail (VOUT/VFB now named); MODEG route
+removed because its bottom run had to cross the MC m2 vertical at x=1225
+(no legal bottom-channel crossing with the error-amp pins 10um apart).
+MODEG is therefore an **open** (CMADE_D_TOP), not a short.
+
+Extraction: 19 of 20 cap pins on the right nets; only CMODE_D_TOP open.
+KLayout DRC 0.  No LVS/antenna/PEX has been run; block global straps and
+the three schematic cap W/L/m updates are still absent.
