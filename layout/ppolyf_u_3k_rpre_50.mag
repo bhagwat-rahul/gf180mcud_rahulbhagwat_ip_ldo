@@ -1,0 +1,19 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1795201615
+<< ppolyres >>
+rect -5000 -6823 5000 6823
+<< polysilicon >>
+rect -5000 6823 5000 6925
+rect -5000 -6925 5000 -6823
+<< polycontact >>
+rect -22 6855 22 6901
+rect -22 -6901 22 -6855
+<< metal1 >>
+rect -5030 6813 5030 6943
+rect -5030 -6943 5030 -6813
+<< pwell >>
+rect -5140 -7065 5140 7065
+<< properties >>
+<< end >>

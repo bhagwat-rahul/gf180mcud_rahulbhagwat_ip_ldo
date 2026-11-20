@@ -1155,3 +1155,21 @@ existing rails must be debugged in isolation first.  Next step:
 build a standalone `ldo_preload` cell containing MPPRE, RPRE, MPDIO,
 RPRE_D and only PRE/PREG/VOUT/VSS/STBY/VIN pads, pass its own DRC and
 LVS, then integrate that verified cell into ldo_top.
+
+## ldo_preload standalone cell: DRC 0 and LVS PASS
+New `layout/ldo_preload.mag` (scripts/build_preload.py) contains exactly
+the four missing devices:
+  MPPRE   pfet_03v3 W=50 L=0.5, 30 fingers
+  RPRE    4 x ppolyf_u W=50 L=68.229 (parallel -> W=200)
+  MPDIO   pfet_03v3 W=10 L=1
+  RPRE_D  ppolyf_u W=0.8 L=257.311
+Ports: PRE VOUT PREG VSS STBY VIN.
+Verification:
+  KLayout full deck: 0 markers
+  netgen vs checks/preload_ref.spice: "Circuits match uniquely."
+  Number of devices: 4 | 4; nets: 6 | 6
+A p-well tap tied to the VSS row was added so the substrate extracts as
+VSS (the first run failed with VSUBS vs VSS).
+The cell is intentionally spacious (343 x 230 um); the next step is a
+compact 2x2 RPRE re-floorplan (~260 x 180) and integration into the
+free region right of pgood, then top LVS/DRC/antenna/PEX/GDS.
