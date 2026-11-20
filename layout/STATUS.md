@@ -132,3 +132,45 @@ floorplan (caps tile the slot, FETs underneath): cap_80 877x280 plus
 two 375x226 arrays plus the small ones need a ~95% packing.  The
 startup block height (449 um) must also be reduced to <=412 by moving
 RBLEDPD1/the resistor row into the top band.
+
+## MIM retile at the PDK density limit (measured, DRC 0)
+Two PDK rules set the achievable MIM density:
+- **MIMTM.8b**: max single MIM area **10,000 um2** ("use multiple MIM
+  caps in parallel if bigger capacitors are required").
+- **MIMTM.1**: min bottom-plate (m4) to bottom-plate spacing **1.2 um**.
+
+The PDK model is area **plus perimeter**:
+`C = 1.99e-3*W*L + 2.383e-4*2*(W+L)` pF (um).
+So a 50x50 unit is 5.023 pF (not 5.0), and 20x12.2 is 0.5009 pF.
+
+`scripts/build_mim_tiles.py` retiles every schematic cap into the largest
+legal tile and solves the tile side so the **total capacitance is
+reproduced exactly**.  43 tiles replace 676 unit cells:
+
+| cap | original | m | tile um | C pF |
+|---|---|---|---|---|
+| CC | 80 x 50x50 | 21 | 97.817 | 401.812 |
+| CSWGCC, CIREF | 205 x 20x12.2 each | 6 | 92.498 | 102.686 |
+| CSWGC | 62 x 20x12.2 | 2 | 88.096 | 31.056 |
+| CGF, CSS | 40 x 20x12.2 each | 2 | 70.713 | 20.036 |
+| CM | 20 x 20x12.2 | 1 | 70.713 | 10.018 |
+| CPRE_D | 12 x 20x12.2 | 1 | 54.720 | 6.011 |
+| CMODE_D | 10 x 20x12.2 | 1 | 49.932 | 5.009 |
+| CFF | 2 x 20x12.2 | 1 | 22.199 | 1.002 |
+| **total** | | **43** | | **700.353** |
+
+Tile cells are PDK gencells (`mim_tile_<side>.mag`); each extracts
+c_width=c_length=side.  `cap_bank_<name>` joins its tiles with m5
+top/bottom buses and exposes <NAME>_TOP / <NAME>_BOT.
+
+`ldo_caps.mag` is the skyline-packed cap-only floorplan:
+**1270.30 x 403.39 um = 512.4k um2 (97.4% of the slot)**, bank area
+394.4k (77% pack).  KLayout DRC **0 markers**; magic extraction gives
+**43 caps on 10 independent net pairs**.  Render: `checks/ldo_caps.png`.
+The FET/resistor content is metal1-3 and goes **under** this m4/m5
+overlay (MIMTM.10 only forbids via3 under the bottom plate, so top-level
+cap drops must land on the bus bands, outside the m4).
+
+Next: split each cap-bearing block into active-only + cap, update the
+schematic cap W/L/m to the tile values in the same commit, and place the
+active cells under `ldo_caps`.
