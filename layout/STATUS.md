@@ -1190,3 +1190,12 @@ VSUBS->VSS) is redundant in the top (the global substrate is VSS) and
 the child's well islands interact with the parent's substrate taps.
 Next: build an integration variant WITHOUT the child p-well tap (the
 top-level substrate names VSS), re-verify cell DRC, then instantiate.
+
+## No-tap preload variant: standalone DRC 0, integration still fails
+Built ldo_preload_top (same compact cell without the p-well tap).
+Standalone KLayout: 0 markers.  Instantiating at (1008,160) produced
+the SAME 1686 markers (SB.4/SB.8/PRES.7) and all-VSS child ports.
+So the p-well tap is not the cause; the failure is the hierarchical
+port/well interaction with the parent rails.  Reverted.
+Top remains the clean 64/68 layout; compact ldo_preload (with tap)
+remains the verified standalone block.
