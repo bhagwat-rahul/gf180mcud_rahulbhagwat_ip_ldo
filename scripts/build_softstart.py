@@ -7,6 +7,7 @@ resistor.  The bank is m4/m5 only, so the resistor and the m1-m3 routing
 run underneath; the two cap ports leave through the bank's left edge and
 drop to m2 outside the bottom plate (MIMTM.10).
 """
+import os
 import sys
 from pathlib import Path
 
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from magcanvas import Canvas
 
 ROOT = Path(__file__).resolve().parents[1]
+ACTIVE = os.environ.get('LDO_ACTIVE') == '1'
 LAYOUT = ROOT / 'layout'
 
 VIA_ORDER = ['metal5', 'metal4', 'metal3', 'metal2', 'metal1']
@@ -54,7 +56,8 @@ def main():
     c = Canvas(library_dir=str(LAYOUT))
 
     # ---- CSS bank at (0,-30): ports TOP (-6,9.76), BOT (-6,-69.76) ----
-    c.use('cap_bank_CSS', 'C1', 0.0, -30.0)
+    if not ACTIVE:
+        c.use('cap_bank_CSS', 'C1', 0.0, -30.0)
 
     # ---- RSS: horizontal at y=0, pads at 20.2 and 278.6 ----
     c.use('ppolyf_u_3k_rss', 'R1', 149.4, 0.0, rot=90)
@@ -62,10 +65,13 @@ def main():
     c.use('nfet_03v3_w2_l05_wide', 'M1', 300.0, 0.0)
 
     # ---- cap top -> VREF_SS: leave the bank left edge, drop outside m4 ----
-    wire(c, 'metal5', (-6.0, 9.76), (-6.0, 15.0), width=0.8)
-    wire(c, 'metal5', (-6.0, 15.0), (-44.0, 15.0), width=0.8)
-    down_to(c, -44.0, 15.0, 'metal5', 'metal2')
+    if not ACTIVE:
+        wire(c, 'metal5', (-6.0, 9.76), (-6.0, 15.0), width=0.8)
+        wire(c, 'metal5', (-6.0, 15.0), (-44.0, 15.0), width=0.8)
+        down_to(c, -44.0, 15.0, 'metal5', 'metal2')
     wire(c, 'metal2', (-44.0, 15.0), (20.0, 15.0))
+    if ACTIVE:
+        c.label('metal2', -45.0, 14.6, -43.0, 15.4, 'VREF_SS', port='VREF_SS')
     wire(c, 'metal2', (20.0, 15.0), (20.0, 4.0))
     via(c, 20.0, 4.0, 'metal1', 'metal2')
     wire(c, 'metal1', (20.0, 4.0), (20.0, 0.0))
@@ -78,10 +84,11 @@ def main():
     c.label('metal2', 120.0, 14.6, 122.0, 15.4, 'VREF_SS', port='VREF_SS')
 
     # ---- cap bottom -> VSS: below the bank, then around its left edge ----
-    wire(c, 'metal5', (-6.0, -69.76), (-6.0, -75.0), width=0.8)
-    wire(c, 'metal5', (-6.0, -75.0), (-52.0, -75.0), width=0.8)
-    down_to(c, -52.0, -75.0, 'metal5', 'metal2')
-    wire(c, 'metal2', (-52.0, -75.0), (-52.0, -8.0))
+    if not ACTIVE:
+        wire(c, 'metal5', (-6.0, -69.76), (-6.0, -75.0), width=0.8)
+        wire(c, 'metal5', (-6.0, -75.0), (-52.0, -75.0), width=0.8)
+        down_to(c, -52.0, -75.0, 'metal5', 'metal2')
+    wire(c, 'metal2', (-52.0, -75.0), (-52.0, -8.0)) if not ACTIVE else None
     wire(c, 'metal2', (-52.0, -8.0), (290.0, -8.0))
     wire(c, 'metal2', (290.0, -8.0), (290.0, -4.5))
     wire(c, 'metal2', (290.0, -4.5), (298.75, -4.5))
@@ -107,8 +114,9 @@ def main():
     wire(c, 'metal3', (300.0, 12.0), (340.0, 12.0))
     c.label('metal3', 338.0, 11.6, 340.0, 12.4, 'ENB', port='ENB')
 
-    c.write(str(LAYOUT / 'ldo_softstart.mag'))
-    print('wrote layout/ldo_softstart.mag')
+    name = 'ldo_softstart_active.mag' if ACTIVE else 'ldo_softstart.mag'
+    c.write(str(LAYOUT / name))
+    print('wrote layout/' + name)
 
 
 if __name__ == '__main__':

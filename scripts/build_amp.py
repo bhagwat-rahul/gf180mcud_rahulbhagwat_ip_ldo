@@ -6,6 +6,7 @@ metal3 tracks y=30..45; VIN/VSS on metal3 rails y=-38/-40.  Resistors are
 horizontal above the row, caps below; their terminals join the same
 tracks/rails with metal2 drops.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -15,6 +16,8 @@ from build_bias import wire, via
 from build_softstart import down_to
 
 ROOT = Path(__file__).resolve().parents[1]
+CUT_Y = -42.0
+ACTIVE = os.environ.get('LDO_ACTIVE') == '1'
 LAYOUT = ROOT / 'layout'
 
 # inst, cell, x, W, L, S, D, G, B
@@ -108,13 +111,25 @@ def main():
     jog(rz_lo, 286.0, TRACK['EA'], 'EA')
 
     # ---- caps (below the row) ---------------------------------------
-    c.flatten('cap_10', -30.0, -70.0)
-    c.flatten('cap_20', -30.0, -110.0)
+    if not ACTIVE:
+        c.flatten('cap_10', -30.0, -70.0)
+        c.flatten('cap_20', -30.0, -110.0)
     cap10_top, cap10_bot = (-34.0, -44.0), (-35.0, -80.5)
     cap20_top, cap20_bot = (-36.0, -84.0), (-37.0, -120.5)
 
+    PORTX = {'MODEG': -34.0, 'MC': -44.0, 'GATE': -54.0}
+
     def cap_stub(a, net):
         y = TRACK.get(net, RAIL.get(net))
+        if ACTIVE:
+            if net == 'VSS':
+                return
+            x = PORTX[net]
+            wire(c, 'metal2', (x, y), (x, CUT_Y))
+            via(c, x, y, 'metal2', 'metal3', enc=0.07)
+            c.label('metal2', x - 0.6, CUT_Y - 0.8, x + 0.6, CUT_Y, net, port=net)
+            add(net, x, y)
+            return
         down_to(c, a[0], a[1], 'metal5', 'metal3')
         via(c, a[0], a[1], 'metal2', 'metal3', enc=0.07)
         wire(c, 'metal2', a, (a[0], y))
@@ -149,8 +164,9 @@ def main():
             rm_r[0] + 0.3, rm_r[1] + 0.3, 'STBY', port='STBY')
     c.label('metal3', 99.9, -24.9, 100.7, -24.1, 'GATE', port='GATE')
 
-    c.write(str(LAYOUT / 'ldo_error_amp.mag'))
-    print('wrote layout/ldo_error_amp.mag')
+    name = 'ldo_error_amp_active.mag' if ACTIVE else 'ldo_error_amp.mag'
+    c.write(str(LAYOUT / name))
+    print('wrote layout/' + name)
 
 
 if __name__ == '__main__':

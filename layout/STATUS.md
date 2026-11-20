@@ -260,3 +260,29 @@ top-level target.  Remaining: emit `ldo_load_active` and
 `ldo_error_amp_active` (and `ldo_softstart_active`), update their
 schematic cap W/L/m, then assemble `ldo_top` = ldo_caps + actives and
 run the top-level gate.
+
+## All seven active cells + assembled ldo_top (DRC 0, fits)
+`LDO_ACTIVE=1 python3 scripts/build_{softstart,amp,load}.py` emits the
+active-only cells (cap arrays skipped, cap stubs cut and labelled):
+
+| cell | bbox um | area | devices |
+|---|---|---|---|
+| ldo_softstart_active | 392.4 x 38.4 | 15.1k | 1 nfet, 1 ppolyf, 0 caps |
+| ldo_error_amp_active | 340.4 x 108.4 | 36.9k | arrays, 4 ppolyf, 0 caps |
+| ldo_load_active | 446.8 x 135.0 | 60.3k | arrays, 1 ppolyf, 0 caps |
+| ldo_startup_active | 344.5 x 91.3 | 31.5k | 14 pfet, 1 nfet, 5 ppolyf |
+| ldo_power_stage | 423.9 x 107.4 | 45.5k | -- |
+| ldo_pgood | 1006.1 x 31.6 | 31.8k | -- |
+| ldo_bias | 65.2 x 14.8 | 1.0k | -- |
+| **sum** | | **222.1k** | |
+
+All four active cells are KLayout DRC 0.
+
+`scripts/build_top.py` places `ldo_caps` (m4/m5) and shelf-packs the
+seven metal1-3 actives underneath it (actives extend to 1216.4 x 266.3).
+Measured exported GDS: **1246.85 x 382.20 um = 476.6k um2 = 90.6% of the
+525.9k slot**, and the full KLayout deck reports **0 markers**.
+
+Still open: inter-block routing (cap bank pins -> active pins and the
+top-level ports), which is what LVS/antenna/PEX need; and the block
+schematic cap W/L/m updates that go with it.

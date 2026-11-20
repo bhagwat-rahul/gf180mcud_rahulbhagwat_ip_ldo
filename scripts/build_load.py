@@ -22,6 +22,7 @@ metal2 vertical lanes (x=88,89.5,91,92.5) carry IREF/VSS/LDB/ISET to the
 wide devices, crossing the row tracks as metal3 jogs; VIN/VSS rails on
 metal3 below the row.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -32,6 +33,7 @@ from build_power import arr_terms
 from build_softstart import down_to
 
 ROOT = Path(__file__).resolve().parents[1]
+ACTIVE = os.environ.get('LDO_ACTIVE') == '1'
 LAYOUT = ROOT / 'layout'
 
 # (inst, cell, x, {terminal: net})
@@ -90,7 +92,8 @@ def main():
     MRF = arr_terms(50.0, 1.0, 1, 120.0, 60.0)
     c.flatten('ppolyf_u_xrset', 140.0, 60.0)
     res_hi, res_lo = (140.0, 70.1), (140.0, 49.9)
-    c.flatten('cap_205', 95.0, 110.0)
+    if not ACTIVE:
+        c.flatten('cap_205', 95.0, 110.0)
     cap_top, cap_bot = (88.0, 322.0), (89.5, 99.5)
 
     # ---- row tracks --------------------------------------------------
@@ -149,7 +152,12 @@ def main():
     # ---- IREF lane: row track -> XMIR gate -> XMREF gate -> XRSET ->
     #      cap top.  Lane is metal2 at x=88; hop to metal3 at each target.
     via(c, LANE['IREF'], 17.0, 'metal2', 'metal3')
-    wire(c, 'metal2', (LANE['IREF'], 17.0), (LANE['IREF'], cap_top[1]))
+    if ACTIVE:
+        wire(c, 'metal2', (LANE['IREF'], 17.0), (LANE['IREF'], 105.0))
+        c.label('metal2', LANE['IREF'] - 0.6, 104.2, LANE['IREF'] + 0.6, 105.0,
+                'IREF', port='IREF')
+    else:
+        wire(c, 'metal2', (LANE['IREF'], 17.0), (LANE['IREF'], cap_top[1]))
     # XMIR gate
     via(c, LANE['IREF'], MRI['G'][1], 'metal2', 'metal3')
     wire(c, 'metal3', (LANE['IREF'], MRI['G'][1]), (MRI['G'][0], MRI['G'][1]))
@@ -169,7 +177,8 @@ def main():
     via(c, *res_hi, 'metal1', 'metal2')
     via(c, res_hi[0], res_hi[1], 'metal2', 'metal3', enc=0.07)
     # cap top plate
-    down_to(c, cap_top[0], cap_top[1], 'metal5', 'metal2')
+    if not ACTIVE:
+        down_to(c, cap_top[0], cap_top[1], 'metal5', 'metal2')
 
     # ---- LDB lane: row track -> XMNSW gate ---------------------------
     via(c, LANE['LDB'], 9.0, 'metal2', 'metal3')
@@ -197,8 +206,9 @@ def main():
     wire(c, 'metal3', (LANE['VSS'], -28.35), (MRI['S'][0], -28.35))
     wire(c, 'metal3', (MRF['S'][0], MRF['S'][1]), (125.0, MRF['S'][1]))
     wire(c, 'metal3', (125.0, MRF['S'][1]), (125.0, -28.35))
-    wire(c, 'metal2', (LANE['VSS'], yvss), (LANE['VSS'], cap_bot[1]))
-    down_to(c, cap_bot[0], cap_bot[1], 'metal5', 'metal2')
+    if not ACTIVE:
+        wire(c, 'metal2', (LANE['VSS'], yvss), (LANE['VSS'], cap_bot[1]))
+        down_to(c, cap_bot[0], cap_bot[1], 'metal5', 'metal2')
 
     # ---- ports on the wide devices / tracks -------------------------
     c.label('metal3', MSW['D'][0] - 0.6, MSW['D'][1] - 0.5,
@@ -209,8 +219,9 @@ def main():
         y = TRACK_Y[net]
         c.label('metal3', 74.0, y - 0.4, 75.0, y + 0.4, net, port=net)
 
-    c.write(str(LAYOUT / 'ldo_load.mag'))
-    print('wrote layout/ldo_load.mag')
+    name = 'ldo_load_active.mag' if ACTIVE else 'ldo_load.mag'
+    c.write(str(LAYOUT / name))
+    print('wrote layout/' + name)
 
 
 if __name__ == '__main__':
