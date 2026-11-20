@@ -167,7 +167,7 @@ def main():
     via(c, 94.5, 21.0, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (94.5, 21.0), (997.0, 21.0), width=0.6)
     via(c, 997.0, 21.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal2', (997.0, 21.0), (1004.0, 21.0), width=0.6)
+    wire(c, 'metal2', (997.0, 21.0), (999.5, 21.0), width=0.6)
 
     c.write(str(LAYOUT / 'ldo_pgood.mag'))
     print('wrote layout/ldo_pgood.mag')

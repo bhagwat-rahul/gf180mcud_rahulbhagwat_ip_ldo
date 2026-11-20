@@ -799,3 +799,17 @@ by the occupancy model - it needs a net-by-net shape trace inside the
 power/load cells (the y=69 row runs through the power cell body, whose
 internal nets are not visible to the m2/m3/via2 checker if the short is
 through a layer not modelled, e.g. m1/poly or an unlabelled node).
+
+## PGOOD pad-vs-MODEG collision found and fixed; interconnect still VSS
+Extended occ.py to m1/poly/diff; scanning the exact route found the pad
+extension at absolute 1010.3 overlapped the MODEG m2 lane at x=1010
+(1009.8..1010.2, y 135.8..376.2).  Shortened the pgood pad to local
+999.5 -> absolute 1005.8 (4 um clear); block gate still PASS.
+
+Reconnected at (1005.8,179.2) via the validated path.  ldo_top DRC 0,
+but extraction STILL puts both PGOOD pins on VSS.  The route segments
+are clear of m2/m3/via2 and the pad no longer touches MODEG, so the
+short is not in the modelled geometry - likely the cell-edge pad
+touching the psubdiff/substrate ring (VSS) through a via1/contact not
+covered by the m2/m3/via2 occupancy model.  Needs a layer-complete
+(via1/contact/psubdiff) check or a pad moved further from the cell body.
