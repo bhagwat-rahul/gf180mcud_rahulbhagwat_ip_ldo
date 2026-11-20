@@ -463,6 +463,29 @@ def main():
         wire(c, 'metal2', (px, py), (px, 392.0))
         c.label('metal2', px - 1.0, 391.0, px + 1.0, 392.0, net)
 
+    # ---- top-level discretes: feedback divider + output bleed ----------
+    # RTOP/RBOT in the bottom channel between the VOUT/VSS/VIN rails;
+    # RBLEED in the free top band y=282..302.  (The zero/preload devices
+    # follow in the same cell once these are verified.)
+    c.flatten('ppolyf_u_3k_rtop', 400.0, 4.0, rot=90)
+    c.flatten('ppolyf_u_3k_rbot', 600.0, 8.0, rot=90)
+    # VFB midpoint: tie both left pads, then an m3 row at y=4 to the
+    # existing VFB column at x=1249 (extended down to the channel).
+    via(c, 199.735, 4.0, 'metal1', 'metal2')
+    via(c, 199.735, 8.0, 'metal1', 'metal2')
+    wire(c, 'metal2', (199.735, 4.0), (199.735, 8.0))
+    via(c, 199.735, 4.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (199.735, 4.0), (1249.0, 4.0), width=0.6)
+    via(c, 1249.0, 4.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1249.0, 4.0), (1249.0, 107.2))
+    # RTOP -> VOUT rail y=2
+    via(c, 600.265, 4.0, 'metal1', 'metal2')
+    wire(c, 'metal2', (600.265, 4.0), (600.265, 2.0))
+    via(c, 600.265, 2.0, 'metal2', 'metal3', enc=0.07)
+    # RBOT -> VSS rail y=6
+    via(c, 1000.265, 8.0, 'metal1', 'metal2')
+    wire(c, 'metal2', (1000.265, 8.0), (1000.265, 6.0))
+    via(c, 1000.265, 6.0, 'metal2', 'metal3', enc=0.07)
     cx0, cy0, cx1, cy1 = bbox('ldo_caps')
     print(f'actives extend to {maxx:.1f} x {maxy:.1f} um')
     print(f'ldo_caps bbox {cx1-cx0:.2f} x {cy1-cy0:.2f} um at ({cx0:.2f},{cy0:.2f})')

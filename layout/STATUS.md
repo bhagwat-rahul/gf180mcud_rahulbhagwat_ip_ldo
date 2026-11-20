@@ -1034,3 +1034,20 @@ top-level LVS cannot pass even though all block-to-block nets connect.
 Free active-area regions under the m4/m5 caps are available: y 0..12,
 the bands above the power stage (y 120..152) and amp (y 132..152), the
 right of pgood (x 1006..1270), and the band y 280..304 / x 809..1270.
+
+## Feedback divider placed (RTOP/RBOT); pplus/nplus ends are the blocker
+RTOP (W=2 L=399.978) and RBOT (W=2 L=799.978) are flattened into the
+bottom channel between the VOUT (y=2), VSS (y=6) and VIN (y=10) rails,
+with a VFB m3 row at y=4 to the right-edge VFB column.  Extraction:
+    X0 VFB VOUT VSS ppolyf_u r_width=2u r_length=0.39998m
+    X1 VFB VSS  VSS ppolyf_u r_width=2u r_length=0.79998m
+KLayout 0 markers; the other top ports are unchanged.
+
+Tried RBLEED (custom pplus_u, narrowed to r_width=0.5) in the top band.
+The body (n-well ring) and the RIGHT end connect, but the LEFT end never
+merges: the gencell's left end is boxed by the n-well/guard-ring strips
+(x 107.86..108.09 and y 290.76/293.25) and the extractor keeps the left
+end metal as a separate node no matter where the via/m1 extension is
+placed on the body side.  The same custom-narrowing was applied to RZB
+(nplus), so it will need the same investigation.  RBLEED routes were
+removed to keep the verified divider; layout still DRC 0.
