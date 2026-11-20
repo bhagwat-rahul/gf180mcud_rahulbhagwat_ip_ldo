@@ -1118,3 +1118,25 @@ Occupancy-checked solution for the next pass:
     (RZB moved away); PRE strap x~1117, VSS strap x~1213.
   - RPRE_D at y=334, x=1006..1264 (already routed in the attempt).
   - PREG row at y=187.5, x=813.13..1266.5.
+
+## Preload packing attempt 2: DRC-dirty, reverted
+Applied the recorded packing (RZB vertical at x=1018.5, y=200;
+MPPRE x0=1062; RPRE stacked at 1165.5; RPRE_D y=334; PREG row
+y=187.5; MPDIO at 830,194).  Extraction succeeded and the preload
+devices appeared, but KLayout reported **161 markers**:
+  - RZB vertical: CO.3/SB.4/SB.8/PP.10/PRES clusters at x 1017.3..1019.7,
+    y 120.7..132.0 (the rotated cell's guard-ring/contact rules fire
+    at this orientation/location).
+  - MPPRE vs MSWZ: NW.2b_LV at x 1059.3..1060.3 (nwell spacing; the
+    arrays are only ~0.9 um apart).
+  - LRES.3/LRES.5/PP.3/SB clusters at x 87..89, y 54..66 (load-cell
+    resistor/substrate region) also changed.
+Reverted; HEAD is the clean 64/68 layout (0 markers).
+
+Implications for the next pass:
+  - Do not move RZB vertical without a dedicated DRC pass; keep it
+    horizontal at (1100,292) where it is verified.
+  - MPPRE must be at least ~3 um from MSWZ: use x0=1068 or more.
+  - RPRE cannot be stacked over RZB; the remaining 101x70 pair needs
+    either the top band y=306..376 (pads clear of the cap rails) or
+    four 50-wide halves in a 2x2 block.
