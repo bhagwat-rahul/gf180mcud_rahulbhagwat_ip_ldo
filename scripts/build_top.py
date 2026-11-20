@@ -201,6 +201,37 @@ def main():
     m2v(1235.0, 308.0, 274.0)
     c.label('metal3', 600.0, 1.6, 602.0, 2.4, 'VOUT', port='VOUT')
 
+    # ---- GATE strap ----------------------------------------------------
+    # right riser x=1220 (between the error-amp 1216 and MC 1225),
+    # bottom rail y=8, mid stitches y=130 (power) and y=206 (bias)
+    via(c, 450.0, 119.0, 'metal2', 'metal3', enc=0.07)
+    m2v(450.0, 119.0, 130.0)
+    via(c, 450.0, 130.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (450.0, 130.0), (1220.0, 130.0), width=0.6)
+    via(c, 876.0, 24.0, 'metal2', 'metal3', enc=0.07)
+    m2v(876.0, 24.0, 8.0)
+    via(c, 876.0, 8.0, 'metal2', 'metal3', enc=0.07)
+    # second error-amp GATE pad: step on m3 away from the pad's m2 edge
+    wire(c, 'metal3', (1030.0, 42.0), (1035.0, 42.0))
+    via(c, 1035.0, 42.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1035.0, 42.0, 8.0)
+    via(c, 1035.0, 8.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 779.0, 201.0, 'metal2', 'metal3', enc=0.07)
+    m2v(779.0, 201.0, 206.0)
+    via(c, 779.0, 206.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (779.0, 206.0), (1220.0, 206.0), width=0.6)
+    # right riser x=1220 from the cap rail down to the bottom rail
+    via(c, 1220.0, 300.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1220.0, 300.0, 8.0)
+    via(c, 1220.0, 130.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1220.0, 206.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1220.0, 8.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (876.0, 8.0), (1220.0, 8.0), width=0.6)
+    # cap GATE rail (1134,304) into the riser
+    wire(c, 'metal3', (1134.0, 304.0), (1220.0, 304.0), width=0.6)
+    wire(c, 'metal3', (1220.0, 300.0), (1220.0, 304.0), width=0.6)
+    c.label('metal3', 1000.0, 7.6, 1002.0, 8.4, 'GATE', port='GATE')
+
     # MODEG now exits on the error-amp top edge at (896,132.0): cross on
     # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
     # m3 at y=136 (between the error-amp top and pgood) to the pin.

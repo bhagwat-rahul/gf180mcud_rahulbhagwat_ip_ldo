@@ -537,3 +537,14 @@ Extraction: CFF_TOP and the power-stage VOUT pin on VOUT; DRC 0.
 
 Globals done: VSS (11 pins), VIN (7), VOUT (4).  Remaining: GATE, ENB,
 PGOOD, VFB, EN, STBY, PB, VREF.
+
+## GATE global strap (DRC 0, 5 of 6 terminals)
+Right riser x=1220, bottom rail y=8, stitches y=130 (power) and y=206
+(bias), cap GATE rail (1134,304) tied at x=1220.
+Extraction: both cap GATE pins, power, bias and the first error-amp
+GATE pin are on GATE.  The second error-amp pad extracts as GATE_uq0
+(separate net inside the cell) and is still open - the m3 jog at
+(1030,42)->(1035,42) did not land on that pad.
+
+Globals done: VSS (11), VIN (7), VOUT (4), GATE (5/6).
+Remaining: ENB, PGOOD, VFB, EN, STBY, PB, VREF + the GATE_uq0 pad.
