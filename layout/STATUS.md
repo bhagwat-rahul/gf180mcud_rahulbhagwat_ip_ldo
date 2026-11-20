@@ -684,3 +684,19 @@ Next: compute the load cell's absolute offset correctly (x0,y0 from
 parse_mag bbox) and tap (74.5,57.8), then the pgood side needs its own
 bottom escape tapped at (94.5,145.8) with the load moved or the tap
 brought out horizontally.
+
+## Extracted pin geometry is authoritative; actives overlap by ~3 um
+`layout/ldo_load_active.ext` gives the real port geometry:
+    port "PGOOD" 7 14800 3120 15000 3280 m3
+i.e. local x 74.0..75.0, y 15.6..16.4 (m3).  With the instance
+transform (x +6.3, y +41.8) that is absolute (80.8, 57.8) - matching
+the label.  Tapping the bar at x=60 shorted to VSS, so the m2 drop
+crossed a VSS stair; the port must be tapped at x=80.8 with an m2
+riser in a clear column (not x=60 or 81.2).
+
+**Floorplan defect found:** the load instance has x offset +6.3 (its
+bbox min is -6.3 in x), so its content spans 6.3..453.1, while the
+power stage starts at x=450.  The two actives overlap by ~3 um.  The
+DRC is clean only because the overlap region is empty; any strap or
+port work near x=450..453 is unsafe.  The floorplan must be adjusted
+(power moved to x>=456) before further top-level routing.
