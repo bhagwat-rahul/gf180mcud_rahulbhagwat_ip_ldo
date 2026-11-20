@@ -116,3 +116,19 @@ the large arrays into shorter sub-arrays (e.g. five 41-unit strips =
 re-certification.  Next: generate strip sub-arrays, co-locate the MIM
 over the FET blocks (blocks rebuilt with their caps lifted), and
 measure.  Only if that still misses do we reduce capacitance.
+
+## Cap re-tiling experiments (this round)
+- Strip sub-arrays generated, DRC clean: cap_205s (41 units) 347x55,
+  cap_62s (31) 347x55, cap_20s (20) 247x39.5.  But 205 units as five
+  strips costs 95k bbox vs 85k for the 15x14 array, so strips make the
+  total cap bbox ~529k > 526k slot.  Rejected.
+- Tighter pitch: cap_205t (23 x 14.5) gives 571 MIMTM.1 violations;
+  cap_80t (52) gives MIMTM.1/MIMTM.11 violations.  MIMTM.1 sets the
+  minimum pitch at ~25 x 15.5, so the existing arrays are already at
+  the density limit.
+Net: the cap set is 494k um2 (94% of the slot) and cannot be shrunk
+significantly by re-tiling.  The remaining lever is a global cap-only
+floorplan (caps tile the slot, FETs underneath): cap_80 877x280 plus
+two 375x226 arrays plus the small ones need a ~95% packing.  The
+startup block height (449 um) must also be reduced to <=412 by moving
+RBLEDPD1/the resistor row into the top band.
