@@ -586,3 +586,17 @@ Reverted to a7a4546 (ldo_top DRC 0, tree clean).  Next attempt should
 first trace the power-stage ENB(843,45) / VSS(842,23) pin adjacency and
 route the power ENB escape from a different column (e.g. the right edge
 x=876 side) instead of down the x=843 column.
+
+## ENB global strap (DRC 0, 5 of 6 pins)
+VIN bias stitch moved y=186->204 and GATE bias stitch y=206->208 to
+free the corridor.  ENB: bottom rail y=14, riser x=1230, main stitch
+y=185.2; power ENB escapes right on m3 to x=875 (the 1 um power /
+error-amp gap) then down, avoiding the x=843 VSS column.
+
+Connected: power, pgood, startup, softstart, bias.  The error-amp ENB
+pin is open: landing at its true x=930 leaves 2 M3.1 sliver markers
+where the via pad clips the cell's m3, so that escape was removed
+rather than ship a DRC violation.  KLayout 0 markers.
+
+Globals: VSS 11/11, VIN 7/7, VOUT 4/4, GATE functional, ENB 5/6.
+Remaining: PGOOD, VFB, EN, STBY, PB, VREF + error-amp ENB.
