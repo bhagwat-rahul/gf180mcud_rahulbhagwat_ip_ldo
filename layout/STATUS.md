@@ -367,3 +367,23 @@ CSWGCC_TOP->SWGCC.
 Still to connect: the caps' other terminals (COMP2, GATE, VIN, VSS,
 VOUT, VFB, PREG), the global straps (VIN/VSS/VOUT/GATE/COMP2/ENB/PGOOD),
 the three schematic cap W/L/m updates, then top-level LVS/antenna/PEX.
+
+## Attempted: remaining 12 cap terminals onto rails (reverted, 5 misroutes)
+Tried rails GATE=304, VOUT=308, VFB=312, VIN=320, VSS=324 with m2
+risers, plus COMP2/PREG top pins, and a +12 um shift of the whole
+active row to free a bottom channel.  KLayout was 0 markers, but the
+extraction showed five wrong connections, so it was reverted:
+
+1. CFF_TOP is at y=334.10 and the CGFF m3 track was at y=334 -> the
+   VOUT drop landed on CGFF.  Move the CGFF track to 332 (or CFF's
+   drop point) before retrying.
+2. The MC m2 horizontal at y=372 crosses the CM_BOT/PREG m2 risers
+   (x=786.6/813.1, spanning y 385.6/392 down to 304) -> GATE and PREG
+   merged into MC.  Long MC/MODEG runs must not use a y that any other
+   net's m2 riser spans.
+3. CFF_BOT/VFB did not merge (its rail degenerated to a single pad).
+
+Rule for the retry: every long run needs a y (m2) or x (m3) that no
+other net's riser crosses on the same layer; the y=330..350 m3 tracks
+already own that band for the 8 nets that pass.  The reverted state is
+commit 1a4da46/d534c14: 8 cap nets routed, DRC 0, extraction-verified.
