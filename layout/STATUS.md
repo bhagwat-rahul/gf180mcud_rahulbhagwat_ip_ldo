@@ -647,3 +647,13 @@ the top-level tap merges PGOOD into VSS.
 Next: verify inside ldo_pgood which net the (100,169) label is on (dump
 m2/m3 near the pin), or escape PGOOD from the load side only and tie
 the pgood pin inside the cell.
+
+## PGOOD attempt #3 reverted (also merged IREF into VSS)
+Found the true pgood PGOOD label at local (94,11) -> absolute (94,163).
+Tapping there plus the load (81,58) pin gave DRC 0 but collapsed BOTH
+IREF and PGOOD onto VSS in the load instance, i.e. the load-side
+(81,58) tap is on a VSS structure too.  Reverted to bc5b5e0.
+
+PGOOD needs a proper intra-cell pin trace on BOTH blocks before another
+top-level attempt: dump ldo_load_active's labels/m3 around local (81,46)
+and ldo_pgood's around (94,11), and confirm which shapes are PGOOD.
