@@ -600,3 +600,12 @@ rather than ship a DRC violation.  KLayout 0 markers.
 
 Globals: VSS 11/11, VIN 7/7, VOUT 4/4, GATE functional, ENB 5/6.
 Remaining: PGOOD, VFB, EN, STBY, PB, VREF + error-amp ENB.
+
+## PGOOD attempt reverted (3 M2.2a, PGOOD shorted into VSS)
+Tried y=151 stitch + x=1247 riser + load(81,58)->y=16 rail.  The pgood
+escape at x=100 (169->151) sits 0.1 um from the VSS escape at x=100.5
+(154->145), so PGOOD merged into VSS and the load VOUT pin picked up the
+same name.  Reverted to cd37a1f (DRC 0).
+
+Fix for next attempt: jog the pgood PGOOD escape on m3 from (100,169) to
+x=104 before dropping, keeping >=1 um from the VSS escape at 100.5.
