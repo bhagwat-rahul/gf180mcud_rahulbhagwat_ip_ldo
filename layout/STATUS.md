@@ -1089,3 +1089,14 @@ Placement notes: MPPRE 30 fingers at x=1070..1107, y=190..247 (buses
 free at y=160/161); PREG extended down at x=813.13 to a y=190 m3 row;
 RPRE halves stacked at x=1110..1211 (y=184..254 and y=260..330);
 MPDIO/RPRE_D near PREG.
+
+## Top LVS re-run after MSWZ: 64 of 68 devices
+    Circuit 1 (layout):    64 devices
+    Circuit 2 (reference): 68 devices
+The 4 missing devices are exactly the preload network:
+    MPPRE pfet_03v3 W=50 L=0.5 m=30
+    RPRE  ppolyf_u W=200 L=68.229  (two 100-wide halves in parallel)
+    MPDIO pfet_03v3 W=10 L=1
+    RPRE_D ppolyf_u W=0.8 L=257.311
+All other top-level devices (RTOP, RBOT, RBLEED, RZERO, RZB, MSWZ)
+are present and extracted with the correct values; DRC 0.
