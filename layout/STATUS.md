@@ -948,3 +948,14 @@ occupancy check of the left-edge link:
 So the join needs an m2 riser on the left plus a short m3 hop into the
 bar at a clear x (between 64 and 79, or from the bar's right end with a
 vertical riser outside the cell's y 152..183 body).
+
+## PGOOD COMPLETE: both pins on one net, DRC 0
+The pgood-side stub connects through a fully occupancy-verified path:
+    bar end (120,169.18) -> m3 right to x=1015 (row clear 120..1010)
+    -> m2 down at x=1015 to y=20 (column 0 blockers)
+    -> m3 left to (452.3,20) (row y=20 clear 452..1020)
+    -> down to the load PGOOD rail at y=16.8.
+Extraction:
+    Xldo_load_active_1 ... LDENB PGOOD
+    Xldo_pgood_4       VIN VSS PGOOD   (not PGOOD2)
+KLayout 0 markers; VIN/VSS/VOUT untouched.

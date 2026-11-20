@@ -254,9 +254,14 @@ def main():
     wire(c, 'metal3', (452.3, 16.8), (600.0, 16.8), width=0.6)
     c.label('metal3', 500.0, 16.4, 502.0, 17.2, 'PGOOD', port='PGOOD')
 
-    # PGOOD pgood-side: parent m3 stub on the bar end (own net PGOOD2)
+    # PGOOD join: bar -> y=169.18 -> x=1015 -> y=20 -> load rail
     c.rect('metal3', 100.0, 168.98, 120.0, 169.38)
-    c.label('metal3', 110.0, 169.0, 112.0, 169.36, 'PGOOD2', port='PGOOD2')
+    wire(c, 'metal3', (120.0, 169.18), (1015.0, 169.18), width=0.6)
+    via(c, 1015.0, 169.18, 'metal2', 'metal3', enc=0.07)
+    m2v(1015.0, 169.18, 20.0)
+    via(c, 1015.0, 20.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (452.3, 20.0), (1015.0, 20.0), width=0.6)
+    wire(c, 'metal3', (452.3, 16.8), (452.3, 20.0), width=0.6)
 
     # MODEG now exits on the error-amp top edge at (896,132.0): cross on
     # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
