@@ -25,7 +25,7 @@ def build(cell='ldo_top'):
     def add(c, tf):
         a, b, cc, d, e, f = tf
         layers, uses, _ = parse_mag(ROOT / 'layout' / f'{c}.mag')
-        for layer in ('metal2', 'metal3', 'via2', 'metal1', 'polysilicon', 'ndiff', 'pdiff', 'psubdiff', 'nsubdiff'):
+        for layer in ('metal2', 'metal3', 'via2', 'via3', 'metal1', 'polysilicon', 'ndiff', 'pdiff', 'psubdiff', 'nsubdiff'):
             for r in layers.get(layer, []):
                 xs = [a * r[0] + b * r[1] + cc, a * r[2] + b * r[1] + cc,
                       a * r[0] + b * r[3] + cc, a * r[2] + b * r[3] + cc]
