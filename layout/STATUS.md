@@ -492,3 +492,11 @@ the top level routes only in the free band y=270..300 and the bottom
 channel, with no wire entering a block.  Doing the straps before the
 per-block pin escapes means every wire has to cross a dense block, which
 is why they are not drawn here.
+
+## Active row shifted +12 um: bottom channel open (20/20 cap pins, DRC 0)
+All seven actives moved up 12 um (row now spans y=12..278); the
+error-amp MC/MODEG routes were updated to its new pin y (24.2 / 132).
+Re-verified: KLayout **0 markers**, extraction **20/20 cap pins correct**.
+Free routing bands are now the top band y=270..300 and the bottom
+channel y=0..12, so the global straps can run without entering a block
+once each global pin is escaped to an edge.

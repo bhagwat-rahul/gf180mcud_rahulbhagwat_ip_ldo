@@ -39,13 +39,13 @@ def bbox(cell):
 def main():
     # slot placement of the actives (shelf pack): (cell, x, y)
     PLAN = [
-        ('ldo_load_active', 0.0, 0.0),
-        ('ldo_power_stage', 450.0, 0.0),
-        ('ldo_error_amp_active', 876.0, 12.0),
-        ('ldo_pgood', 0.0, 140.0),
-        ('ldo_startup_active', 0.0, 175.0),
-        ('ldo_softstart_active', 348.0, 175.0),
-        ('ldo_bias', 744.0, 175.0),
+        ('ldo_load_active', 0.0, 12.0),
+        ('ldo_power_stage', 450.0, 12.0),
+        ('ldo_error_amp_active', 876.0, 24.0),
+        ('ldo_pgood', 0.0, 152.0),
+        ('ldo_startup_active', 0.0, 187.0),
+        ('ldo_softstart_active', 348.0, 187.0),
+        ('ldo_bias', 744.0, 187.0),
     ]
     c = Canvas(library_dir=str(LAYOUT))
     c.use('ldo_caps', 'CAPS', 0.0, 0.0)
@@ -99,7 +99,7 @@ def main():
     # the right-edge columns x=1225/1233 (right of pgood and error-amp),
     # and enter the pins from the bottom channel.
     for net, port, ay, xb, chan, edge, hy3 in (
-            ('MC',    (744.54, 382.61), 12.2, 886.0, 4.0, 1225.0, 380.0),):
+            ('MC',    (744.54, 382.61), 24.2, 886.0, 4.0, 1225.0, 380.0),):
         px, py = port
         down_to(c, px, py, 'metal5', 'metal3')
         wire(c, 'metal3', (px, min(py, hy3)), (px, max(py, hy3)))
@@ -114,7 +114,7 @@ def main():
     # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
     # m3 at y=136 (between the error-amp top and pgood) to the pin.
     mpx, mpy = 871.33, 361.82
-    max_, may = 896.0, 132.0
+    max_, may = 896.0, 132.0   # error-amp at y=24
     down_to(c, mpx, mpy, 'metal5', 'metal3')
     wire(c, 'metal3', (mpx, mpy), (mpx, 376.0))
     wire(c, 'metal3', (min(mpx, 1010.0), 376.0), (max(mpx, 1010.0), 376.0))
@@ -123,7 +123,7 @@ def main():
     via(c, 1010.0, 136.0, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (max_, 136.0), (1010.0, 136.0))
     via(c, max_, 136.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal2', (max_, 136.0), (max_, 116.0))  # 4 um into the pin stub (pin y=120)
+    wire(c, 'metal2', (max_, 136.0), (max_, 128.0))  # 4 um into the pin stub (pin y=132)
 
     # ---- remaining cap terminals onto net rails -------------------------
     RAILS = {'GATE': 304.0, 'VOUT': 308.0, 'VFB': 312.0,

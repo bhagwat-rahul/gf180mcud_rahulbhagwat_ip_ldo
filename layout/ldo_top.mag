@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1795184975
+timestamp 1795185211
 << metal5 >>
 rect 141956 62868 142040 62952
 rect 250100 56040 250184 56124
@@ -235,12 +235,12 @@ rect 71160 40800 71240 70040
 rect 244960 75960 245040 76040
 rect 244960 760 245040 76040
 rect 177160 760 245040 840
-rect 177160 760 177240 2480
+rect 177160 760 177240 4880
 rect 201960 75160 202040 75240
 rect 201960 27160 202040 75240
 rect 201960 27160 202040 27240
 rect 179160 27160 179240 27240
-rect 179160 23160 179240 27240
+rect 179160 25560 179240 27240
 rect 180910 59680 180990 59760
 rect 180910 59680 180990 64040
 rect 180910 63960 180990 64040
@@ -332,31 +332,31 @@ transform 1 0 0 0 1 0
 box 0 0 250543 77321
 use ldo_load_active ldo_load_active_1
 timestamp 0
-transform 1 0 1260 0 1 5960
+transform 1 0 1260 0 1 8360
 box -1260 -5960 88102 21040
 use ldo_power_stage ldo_power_stage_2
 timestamp 0
-transform 1 0 90640 0 1 -6560
+transform 1 0 90640 0 1 -4160
 box -640 6560 84140 28040
 use ldo_error_amp_active ldo_error_amp_active_3
 timestamp 0
-transform 1 0 186040 0 1 10840
+transform 1 0 186040 0 1 13240
 box -10840 -8440 57240 13240
 use ldo_pgood ldo_pgood_4
 timestamp 0
-transform 1 0 1260 0 1 29236
+transform 1 0 1260 0 1 31636
 box -1260 -1236 199967 5080
 use ldo_startup_active ldo_startup_active_5
 timestamp 0
-transform 1 0 2850 0 1 35220
+transform 1 0 2850 0 1 37620
 box -2850 -220 66050 18040
 use ldo_softstart_active ldo_softstart_active_6
 timestamp 0
-transform 1 0 80040 0 1 37840
+transform 1 0 80040 0 1 40240
 box -10440 -2840 68040 4840
 use ldo_bias ldo_bias_7
 timestamp 0
-transform 1 0 149860 0 1 36220
+transform 1 0 149860 0 1 38620
 box -1060 -1220 11983 1740
 << labels >>
 flabel metal3 53600 65920 54000 66080 0 FreeSans 700 0 0 0 CCF
