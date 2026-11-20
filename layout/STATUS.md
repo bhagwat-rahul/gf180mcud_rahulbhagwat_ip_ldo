@@ -548,3 +548,12 @@ GATE pin are on GATE.  The second error-amp pad extracts as GATE_uq0
 
 Globals done: VSS (11), VIN (7), VOUT (4), GATE (5/6).
 Remaining: ENB, PGOOD, VFB, EN, STBY, PB, VREF + the GATE_uq0 pad.
+
+## GATE_uq0: exact-pad jog did not merge it
+The second error-amp GATE label is metal3 at local (100.3,-24.5) ->
+absolute (1030.5,41.7).  Jogging m3 from that exact point to x=1035.5
+and dropping to the y=8 GATE rail still extracts as a separate net
+(GATE_uq0), so inside `ldo_error_amp_active` the two GATE labels are on
+physically distinct nets that my top-level route does not bridge (the
+m3 jog may be landing on a different m3 shape at the label).  DRC 0.
+GATE remains 5/6.
