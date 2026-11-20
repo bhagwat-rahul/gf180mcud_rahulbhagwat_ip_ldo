@@ -908,3 +908,16 @@ PGOOD net follows it through some remaining connection.
 Next: continue the same bisection against b10 adding VIN, VOUT, GATE,
 ENB and the cap routers one group at a time; the group that still flips
 contains the second connection.
+
+## Correction: ldo_pgood's PGOOD net is CORRECT (XMNHYS gate)
+The extracted line `X0 a_353_3100# PGOOD VSS VSS nfet_03v3` is XMNHYS
+with pin order D,G,S,B: D=HYS, G=PGOOD, S=VSS, B=VSS - exactly the
+schematic.  The earlier "PGOOD on the bulk" reading assumed D,B,S,G and
+was wrong.  terms() is also correct: the 0.26-um x 2.23-um m1 bars ARE
+the S/D straps.  No cell or helper bug.
+
+So the PGOOD cell is clean and the top-level merge remains unexplained:
+b8/b10 (cells+caps+VSS strap minus the pgood escape) extract PGOOD2,
+production flips to VSS even with that escape removed.  The remaining
+difference is the other routing groups; the bisection against b10
+(VIN, VOUT, GATE, ENB, cap routers) is the next step.
