@@ -174,3 +174,19 @@ cap drops must land on the bus bands, outside the m4).
 Next: split each cap-bearing block into active-only + cap, update the
 schematic cap W/L/m to the tile values in the same commit, and place the
 active cells under `ldo_caps`.
+
+## ldo_softstart re-laid out with a dense cap bank (gate PASS)
+CSS changed from 40 x 20x12.2 (m=40, 203x86 array) to **2 x 70.713 um
+tiles (m=2)** -- identical 20.036 pF (area+perimeter model).  The
+`cap_bank_CSS` is m4/m5 and is placed **over** the RSS poly resistor and
+the m1-m3 routing; its two ports leave the left edge and drop to m2
+outside the m4 (MIMTM.10).  The schematic CSS line was updated in the
+same commit.
+
+Gate: drc-klayout PASS (0), lvs-netgen PASS (7 statements),
+antenna PASS (0), pex PASS, gds PASS, exit 0.
+
+## ldo_startup / ldo_load / ldo_error_amp
+Same retile pending: their schematic cap lines and cell placements must
+change together (CC 21 x 97.817, CSWGCC 6 x 92.498, CSWGC 2 x 88.096,
+CGF 2 x 70.713; CIREF 6 x 92.498; CM 1 x 70.713, CMODE_D 1 x 49.932).
