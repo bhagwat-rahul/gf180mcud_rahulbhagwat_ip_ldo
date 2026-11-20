@@ -871,3 +871,22 @@ The difference is environmental.  Next step: bisect ldo_top - start with
 only `ldo_pgood` placed at (0,152) plus the stub, confirm PGOOD2, then
 add the other six cells one at a time until the net flips to VSS; that
 identifies the offending cell/shape/label.
+
+## PGOOD bisection: cells + caps are CLEAN; the short is in the ROUTING
+Bisection test cells (all with the pgood at (6.3,158.18) and a parent m3
+stub + PGOOD2 label at the bar, y=169.18):
+  b0 pgood only                 -> PGOOD2 OK
+  b1 + load                     -> PGOOD2 OK
+  b2 + power                    -> PGOOD2 OK
+  b3 + error-amp                -> PGOOD2 OK
+  b5 + startup                  -> PGOOD2 OK
+  b6 + softstart                -> PGOOD2 OK
+  b7 all seven cells            -> PGOOD2 OK
+  b8 all seven + ldo_caps       -> PGOOD2 OK
+Production ldo_top (b8 + the routing wires) -> pgood pin VSS.
+
+So the defect is in the top-level routing geometry, not in any cell or
+the cap overlay.  Next: bisect build_top.py's routing groups (VSS strap,
+VIN, VOUT, GATE, ENB, cap routers) until the flip is found - the stub
+position is (100..120, 169.18) and the only overlay geometry there is a
+mimcapcontact region (102.7..199.7, 108..205).
