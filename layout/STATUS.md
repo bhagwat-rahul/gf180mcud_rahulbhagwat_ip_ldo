@@ -921,3 +921,20 @@ b8/b10 (cells+caps+VSS strap minus the pgood escape) extract PGOOD2,
 production flips to VSS even with that escape removed.  The remaining
 difference is the other routing groups; the bisection against b10
 (VIN, VOUT, GATE, ENB, cap routers) is the next step.
+
+## PGOOD ROOT CAUSE FIXED: the VSS escape overlapped the PGOOD riser by 0.03 um
+The pgood VSS escape was drawn as `vss_pin(100.5,154.0); m2v(100.5,154,145)`.
+Its via pad spans x 100.37..100.63 while the pgood cell's PGOOD m2
+column spans x 100.60..101.00 - a 0.03 um overlap that shorted PGOOD
+into VSS.  (Earlier "remove the escape" tests silently failed because
+they searched for a different code string.)
+
+Escape moved to x=97 (pad 96.87..97.13) and the y=145 band extended.
+Result with the pgood stub at the bar end:
+    Xldo_load_active_1 ... LDENB PGOOD
+    Xldo_pgood_4       VIN VSS PGOOD2 ...
+    DRC 0, VIN/VSS/VOUT untouched.
+
+Both PGOOD halves are now correct on their own named nets; only the
+final physical join between PGOOD (load rail, y=16.8) and PGOOD2 (bar
+end at 100..120,169.18) remains.

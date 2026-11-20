@@ -124,9 +124,9 @@ def main():
         vss_pin(x, y); m2v(x, y, 6.0)
         via(c, x, 6.0, 'metal2', 'metal3', enc=0.07)
     # pgood -> band y=145
-    wire(c, 'metal3', (99.0, 154.0), (100.5, 154.0))
-    vss_pin(100.5, 154.0); m2v(100.5, 154.0, 145.0)
-    via(c, 100.5, 145.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (97.0, 154.0), (99.0, 154.0))
+    vss_pin(97.0, 154.0); m2v(97.0, 154.0, 145.0)
+    via(c, 97.0, 145.0, 'metal2', 'metal3', enc=0.07)
     # softstart -> y=230 -> x=1025 -> y=145
     vss_pin(601.0, 193.0); m2v(601.0, 193.0, 230.0)
     via(c, 601.0, 230.0, 'metal2', 'metal3', enc=0.07)
@@ -137,7 +137,7 @@ def main():
     vss_pin(285.0, 244.0); m2v(285.0, 244.0, 270.0)
     via(c, 285.0, 270.0, 'metal2', 'metal3', enc=0.07)
     # horizontal stitches
-    wire(c, 'metal3', (100.5, 145.0), (1240.0, 145.0), width=0.6)
+    wire(c, 'metal3', (97.0, 145.0), (1240.0, 145.0), width=0.6)
     wire(c, 'metal3', (601.0, 230.0), (1025.0, 230.0), width=0.6)
     wire(c, 'metal3', (795.0, 210.0), (1025.0, 210.0), width=0.6)
     wire(c, 'metal3', (285.0, 270.0), (1240.0, 270.0), width=0.6)
@@ -253,6 +253,10 @@ def main():
     m2v(452.3, 66.8, 16.8); via(c, 452.3, 16.8, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (452.3, 16.8), (600.0, 16.8), width=0.6)
     c.label('metal3', 500.0, 16.4, 502.0, 17.2, 'PGOOD', port='PGOOD')
+
+    # PGOOD pgood-side: parent m3 stub on the bar end (own net PGOOD2)
+    c.rect('metal3', 100.0, 168.98, 120.0, 169.38)
+    c.label('metal3', 110.0, 169.0, 112.0, 169.36, 'PGOOD2', port='PGOOD2')
 
     # MODEG now exits on the error-amp top edge at (896,132.0): cross on
     # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
