@@ -1140,3 +1140,18 @@ Implications for the next pass:
   - RPRE cannot be stacked over RZB; the remaining 101x70 pair needs
     either the top band y=306..376 (pads clear of the cap rails) or
     four 50-wide halves in a 2x2 block.
+
+## Preload packing attempt 3: shorted VIN/VOUT to VSS, reverted
+Kept RZB horizontal (verified) and placed MPPRE at x=1018,y=100
+(free region right of pgood), RPRE as four 50-wide halves at
+x=1064..1272, RPRE_D at y=334, MPDIO at 830,194, PREG row 187.5.
+Extraction showed **VIN/VOUT/GATE all merged into VSS** and KLayout
+1189 markers (DF/NP/PP/LRES), with the top subckt losing VIN/VOUT.
+Reverted; HEAD is the clean 64/68, DRC-0 layout (16fb60f).
+
+Conclusion: the preload network cannot be added by placement alone
+into the current top without a short; the interaction with the
+existing rails must be debugged in isolation first.  Next step:
+build a standalone `ldo_preload` cell containing MPPRE, RPRE, MPDIO,
+RPRE_D and only PRE/PREG/VOUT/VSS/STBY/VIN pads, pass its own DRC and
+LVS, then integrate that verified cell into ldo_top.
