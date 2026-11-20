@@ -220,6 +220,14 @@ def main():
         c.label('metal3', 74.0, y - 0.4, 75.0, y + 0.4, net, port=net)
 
     name = 'ldo_load_active.mag' if ACTIVE else 'ldo_load.mag'
+    # PGOOD cell-edge port: lift over the x=125 m3 wall (top y=31.85)
+    via(c, 74.5, 16.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (74.5, 16.0), (74.5, 33.0))
+    via(c, 74.5, 33.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (74.5, 33.0), (446.0, 33.0), width=0.6)
+    via(c, 446.0, 33.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (446.0, 33.0), (446.0, 25.0), width=0.6)
+
     c.write(str(LAYOUT / name))
     print('wrote layout/' + name)
 

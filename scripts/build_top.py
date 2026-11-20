@@ -248,6 +248,12 @@ def main():
     wire(c, 'metal3', (875.0, 14.0), (1230.0, 14.0), width=0.6)
     c.label('metal3', 1000.0, 13.6, 1002.0, 14.4, 'ENB', port='ENB')
 
+    # ---- PGOOD: load cell-edge pad at (452.3,66.8) ---------------------
+    via(c, 452.3, 66.8, 'metal2', 'metal3', enc=0.07)
+    m2v(452.3, 66.8, 16.8); via(c, 452.3, 16.8, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (452.3, 16.8), (600.0, 16.8), width=0.6)
+    c.label('metal3', 500.0, 16.4, 502.0, 17.2, 'PGOOD', port='PGOOD')
+
     # MODEG now exits on the error-amp top edge at (896,132.0): cross on
     # m3 at y=376, descend on m2 at x=1010 (right of pgood), come back on
     # m3 at y=136 (between the error-amp top and pgood) to the pin.

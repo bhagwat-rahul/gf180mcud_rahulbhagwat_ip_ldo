@@ -742,3 +742,22 @@ Conclusion: PGOOD is boxed by VSS on all four sides in the load cell
 only reliable fix is to place the port on the PGOOD *device* node
 (m1/m2 at the XMP1/XMN1 drains) and rebuild the cell with a dedicated
 route, not to extend the existing bar.
+
+## PGOOD load-side CONNECTED via a cell-edge port (DRC 0)
+Root cause of all earlier failures: an **m3 wall at local x=125 spanning
+y=-28.6..31.9** blocks every route to the right edge at y<32.  The port
+now rises from the PGOOD m3 bar (local 74.5,16) on m2 to y=33 (above the
+wall), runs m3 to the right edge (local 446), and leaves an m2 pad at
+local (446,25) -> absolute (452.3,66.8).
+
+Top-level tap at (452.3,66.8) -> m2 to y=16.8 -> m3 rail with PGOOD label.
+Extraction: `Xldo_load_active_1 ... LDENB PGOOD` - the load PGOOD pin is
+on PGOOD; VOUT/IREF/VSS unchanged.  KLayout 0 markers.
+
+Also learned: the top level uses `ldo_load_active`, so the port must be
+built with `LDO_ACTIVE=1 python3 scripts/build_load.py` (the first
+attempt rebuilt only the full block and the tap missed).
+
+PGOOD pgood-side still open (its bottom escape at 94.5,145.8 lies in the
+load's cap area and hits the IREF lane).  Remaining: pgood side, VFB,
+EN, STBY, PB, VREF.
