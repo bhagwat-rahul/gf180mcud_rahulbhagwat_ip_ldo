@@ -109,6 +109,10 @@ def main():
         wire(c, 'metal2', (min(edge, xb), chan), (max(edge, xb), chan))
         wire(c, 'metal2', (xb, chan), (xb, ay))
         c.label('metal2', xb + 1, chan - 0.4, xb + 3, chan + 0.4, net, port=net)
+    # The error-amp cell exposes two MC stubs: the labelled MC pin (lower,
+    # y<=24.4) and the internal compensation node a_55000_8823# (upper,
+    # y>=24.0).  Bridge both at the parent level.
+    c.rect('metal2', 885.8, 23.6, 886.4, 24.6)
 
     # ---- VSS strap (pilot for the global network) ----------------------
     # bottom rail y=6, right-edge m2 riser x=1240, top segment y=270;
@@ -379,6 +383,46 @@ def main():
     wire(c, 'metal3', (1200.2, 134.5), (1264.0, 134.5), width=0.6)
     via(c, 1200.2, 134.5, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal2', (1200.2, 121.4), (1200.2, 134.5))
+    c.label('metal3', 600.0, 134.1, 602.0, 134.9, 'STBY', port='STBY')
+    c.label('metal3', 600.0, 175.6, 602.0, 176.4, 'EN', port='EN')
+
+    # ---- load-side taps: STBY / LDENB / VLOAD ---------------------------
+    # The load's STBY/LDENB tracks and VLOAD bus are m3 inside the cell.
+    # Lift them on m2 (clear columns at x=453/454/455), run above the
+    # local x=125 wall to the right edge, then up to the y=134..138 band.
+    via(c, 75.3, 55.8, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (75.3, 55.8), (75.3, 76.2))
+    via(c, 75.3, 76.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (75.3, 76.2), (453.0, 76.2), width=0.6)
+    via(c, 453.0, 76.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (453.0, 76.2), (453.0, 134.5))
+    via(c, 453.0, 134.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (453.0, 134.5), (1200.2, 134.5), width=0.6)
+
+    via(c, 77.3, 56.8, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (77.3, 56.8), (77.3, 78.2))
+    via(c, 77.3, 78.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (77.3, 78.2), (454.0, 78.2), width=0.6)
+    via(c, 454.0, 78.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (454.0, 78.2), (454.0, 136.5))
+    via(c, 454.0, 136.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (454.0, 136.5), (740.0, 136.5), width=0.6)
+    c.label('metal3', 600.0, 136.1, 602.0, 136.9, 'LDENB', port='LDENB')
+
+    # VLOAD is tied to VREF (README).  The bus is the m3 at y=72.3; one
+    # of its m2 fingers at x=102.1 is extended up and across to the
+    # VREF bus at y=276 (via x=742, right of the softstart cell).
+    wire(c, 'metal2', (102.1, 74.37), (102.1, 80.2))
+    via(c, 102.1, 80.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (102.1, 80.2), (455.0, 80.2), width=0.6)
+    via(c, 455.0, 80.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (455.0, 80.2), (455.0, 138.5))
+    via(c, 455.0, 138.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (455.0, 138.5), (742.0, 138.5), width=0.6)
+    via(c, 742.0, 138.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (742.0, 138.5), (742.0, 276.0))
+    via(c, 742.0, 276.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (739.2, 276.0), (742.0, 276.0), width=0.6)
 
     # ---- remaining cap terminals onto net rails -------------------------
     RAILS = {'GATE': 304.0, 'VOUT': 308.0, 'VFB': 312.0,

@@ -985,3 +985,22 @@ Routing facts fixed this batch:
   - EN pgood riser is m2 through the VFB m3 row at y=174, not m3.
 Still open: load STBY/LDENB/VLOAD (cell-edge escapes needed), amp
 GATE_uq0, top-level port labels for EN/STBY/IBIAS/LDENB, top LVS.
+
+## All block-to-block nets connected (DRC 0)
+Load-side escapes added at the parent level (no cell rebuild): the load's
+STBY/LDENB tracks and VLOAD bus are tapped on m2, lifted above the local
+x=125 wall, run to the right-edge gap (x=453/454/455) and up to the free
+y=134.5/136.5/138.5 band.  VLOAD is tied to VREF (README), LDENB and
+STBY get top-level ports, EN gets a port.
+Final extraction:
+  STBY  3: amp, bias, load
+  VREF  3: softstart, pgood, load VLOAD
+  LDENB 1 (port), EN 3 (port), IBIAS 3, VSS 11, VIN 7, VOUT 5,
+  GATE 5, ENB 6, PB 3, VFB 3, PGOOD 2, CCF/CGFF/SWGC/SWGCC 2 each,
+  MC 2 (amp internal node + CM_TOP), MODEG 2, VREF_SS 3.
+Still floating: amp `MC` labelled stub (the parent tap promotes the
+adjacent internal node a_55000_8823# instead - hierarchical port issue),
+amp `GATE_uq0` (the m2 GATE label duplicates the m3 GATE port), and
+startup `BLD` (internal node exposed as a pin).  COMP2/PREG are cap-only
+top ports (the on-chip compensation discretes are not in this macro).
+KLayout 0 markers.
