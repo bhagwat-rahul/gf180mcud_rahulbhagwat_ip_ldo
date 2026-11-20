@@ -573,3 +573,16 @@ y=183.6..187, but the VIN bias stitch already occupies y=186.
 Resolution before ENB can route: move the VIN bias stitch from y=186 to
 y=204 (above the bias cell) and the GATE bias stitch from 206 to 208,
 which frees y=185.2 for the ENB stitch.
+
+## ENB attempt reverted (5 DRC markers + ENB shorted to VSS)
+Applied the two stitch moves (VIN bias y=186->204, GATE bias y=206->208)
+and drew ENB: bottom rail y=14, riser x=1230, stitch y=185.2, error-amp
+stitch y=140.  Result: 5 markers (3x M2.2a in ldo_top/ldo_power_stage,
+M3.2a in ldo_top) and extraction showed the power-stage ENB pin on VSS
+and the pgood ENB pin on VSS - the ENB escapes shorted into the VSS
+network around the power stage's bottom pins.
+
+Reverted to a7a4546 (ldo_top DRC 0, tree clean).  Next attempt should
+first trace the power-stage ENB(843,45) / VSS(842,23) pin adjacency and
+route the power ENB escape from a different column (e.g. the right edge
+x=876 side) instead of down the x=843 column.
