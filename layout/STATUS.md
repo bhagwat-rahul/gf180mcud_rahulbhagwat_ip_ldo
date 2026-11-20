@@ -636,3 +636,14 @@ KLayout 0 markers.  Error-amp ENB remains open (M3.1 slivers at x=930).
 
 Globals: VSS 11/11, VIN 7/7, VOUT 4/4, GATE functional, ENB 5/6.
 Remaining: error-amp ENB, PGOOD, VFB, EN, STBY, PB, VREF.
+
+## PGOOD attempt #2 reverted (PGOOD still merged into VSS, DRC 0)
+Escape jogged to x=104 (pgood) and x=85 (load, clearing the load VSS m2
+stair at x=81.2).  DRC became 0, but extraction still shows the load
+PGOOD pin on VSS and the pgood PGOOD pin on VSS: the pgood cell's
+"PGOOD" label at (100,169) evidently sits on a VSS-connected m3 bar, so
+the top-level tap merges PGOOD into VSS.
+
+Next: verify inside ldo_pgood which net the (100,169) label is on (dump
+m2/m3 near the pin), or escape PGOOD from the load side only and tie
+the pgood pin inside the cell.
