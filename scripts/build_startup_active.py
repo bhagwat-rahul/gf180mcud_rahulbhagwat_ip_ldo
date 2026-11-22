@@ -12,8 +12,8 @@ end at labelled m3 ports:
 Topology (from the clean ldo_startup extraction):
     MPCC   CCF  - VOUT, gate SWGCC   (10 fingers)
     MPCG   CGFF - VOUT, gate SWGC    (4 fingers)
-    MNBLD  BLD  - VSS,  gate SWGC
-    R1 SWGC-VSS, R2 SWGCC-ENB, R3 SWGC-ENB, R4 SWGCC-SWGC, R5 BLD-VOUT
+    MNBLD  BLD  - VSS,  gate BLED
+    R1 VSS-BLED, R2 SWGCC-ENB, R3 SWGC-ENB, R4 SWGCC-BLED, R5 BLD-VOUT
 """
 import sys
 from pathlib import Path
@@ -59,7 +59,7 @@ def main():
     def escape_right(x, y, xd, yt):
         escape_left(x, y, xd, yt)
 
-    escape_left(0.6, 0.0, -6.0, 72.0)      # R1.A SWGC
+    escape_left(0.6, 0.0, -6.0, 52.0)      # R1.A BLED
     escape_left(0.6, 8.0, -10.0, 68.0)     # R2.A SWGCC
     escape_left(0.6, 16.0, -14.0, 72.0)    # R3.A SWGC
     escape_right(259.4, 0.0, 266.0, 56.0)  # R1.B VSS
@@ -69,9 +69,9 @@ def main():
     wire(c, 'metal2', (259.4, 8.0), (259.4, 16.0))
     c.label('metal2', 258.8, 11.6, 260.0, 12.4, 'ENB', port='ENB')
     escape_left(0.6, 26.0, -2.0, 68.0)     # R4.A SWGCC
-    escape_right(65.4, 26.0, 65.4, 72.0)   # R4.B SWGC
+    escape_right(65.4, 26.0, 65.4, 52.0)   # R4.B BLED
     escape_right(71.15, 36.0, 71.15, 44.0)  # R5.A VOUT
-    escape_right(128.85, 36.0, 128.85, 52.0)  # R5.B BLD
+    escape_right(128.85, 36.0, 128.85, 48.0)  # R5.B BLD
 
     # ---- horizontal m3 tracks ---------------------------------------
     def track(net, y, x0, x1, lx=None):
@@ -81,6 +81,7 @@ def main():
 
     track('VOUT', 44.0, 71.15, 312.0, 200.0)
     track('BLD', 48.0, 128.85, 326.0, 200.0)
+    track('BLED', 52.0, -6.0, 317.5, 10.0)
     track('VSS', 56.0, 266.0, 330.0, 270.0)
     track('CCF', 60.0, 250.0, 280.0, 252.0)
     track('CGFF', 64.0, 250.0, 315.0, 252.0)
@@ -104,10 +105,10 @@ def main():
     m23(c, 312.0, 90.0)
     wire(c, 'metal2', (312.0, 90.0), (312.0, 72.0))
     m23(c, 312.0, 72.0)
-    # MNBLD gate SWGC at (319.45,65.87): metal2 right to 326, up to y=72
-    wire(c, 'metal2', (319.45, 65.87), (326.0, 65.87))
-    wire(c, 'metal2', (326.0, 65.87), (326.0, 72.0))
-    m23(c, 326.0, 72.0)
+    # MNBLD gate BLED: left outside the cell, down to y=52
+    wire(c, 'metal2', (319.45, 65.87), (317.0, 65.87))
+    wire(c, 'metal2', (317.0, 65.87), (317.0, 52.0))
+    m23(c, 317.0, 52.0)
     # VOUT source buses (y=31.65): bridge MPCC/MPCG and go right to 312
     wire(c, 'metal3', (289.05, 31.65), (312.0, 31.65))
     m23(c, 312.0, 31.65)

@@ -36,6 +36,60 @@ def bbox(cell):
     return min(xs) * K, min(ys) * K, max(xs) * K, max(ys) * K
 
 
+
+CHILD_M2 = []
+
+
+def _m2_clear(c, xd, y, span=4.0):
+    """Nearest x to xd whose 1.6x0.5 bridge at y avoids all m2/via2."""
+    step = 0.2
+    for k in range(0, int(span / step) + 1):
+        for s in ((0,) if k == 0 else (-1, 1)):
+            x = xd + s * k * step
+            x0, x1 = (x - 1.18) * 200, (x + 1.18) * 200
+            y0, y1 = (y - 0.5) * 200, (y + 0.5) * 200
+            ok = True
+            for lay in ('metal2', 'via2'):
+                for r in c.rects.get(lay, []):
+                    if r[2] > x0 and r[0] < x1 and r[3] > y0 and r[1] < y1:
+                        ok = False
+                        break
+                if not ok:
+                    break
+            if ok:
+                for rx0, ry0, rx1, ry1 in CHILD_M2:
+                    if rx1 > x0 / 200.0 and rx0 < x1 / 200.0 and ry1 > y0 / 200.0 and ry0 < y1 / 200.0:
+                        ok = False
+                        break
+            if ok:
+                return x
+    return None
+
+
+def split_m3_run(c, x0, x1, y, maxlen=8.0):
+    """Split a long m3 run into short antenna planes bridged on m2."""
+    import math
+    n = max(1, int(math.ceil((x1 - x0) / maxlen)))
+    step = (x1 - x0) / n
+    breaks = []
+    for i in range(1, n):
+        xb = _m2_clear(c, x0 + i * step, y)
+        if xb is None or not (x0 + 1.0 < xb < x1 - 1.0):
+            continue
+        if all(abs(xb - b) > 1.5 for b in breaks):
+            breaks.append(xb)
+    edges = [x0] + sorted(breaks) + [x1]
+    for i in range(len(edges) - 1):
+        a = edges[i] + (0.45 if i > 0 else 0.0)
+        b = edges[i + 1] - (0.45 if i < len(edges) - 2 else 0.0)
+        wire(c, 'metal3', (a, y), (b, y), width=0.6)
+    for i in range(1, len(edges) - 1):
+        xb = edges[i]
+        via(c, xb - 0.65, y, 'metal2', 'metal3', enc=0.07)
+        via(c, xb + 0.65, y, 'metal2', 'metal3', enc=0.07)
+        wire(c, 'metal2', (xb - 0.65, y), (xb + 0.65, y))
+
+
 def main():
     # slot placement of the actives (shelf pack): (cell, x, y)
     PLAN = [
@@ -53,7 +107,16 @@ def main():
     print('active placement:')
     for cell, x, y in PLAN:
         x0, y0, x1, y1 = bbox(cell)
-        c.use(cell, cell.upper(), x - x0, y - y0)
+        dx, dy = x - x0, y - y0
+        Lc, _, _ = parse_mag(str(LAYOUT / (cell + '.mag')))
+        for r in Lc.get('metal2', []) + Lc.get('via2', []):
+            CHILD_M2.append((r[0] / 200.0 + dx, r[1] / 200.0 + dy,
+                             r[2] / 200.0 + dx, r[3] / 200.0 + dy))
+        if cell == 'ldo_power_stage':
+            # flatten so the internal DIS node is not promoted to a boundary pin
+            c.flatten(cell, x - x0, y - y0)
+        else:
+            c.use(cell, cell.upper(), x - x0, y - y0)
         w, h = x1 - x0, y1 - y0
         maxx = max(maxx, x + w)
         maxy = max(maxy, y + h)
@@ -149,14 +212,14 @@ def main():
     via(c, 285.0, 270.0, 'metal2', 'metal3', enc=0.07)
     # horizontal stitches
     wire(c, 'metal3', (97.0, 145.0), (1240.0, 145.0), width=0.6)
-    wire(c, 'metal3', (601.0, 230.0), (1025.0, 230.0), width=0.6)
-    wire(c, 'metal3', (795.0, 210.0), (1025.0, 210.0), width=0.6)
+    wire(c, 'metal3', (601.0, 230.0), (1062.0, 230.0), width=0.6)
+    wire(c, 'metal3', (795.0, 210.0), (1062.0, 210.0), width=0.6)
     wire(c, 'metal3', (285.0, 270.0), (1240.0, 270.0), width=0.6)
-    # risers at x=1025 joining 230/210 down to 145
-    via(c, 1025.0, 230.0, 'metal2', 'metal3', enc=0.07)
-    m2v(1025.0, 230.0, 145.0)
-    via(c, 1025.0, 145.0, 'metal2', 'metal3', enc=0.07)
-    via(c, 1025.0, 210.0, 'metal2', 'metal3', enc=0.07)
+    # risers at x=1062 joining 230/210 down to 145 (clear of MPPRE pads)
+    via(c, 1062.0, 230.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1062.0, 230.0, 145.0)
+    via(c, 1062.0, 145.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1062.0, 210.0, 'metal2', 'metal3', enc=0.07)
     # right-edge riser and bottom rail
     via(c, 1240.0, 270.0, 'metal2', 'metal3', enc=0.07)
     m2v(1240.0, 270.0, 6.0)
@@ -197,7 +260,7 @@ def main():
 
     # ---- VOUT strap ----------------------------------------------------
     # bottom rail y=2 (below VSS y=6 / VIN y=10), top segment y=274
-    for x, y, ty in ((445.0, 12.0, 2.0), (869.0, 41.0, 2.0),
+    for x, y, ty in ((445.0, 12.0, 2.0), (864.0, 41.2, 2.0),
                      (215.0, 232.0, 274.0)):
         via(c, x, y, 'metal2', 'metal3', enc=0.07); m2v(x, y, ty)
         via(c, x, ty, 'metal2', 'metal3', enc=0.07)
@@ -389,6 +452,11 @@ def main():
     c.label('metal3', 600.0, 134.1, 602.0, 134.9, 'STBY', port='STBY')
     c.label('metal3', 600.0, 175.6, 602.0, 176.4, 'EN', port='EN')
 
+    # VLOAD tied to VREF (drawn before the LDENB split so its m2 is avoided)
+    wire(c, 'metal2', (102.1, 74.37), (102.1, 80.2))
+    via(c, 102.1, 80.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (102.1, 80.2), (455.0, 80.2), width=0.6)
+
     # ---- load-side taps: STBY / LDENB / VLOAD ---------------------------
     # The load's STBY/LDENB tracks and VLOAD bus are m3 inside the cell.
     # Lift them on m2 (clear columns at x=453/454/455), run above the
@@ -411,13 +479,19 @@ def main():
     via(c, 454.0, 136.5, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal3', (454.0, 136.5), (740.0, 136.5), width=0.6)
     c.label('metal3', 600.0, 136.1, 602.0, 136.9, 'LDENB', port='LDENB')
+    # antenna diode on LDENB: non-fet diffusion tiedown (tech: alldiffnonfet)
+    c.rect('pwell', 592.0, 122.0, 612.0, 140.0)
+    c.rect('pdiode', 594.0, 124.0, 610.0, 138.0)
+    c.rect('pdiodec', 595.0, 125.0, 609.0, 137.0)
+    c.rect('metal1', 594.2, 124.2, 609.8, 137.8)
+    via(c, 602.0, 130.0, 'metal1', 'metal2')
+    wire(c, 'metal2', (602.0, 130.0), (602.0, 136.5))
+    via(c, 602.0, 136.5, 'metal2', 'metal3', enc=0.07)
+
 
     # VLOAD is tied to VREF (README).  The bus is the m3 at y=72.3; one
     # of its m2 fingers at x=102.1 is extended up and across to the
     # VREF bus at y=276 (via x=742, right of the softstart cell).
-    wire(c, 'metal2', (102.1, 74.37), (102.1, 80.2))
-    via(c, 102.1, 80.2, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (102.1, 80.2), (455.0, 80.2), width=0.6)
     via(c, 455.0, 80.2, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal2', (455.0, 80.2), (455.0, 138.5))
     via(c, 455.0, 138.5, 'metal2', 'metal3', enc=0.07)
@@ -542,24 +616,43 @@ def main():
     wire(c, 'metal3', (980.0, 279.0), (1100.0, 279.0), width=0.6)
 
     # ---- MSWZ: pfet array 16 x W=50 L=0.5 (zero switch) ----------------
-    c.flatten('arr_p50_l05_n16', 1040.0, 190.0)
+    # clean bay above pgood, left of the preload; bottom bus clear of ENB y=185.2
+    c.flatten('arr_p50_l05_n16', 970.0, 221.0)
     # gate -> STBY row (the array gate pad is already m2)
-    wire(c, 'metal2', (1039.45, 216.0), (1039.45, 205.5))
-    via(c, 1039.45, 205.5, 'metal2', 'metal3', enc=0.07)
-    # bulk ring + source bus (y=160.2) -> COMP, riser at the bus left end
-    c.rect('metal3', 1038.4, 159.95, 1039.2, 160.75)
-    via(c, 1038.7, 216.6, 'metal1', 'metal2')
-    wire(c, 'metal2', (1038.7, 216.6), (1038.7, 160.2))
-    via(c, 1038.7, 160.2, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal2', (1038.7, 160.2), (1038.7, 292.0))
-    via(c, 1038.7, 292.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (1038.7, 292.0), (1189.0, 292.0), width=0.6)
-    # drain bus (y=161.4) -> COMP2; extend the bus right, riser at 1059
-    c.rect('metal3', 1058.40, 161.15, 1059.60, 161.95)
-    via(c, 1059.0, 161.4, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal2', (1059.0, 161.4), (1059.0, 305.5))
-    via(c, 1059.0, 305.5, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (1011.0, 305.5), (1059.0, 305.5), width=0.6)
+    wire(c, 'metal2', (969.45, 247.0), (969.45, 205.5))
+    via(c, 969.45, 205.5, 'metal2', 'metal3', enc=0.07)
+    # bulk ring + source bus (y=191.2) -> COMP; riser clears RBLEED end
+    c.rect('metal3', 968.4, 190.95, 969.2, 191.75)
+    via(c, 968.7, 247.6, 'metal1', 'metal2')
+    wire(c, 'metal2', (968.7, 247.6), (968.7, 191.2))
+    via(c, 968.7, 191.2, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (968.7, 191.2), (968.7, 290.0))
+    wire(c, 'metal2', (968.7, 290.0), (975.0, 290.0))
+    wire(c, 'metal2', (975.0, 290.0), (975.0, 292.0))
+    via(c, 975.0, 292.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (975.0, 292.0), (1189.0, 292.0), width=0.6)
+    # drain bus (y=192.4) -> COMP2; extend the bus right, riser at 989
+    c.rect('metal3', 988.40, 192.15, 989.60, 192.95)
+    via(c, 989.0, 192.4, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (989.0, 192.4), (989.0, 305.5))
+    via(c, 989.0, 305.5, 'metal2', 'metal3', enc=0.07)
+
+    # ---- preload (flattened 260x90 cell) at (1008,185) ---------------
+    c.flatten('ldo_preload', 1008.0, 185.0)
+    # PREG pad (1038,275) -> right of MPPRE -> parent PREG row y=187.5
+    wire(c, 'metal2', (1038.0, 274.0), (1070.0, 274.0))
+    wire(c, 'metal2', (1070.0, 274.0), (1070.0, 187.5))
+    via(c, 1070.0, 187.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (813.13, 187.5), (1070.0, 187.5), width=0.6)
+    wire(c, 'metal2', (813.13, 366.62), (813.13, 187.5))
+    via(c, 813.13, 187.5, 'metal2', 'metal3', enc=0.07)
+    # VOUT pad -> VOUT segment y=274
+    via(c, 1078.0, 274.0, 'metal2', 'metal3', enc=0.07)
+    # VSS pad vertical -> VSS segment y=270
+    via(c, 1118.0, 270.0, 'metal2', 'metal3', enc=0.07)
+    # STBY pad (1208,275) -> STBY row y=205.5
+    wire(c, 'metal2', (1208.0, 275.0), (1208.0, 205.5))
+    via(c, 1208.0, 205.5, 'metal2', 'metal3', enc=0.07)
 
     cx0, cy0, cx1, cy1 = bbox('ldo_caps')
     print(f'actives extend to {maxx:.1f} x {maxy:.1f} um')

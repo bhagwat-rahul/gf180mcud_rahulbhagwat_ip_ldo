@@ -1210,3 +1210,34 @@ rails in the only free region.  Reverted; top remains 64/68, DRC 0.
 
 Conclusion: the preload cannot be added at x=1008..1268 without
 moving parent rails or providing a dedicated well/guard-ring region.
+
+## FINAL: preload integrated, all top-level sign-off gates pass (2026-11-23)
+The preload was repacked to 265.7 x 85.5 um (RPRE row shifted -6 um,
+substrate tap moved above the row) and flattened into ldo_top at
+(1008,185).  Three geometric fixes were required:
+  * MSWZ moved from (1040,190) to (970,221) (clear of the preload and
+    the ENB rail at y=185.2); COMP/COMP2 rerouted around RBLEED.
+  * VSS stitch at x=1025 moved to x=1062 (MPPRE m2 pad pitch made the
+    old stitch impossible to space).
+  * PREG pad routed around the MPPRE via x=1070; VOUT riser moved from
+    x=869 to x=864 (the old riser overlapped the power stage DIS m2).
+The startup block was rewired to the reference topology (BLD/BLED:
+57.143 um RBLD bottom to BLD, 64.242/257.311 um RBLEDPD to BLED, MNBLD
+gate to BLED).  The power stage is flattened into the top so its
+internal DIS node is not promoted to a boundary pin.  A pdiode/pdiodec
+antenna diode (16 x 16 um, metal1 tied to the LDENB rail at x=602) fixes
+the three LDENB m3 antenna planes (load-internal 40 um track, top rails
+at y=78.2 and y=136.5).
+
+Signed-off top-level results (run_checks.py, ldo_top):
+  input-hierarchy  PASS (20 cells)
+  drc-klayout      PASS, 0 markers (full foundry deck)
+  lvs-netgen       PASS, 71/71 devices, 43/43 nets, "Circuits match uniquely"
+  antenna-magic    PASS, 0 markers
+  pex-magic        PASS, 1817 resistors / 2078 capacitors
+  gds-export       PASS
+
+Final GDS: checks/final/ldo_top.gds
+  top cell ldo_top, 20 cells, bbox 1273.70 x 392.20 um
+  (0..1273.70, 0..392.20), inside the 1274.27 x 412.71 slot.
+Pins: VSS VIN VOUT PGOOD VREF IBIAS STBY EN LDENB.
