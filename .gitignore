@@ -3,3 +3,5 @@ checks/
 
 *_pex.mag
 *_flat.mag
+*.nodes
+*.sim
