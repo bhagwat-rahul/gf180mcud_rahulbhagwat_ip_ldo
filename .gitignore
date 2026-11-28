@@ -1,2 +1,5 @@
 checks/
 *.ext
+
+*_pex.mag
+*_flat.mag
