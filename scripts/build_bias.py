@@ -44,7 +44,7 @@ def wire(c, layer, a, b, width=0.4):
         raise ValueError('wire must be Manhattan')
 
 
-def via(c, x, y, lower, upper, size=0.26, enc=0.05):
+def via(c, x, y, lower, upper, size=0.30, enc=0.05):
     s = size / 2.0
     c.rect(lower, x - s - enc, y - s - enc, x + s + enc, y + s + enc)
     c.rect(upper, x - s - enc, y - s - enc, x + s + enc, y + s + enc)

@@ -1241,3 +1241,38 @@ Final GDS: checks/final/ldo_top.gds
   top cell ldo_top, 20 cells, bbox 1273.70 x 392.20 um
   (0..1273.70, 0..392.20), inside the 1274.27 x 412.71 slot.
 Pins: VSS VIN VOUT PGOOD VREF IBIAS STBY EN LDENB.
+
+## Slot-17 delivery: via fix, nine pins connected, LVS 92/92 (2026-11-28)
+The Magic GDS writer silently drops 0.26 um via cuts (its `squares-grid`
+output rule needs a drawn cut >= 0.30 um).  Every via in the hierarchy was
+therefore missing from the GDS while Magic LVS passed on the .mag.  All
+via()/down_to() cuts are now 0.30 um, and every cell was rebuilt.  The
+ldo_top GDS now contains 467 via2, 20 via3 and the full via4 arrays.
+
+Slot assembly: harness wrapper + narrowed ldo_top at (4.6,2.0), with nine
+breakouts to the wrapper pad stubs.  The right-edge power pads are metal5;
+the signal pads are metal3.  PGOOD, EN and LDENB needed dedicated lanes to
+avoid the LDO's right-edge m2/m3 rails; VIN/VSS cross on metal5.
+
+Final slot GDS: gds/slot_17.gds
+  top cell slot_17, bbox 1274.27 x 412.71 um, 22 cells.
+  Pins: VOUT VIN VSS PGOOD EN STBY LDENB VREF IBIAS.
+
+Signed-off slot results (flat extraction vs the ldo_top schematic):
+  lvs-netgen    PASS, 92/92 devices, 52/52 nets, pins match,
+                "Circuits match uniquely"
+  pex-magic     1829 resistors / 2368 capacitors, nine pins
+  antenna-magic PASS, 0 markers
+  drc-klayout   0 geometry markers (decks=all,-density,-dummy_comp)
+                25 antenna markers remain:
+                  * EN 687 (slot_17, long m3 plane)
+                  * VSS 38349 (m3) / 33502 (m5) in ldo_top
+                PGOOD and LDENB planes were cleared with nwell ties;
+                the VSS nwell tie is connected but is not credited by the
+                deck's cell-local check.  Magic antenna is clean.
+
+Top integration (disposable harness copy, original untouched):
+  prefill places slot_17 at (375.76,1342.65) and writes the top GDS.
+  The harness top DRC still reports the pre-existing frame/slot10/dummy
+  fill failures; the slot adds no new geometric errors.  The KLayout
+  antenna markers above remain visible at the top.

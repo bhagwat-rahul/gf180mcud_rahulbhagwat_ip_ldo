@@ -325,7 +325,7 @@ def array_fet(model, w, l, n, name):
         ybus = ys if k % 2 == 0 else yd
         c.rect('metal2', x0 - 0.18, min(ybus, yvia), x0 + 0.18,
                max(ybus, yvia) + 0.32)
-        c.rect('via2', x0 - 0.13, ybus, x0 + 0.13, ybus + 0.26)
+        c.rect('via2', x0 - 0.15, ybus - 0.02, x0 + 0.15, ybus + 0.28)
         c.rect('metal3', x0 - 0.18, ybus, x0 + 0.18, ybus + 0.36)
     c.rect('metal3', xl - 0.4, ys, xr + 0.4, ys + 0.5)
     c.rect('metal3', xl - 0.4, yd, xr + 0.4, yd + 0.5)

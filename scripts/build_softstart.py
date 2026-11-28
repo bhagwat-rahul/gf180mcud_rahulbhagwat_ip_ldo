@@ -34,7 +34,7 @@ def wire(c, layer, a, b, width=0.4):
         raise ValueError('wire must be Manhattan')
 
 
-def via(c, x, y, lower, upper, size=0.26, enc=0.05):
+def via(c, x, y, lower, upper, size=0.30, enc=0.05):
     s, e = size / 2.0, enc
     c.rect(lower, x - s - e, y - s - e, x + s + e, y + s + e)
     c.rect(upper, x - s - e, y - s - e, x + s + e, y + s + e)
@@ -48,7 +48,7 @@ def down_to(c, x, y, top, bottom):
         c.rect(VIA_ORDER[i], x - 0.21, y - 0.21, x + 0.21, y + 0.21)
         c.rect(VIA_ORDER[i + 1], x - 0.21, y - 0.21, x + 0.21, y + 0.21)
         c.rect(VIA_NAME[(VIA_ORDER[i + 1], VIA_ORDER[i])],
-               x - 0.13, y - 0.13, x + 0.13, y + 0.13)
+               x - 0.15, y - 0.15, x + 0.15, y + 0.15)
         i += 1
 
 

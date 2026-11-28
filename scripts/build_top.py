@@ -211,24 +211,25 @@ def main():
     vss_pin(285.0, 244.0); m2v(285.0, 244.0, 270.0)
     via(c, 285.0, 270.0, 'metal2', 'metal3', enc=0.07)
     # horizontal stitches
-    wire(c, 'metal3', (97.0, 145.0), (1240.0, 145.0), width=0.6)
+    wire(c, 'metal3', (97.0, 145.0), (1236.0, 145.0), width=0.6)
     wire(c, 'metal3', (601.0, 230.0), (1062.0, 230.0), width=0.6)
     wire(c, 'metal3', (795.0, 210.0), (1062.0, 210.0), width=0.6)
-    wire(c, 'metal3', (285.0, 270.0), (1240.0, 270.0), width=0.6)
+    wire(c, 'metal3', (285.0, 270.0), (1236.0, 270.0), width=0.6)
     # risers at x=1062 joining 230/210 down to 145 (clear of MPPRE pads)
     via(c, 1062.0, 230.0, 'metal2', 'metal3', enc=0.07)
     m2v(1062.0, 230.0, 145.0)
     via(c, 1062.0, 145.0, 'metal2', 'metal3', enc=0.07)
     via(c, 1062.0, 210.0, 'metal2', 'metal3', enc=0.07)
     # right-edge riser and bottom rail
-    via(c, 1240.0, 270.0, 'metal2', 'metal3', enc=0.07)
-    m2v(1240.0, 270.0, 6.0)
-    via(c, 1240.0, 6.0, 'metal2', 'metal3', enc=0.07)
-    via(c, 1240.0, 145.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (1.0, 6.0), (1240.0, 6.0), width=0.6)
-    # tie the cap-side VSS rail (y=324) into the strap at x=1240
+    via(c, 1236.0, 270.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1236.0, 270.0, 6.0)
+    via(c, 1236.0, 6.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1236.0, 145.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (1.0, 6.0), (1236.0, 6.0), width=0.6)
+    # tie the cap-side VSS rail (y=324) into the strap at x=1236
     vss_pin(1240.0, 324.0)
-    m2v(1240.0, 324.0, 270.0)
+    via(c, 1236.0, 324.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1236.0, 324.0, 270.0)
     c.label('metal3', 600.0, 5.6, 602.0, 6.4, 'VSS', port='VSS')
 
     # ---- VIN strap -----------------------------------------------------
@@ -281,7 +282,7 @@ def main():
     via(c, 456.0, 119.0, 'metal2', 'metal3', enc=0.07)
     m2v(456.0, 119.0, 130.0)
     via(c, 456.0, 130.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (456.0, 130.0), (1220.0, 130.0), width=0.6)
+    wire(c, 'metal3', (456.0, 130.0), (1218.0, 130.0), width=0.6)
     via(c, 876.0, 24.0, 'metal2', 'metal3', enc=0.07)
     m2v(876.0, 24.0, 8.0)
     via(c, 876.0, 8.0, 'metal2', 'metal3', enc=0.07)
@@ -293,17 +294,17 @@ def main():
     via(c, 779.0, 201.0, 'metal2', 'metal3', enc=0.07)
     m2v(779.0, 201.0, 208.0)
     via(c, 779.0, 208.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (779.0, 208.0), (1220.0, 208.0), width=0.6)
-    # right riser x=1220 from the cap rail down to the bottom rail
-    via(c, 1220.0, 300.0, 'metal2', 'metal3', enc=0.07)
-    m2v(1220.0, 300.0, 8.0)
-    via(c, 1220.0, 130.0, 'metal2', 'metal3', enc=0.07)
-    via(c, 1220.0, 208.0, 'metal2', 'metal3', enc=0.07)
-    via(c, 1220.0, 8.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (876.0, 8.0), (1220.0, 8.0), width=0.6)
+    wire(c, 'metal3', (779.0, 208.0), (1218.0, 208.0), width=0.6)
+    # right riser x=1218 from the cap rail down to the bottom rail
+    via(c, 1218.0, 300.0, 'metal2', 'metal3', enc=0.07)
+    m2v(1218.0, 300.0, 8.0)
+    via(c, 1218.0, 130.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1218.0, 208.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1218.0, 8.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (876.0, 8.0), (1218.0, 8.0), width=0.6)
     # cap GATE rail (1134,304) into the riser
-    wire(c, 'metal3', (1134.0, 304.0), (1220.0, 304.0), width=0.6)
-    wire(c, 'metal3', (1220.0, 300.0), (1220.0, 304.0), width=0.6)
+    wire(c, 'metal3', (1134.0, 304.0), (1218.0, 304.0), width=0.6)
+    wire(c, 'metal3', (1218.0, 300.0), (1218.0, 304.0), width=0.6)
     c.label('metal3', 1000.0, 7.6, 1002.0, 8.4, 'GATE')
 
     # ---- ENB strap (power escape raised to y=50, clear of VOUT) --------
@@ -345,11 +346,11 @@ def main():
     max_, may = 896.0, 132.0   # error-amp at y=24
     down_to(c, mpx, mpy, 'metal5', 'metal3')
     wire(c, 'metal3', (mpx, mpy), (mpx, 376.0))
-    wire(c, 'metal3', (min(mpx, 1010.0), 376.0), (max(mpx, 1010.0), 376.0))
-    via(c, 1010.0, 376.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal2', (1010.0, 376.0), (1010.0, 136.0))
-    via(c, 1010.0, 136.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (max_, 136.0), (1010.0, 136.0))
+    wire(c, 'metal3', (min(mpx, 1007.0), 376.0), (max(mpx, 1007.0), 376.0))
+    via(c, 1007.0, 376.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal2', (1007.0, 376.0), (1007.0, 136.0))
+    via(c, 1007.0, 136.0, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (max_, 136.0), (1007.0, 136.0))
     via(c, max_, 136.0, 'metal2', 'metal3', enc=0.07)
     wire(c, 'metal2', (max_, 136.0), (max_, 128.0))  # 4 um into the pin stub (pin y=132)
 
@@ -603,7 +604,7 @@ def main():
     # GATE: RZERO right end up to the GATE rail (extended to x=1233.3)
     wire(c, 'metal2', (1233.3, 292.0), (1233.3, 304.0))
     via(c, 1233.3, 304.0, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (1220.0, 304.0), (1233.3, 304.0), width=0.6)
+    wire(c, 'metal3', (1218.0, 304.0), (1233.3, 304.0), width=0.6)
     # COMP2: RZB left end up to y=305.5, across to the CC cap top pad
     wire(c, 'metal2', (1011.0, 292.0), (1011.0, 305.5))
     via(c, 1011.0, 305.5, 'metal2', 'metal3', enc=0.07)
@@ -638,21 +639,36 @@ def main():
     via(c, 989.0, 305.5, 'metal2', 'metal3', enc=0.07)
 
     # ---- preload (flattened 260x90 cell) at (1008,185) ---------------
-    c.flatten('ldo_preload', 1008.0, 185.0)
-    # PREG pad (1038,275) -> right of MPPRE -> parent PREG row y=187.5
-    wire(c, 'metal2', (1038.0, 274.0), (1070.0, 274.0))
-    wire(c, 'metal2', (1070.0, 274.0), (1070.0, 187.5))
-    via(c, 1070.0, 187.5, 'metal2', 'metal3', enc=0.07)
-    wire(c, 'metal3', (813.13, 187.5), (1070.0, 187.5), width=0.6)
+    c.flatten('ldo_preload', 1000.0, 185.0)
+    # PREG pad (1030,275) -> right of MPPRE -> parent PREG row y=187.5
+    wire(c, 'metal2', (1030.0, 274.0), (1058.0, 274.0))
+    wire(c, 'metal2', (1058.0, 274.0), (1058.0, 187.5))
+    via(c, 1058.0, 187.5, 'metal2', 'metal3', enc=0.07)
+    wire(c, 'metal3', (813.13, 187.5), (1058.0, 187.5), width=0.6)
     wire(c, 'metal2', (813.13, 366.62), (813.13, 187.5))
     via(c, 813.13, 187.5, 'metal2', 'metal3', enc=0.07)
     # VOUT pad -> VOUT segment y=274
-    via(c, 1078.0, 274.0, 'metal2', 'metal3', enc=0.07)
+    via(c, 1070.0, 274.0, 'metal2', 'metal3', enc=0.07)
     # VSS pad vertical -> VSS segment y=270
-    via(c, 1118.0, 270.0, 'metal2', 'metal3', enc=0.07)
-    # STBY pad (1208,275) -> STBY row y=205.5
-    wire(c, 'metal2', (1208.0, 275.0), (1208.0, 205.5))
-    via(c, 1208.0, 205.5, 'metal2', 'metal3', enc=0.07)
+    via(c, 1110.0, 270.0, 'metal2', 'metal3', enc=0.07)
+    # STBY pad (1200,275) -> STBY row y=205.5
+    wire(c, 'metal2', (1200.0, 275.0), (1200.0, 205.5))
+    via(c, 1200.0, 205.5, 'metal2', 'metal3', enc=0.07)
+
+    # VSS antenna nwell tie (kept inside ldo_top so the cell-local
+    # KLayout antenna check sees the nwell area on VSS).
+    c.rect('nwell', 1176.4, 21.0, 1179.4, 24.0)
+    c.rect('ndiff', 1177.5, 22.1, 1178.3, 22.9)
+    c.rect('ndiffc', 1177.6, 22.2, 1178.2, 22.8)
+    c.rect('metal1', 1177.3, 21.9, 1178.5, 23.1)
+    via(c, 1177.9, 22.5, 'metal1', 'metal2')
+    wire(c, 'metal2', (1177.9, 22.5), (1177.9, 6.0))
+    via(c, 1177.9, 6.0, 'metal2', 'metal3', enc=0.07)
+
+    # Fill a same-net metal3 notch on the flattened power-stage VSS bus.
+    # Two adjacent landing fingers leave a 0.105 um gap (M3.2a); both
+    # touch the same bus, so bridging the gap changes no connectivity.
+    c.rect('metal3', 847.60, 15.60, 848.55, 16.14)
 
     cx0, cy0, cx1, cy1 = bbox('ldo_caps')
     print(f'actives extend to {maxx:.1f} x {maxy:.1f} um')
