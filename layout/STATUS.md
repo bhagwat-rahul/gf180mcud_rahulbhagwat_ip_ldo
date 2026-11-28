@@ -1273,6 +1273,10 @@ Signed-off slot results (flat extraction vs the ldo_top schematic):
 
 Top integration (disposable harness copy, original untouched):
   prefill places slot_17 at (375.76,1342.65) and writes the top GDS.
-  The harness top DRC still reports the pre-existing frame/slot10/dummy
-  fill failures; the slot adds no new geometric errors.  The KLayout
-  antenna markers above remain visible at the top.
+  Final harness top DRC: 8721 violations, byte-for-byte the same rule
+  counts as the pre-existing baseline (DCF.1a 304, DV.2 48, DV.8 120,
+  M2.1 765, M2.2a 6716, M2.2b 50, NP.2 18, PL.9 60, PP.2 412, V2.1 80,
+  V2.2a 148), 0 ANT items.  Only two items overlap the slot footprint,
+  both frame-level DCF.1a dummy-active polygons (baseline had four).
+  The slot therefore adds no new top-level violations, and the top-level
+  antenna check is clean.
