@@ -2,17 +2,10 @@
 
 Top cell: `slot_17` (GDS `gds/slot_17.gds`).
 
-The delivered GDS contains **22 cells**. `layout/` has **165 tracked `.mag`
-files** (166 on disk including the ignored `slot_17_pex.mag`), so most of the
-directory is not in the hierarchy. This note separates three things that are
-easy to confuse:
-
-1. **Instanced cells** — actually present in the GDS hierarchy.
-2. **Generator inputs** — flattened into an instanced cell by a build script,
-   or part of the device/cap library used by those scripts. They are not
-   instanced, but rebuilding the GDS needs them.
-3. **Legacy/orphan cells** — not instanced and not referenced by the current
-   build flow. These are the cleanup candidates.
+The delivered GDS contains **22 cells**. `layout/` now has **125 tracked
+`.mag` files**: 84 live cells (22 instanced + 62 generator inputs) and 41
+archived legacy cells. The 40 unreferenced hashed PDK imports have been
+deleted; the ignored 1 MB `slot_17_pex.mag` remains on disk as PEX evidence.
 
 ## Delivered hierarchy (22 cells)
 
@@ -46,11 +39,11 @@ slot_17
 preload, feedback divider, bleed, zero and compensation devices are therefore
 inside `ldo_top` itself.
 
-## Generator inputs (62 cells, not instanced)
+## Live generator inputs (62 cells, not instanced)
 
 These are loaded/flattened by the current build scripts or generated as part
-of the device/cap library. They should stay with the live layout even though
-they do not appear in the GDS hierarchy.
+of the device/cap library. They stay in `layout/` even though they do not
+appear in the GDS hierarchy.
 
 | Group | Cells |
 |---|---|
@@ -67,18 +60,18 @@ The exact lists come from `c.flatten(...)` / `c.use(...)` in
 `build_bias.py`, `build_power.py`, `build_preload.py`, `build_devices.py` and
 `build_mim_tiles.py`.
 
-## Legacy/orphan cells (81 tracked files, about 1.8 MB)
+## Archived cells (41 files, about 1.2 MB)
 
-Not instanced and not referenced by the current build flow. Including the
-ignored 1 MB `slot_17_pex.mag`, the working tree has 82 orphan `.mag` files
-and about 2.8 MB.
+These are in `layout/archive/`. They are not instanced and not referenced by
+the current `slot_17` flow. See `layout/archive/README.md` for how to open
+them in Magic.
 
 ### Old full blocks (4 files, 451 KB)
 
 `ldo_error_amp`, `ldo_load`, `ldo_softstart`, `ldo_startup`
 
-These are the pre-cap-overlay versions with their MIM arrays inside the block.
-The current flow uses the `*_active` versions plus `ldo_caps`.
+Pre-cap-overlay versions with their MIM arrays inside the block. The current
+flow uses the `*_active` versions plus `ldo_caps`.
 
 ### Cap arrays and retile experiments (26 files, 714 KB)
 
@@ -95,24 +88,29 @@ density/retile experiments. The `cap_mim_2p0fF_*` set is the original PDK
 gencell import. The live cap path is `mim_tile_*` → `cap_bank_*` →
 `ldo_caps`.
 
-### Hashed PDK import cells (40 files, 602 KB)
-
-`nfet_03v3_*`, `pfet_03v3_*`, `ppolyf_u_*`, `nplus_u_*`, `pplus_u_*` with
-random six-character suffixes (for example `pfet_03v3_PX7D9K`). These came
-from the first `import_layout.sh` pass and were replaced by the named device
-library. `nfet_03v3_K8XTZ5` is the one exception: it is the template for the
-wide nfet and is kept in the generator set.
-
-### Misc/test/old wrapper (11 tracked files, about 20 KB)
+### Misc/test/old wrapper (11 files, about 20 KB)
 
 `amp_n40_l1`, `arr_n50_l1_n2`, `arr_p50_l028_n2`, `dtest_l`,
 `dtest_rbleed`, `dtest_rzb`, `ppolyf_u_3k`, `ppolyf_u_3k_rpre`,
 `ppolyf_u_3k_rpre_100`, `slot17`, `test_pdk_array`
 
-`slot17` is the old wrapper; the live one is `slot17_wrapper`. The ignored
-`slot_17_pex.mag` is the 1 MB PEX view, not part of the GDS hierarchy. Keep it
-if you want the exact extracted view next to the PEX netlist; otherwise it
-can be regenerated.
+`slot17` is the old wrapper; the live one is `slot17_wrapper`.
+
+## Deleted cells (40 files, about 600 KB)
+
+The first `import_layout.sh` pass produced hashed PDK copies such as
+`pfet_03v3_PX7D9K` and `nfet_03v3_WRPDZE`. They had no users and no script
+references, so they were removed. `nfet_03v3_K8XTZ5` is the one exception and
+remains as the wide-nfet template.
+
+The deleted set is recoverable from git history if an old check needs it.
+
+## PEX view
+
+`slot_17_pex.mag` (about 1 MB) is ignored by `.gitignore` and is not part of
+the GDS hierarchy. It is kept on disk next to `slot_17_pex.ext`,
+`slot_17_pex.res.ext`, `slot_17_pex.sim` and `slot_17_pex.nodes` so the
+extracted evidence can be inspected without re-running PEX.
 
 ## Generated artifacts
 
@@ -125,35 +123,22 @@ These are local build/check outputs, not committed: `.gitignore` covers
 | `ldo_top.ext`, `ldo_top.spice`, `ldo_top.png` | Current top-level check/render; keep |
 | `ldo_caps.ext`, `ldo_caps.spice`, `ldo_caps.png` | Current cap overlay check/render; keep |
 | `ldo_bias.ext`, `ldo_pgood.ext`, `ldo_*_active.ext`, `cap_bank_*.ext`, `nfet_03v3_w2_l05_wide.ext`, `ppolyf_u_3k_rss.ext` | Current block/device extracts; keep |
-| `ldo_power_stage.ext`, `ldo_preload.ext` | Source-block extracts, not final cells; keep for block checks or archive |
-| `slot_17_nowrap_flat.ext` | Old flat extraction; archive/delete |
-| `slot_17_flat.nodes`, `slot_17_flat.sim` | **0 bytes**; delete |
-| `dtest_*.ext`, `test_pdk_array.ext`, `cap_100x100_unit.ext` | Extracts of orphan cells; delete with them |
+| `ldo_power_stage.ext`, `ldo_preload.ext` | Source-block extracts, not final cells; keep for block checks |
 
-`layout/README.md` describes the first import baseline and is now historical.
-`layout/STATUS.md` is the chronological sign-off log, including the earlier
-"does not fit" measurements that were superseded by the cap-overlay floorplan.
-Neither is part of the GDS hierarchy.
+Removed locally: `slot_17_nowrap_flat.ext`, the 0-byte `slot_17_flat.nodes`
+and `slot_17_flat.sim`, and the extracts of archived cells (`dtest_*.ext`,
+`test_pdk_array.ext`, `cap_100x100_unit.ext`).
 
-## Cleanup recommendation
+## Build notes
 
-Safest order:
-
-1. **Delete now (no references, no rebuild value):** the 40 tracked hashed
-   PDK import cells (about 600 KB); locally, also remove the 0-byte
-   `slot_17_flat.*` and the ignored extracts of orphan cells (`dtest_*.ext`,
-   `test_pdk_array.ext`, `cap_100x100_unit.ext`).
-2. **Archive:** the four old full blocks, their cap arrays, the retile
-   experiments, and the 11 tracked misc/test/old-wrapper cells (41 tracked
-   files, about 1.2 MB). Move them to `layout/archive/` rather than deleting,
-   because `layout/STATUS.md` and the historical `checks/` reports reference
-   them.
-3. **Keep:** the 22 instanced cells, the 62 generator inputs, the current
-   `.ext/.spice/.png` evidence, and `slot_17_pex.*` if the PEX view is part of
-   the delivery record.
-4. **Rewrite later:** replace the stale parts of `layout/README.md` with the
-   current `slot_17` → `ldo_top` → active/cap hierarchy; keep `STATUS.md` as
-   history but add a one-paragraph "current state" header.
+- `scripts/build_slot17.py` and `scripts/build_top.py` work from `layout/`;
+  none of the archived cells are in the current path.
+- `scripts/archive/build_startup.py` is the old full-block builder. Its cap
+  cells are now in `layout/archive/`.
+- The non-active branches of `scripts/build_amp.py`, `build_load.py` and
+  `build_softstart.py` still name the old cap cells; they are historical and
+  need `layout/archive` in the library path if rerun. The active (`LDO_ACTIVE=1`)
+  path is the one used by the delivered GDS.
 
 The counts in this note come from parsing the `use` lines of every `.mag`,
 walking the hierarchy from `slot_17`, and cross-checking the GDS cell list

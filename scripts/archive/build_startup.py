@@ -12,13 +12,16 @@ gates drop on metal2.
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from magcanvas import Canvas
 from build_bias import wire, via
 from build_softstart import down_to
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 LAYOUT = ROOT / 'layout'
+# Historical: cap_80/62/40/205 now live in layout/archive. To rerun this
+# script, point LAYOUT at a temporary directory containing symlinks to both
+# layout/*.mag and layout/archive/*.mag.
 
 
 def main():
