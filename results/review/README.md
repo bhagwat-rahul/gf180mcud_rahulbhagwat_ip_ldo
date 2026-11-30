@@ -21,7 +21,9 @@ make review
 | [`03_load_step_100ns.png`](03_load_step_100ns.png) | Exact 0↔100 mA / 100 ns step from a settled RUN point, with ±3%/±5% bands | 66 mV droop, 81 mV overshoot, recovery <0.1 µs |
 | [`04_psrr.png`](04_psrr.png) | PSRR vs frequency at 0/1/10/100 mA, plus the 100 mA/100 pF PVT envelope | 72.5 dB at 1 kHz, 44.5 dB at 100 kHz, 22.2 dB at 1 MHz |
 | [`05_noise.png`](05_noise.png) | Output-noise spectral density and 10 Hz–100 kHz integrated RMS | 28–35 µVrms; 11–20 nV/√Hz at 1 MHz |
+| [`05b_noise_pvt.png`](05b_noise_pvt.png) | Noise spectral-density PVT envelope at 100 mA/100 pF and 405-case RMS histogram | 27.7–34.8 µVrms; all 405 cases below the 100 µVrms gate |
 | [`06_line_step.png`](06_line_step.png) | 0.3 V/100 ns line step at 100 mA, and deviation vs edge rate | 42 mV at 100 ns, ≤10 mV at 1 µs, <1 mV at 10 µs |
+| [`06b_line_pvt.png`](06b_line_pvt.png) | 60-case line-step distribution by load/direction and corner/temperature | 0 mA: 57–134 mV; 100 mA: 26–71 mV; all 60 above the 20 mV gate |
 | [`07_dropout_startup.png`](07_dropout_startup.png) | 15 PVT dropout sweeps and startup at no load/100 mA | <300 mV dropout at 100 mA; 99% startup in ~104 µs |
 | [`08_floorplan.png`](08_floorplan.png) | Block bounding-box map and MIM cap floorplan | 1,246.85 × 382.20 µm active area; 484.7k µm² cap overlay (92.2% of the slot) |
 
@@ -36,8 +38,10 @@ quick check for a review question about PVT.
 | `02_phase_margin.png` | **Full:** 5 corners × 3 temperatures × 3 supplies × 3 caps × 6 loads, both modes | All 1,080 valid Tian cases; bands are min–max |
 | `03_load_step_100ns.png` | **Nominal only:** typical / 27 °C / 3.3 V / 100 pF | Up and down 0↔100 mA waveforms |
 | `04_psrr.png` | **Partial:** left nominal; right 5 corners × 3 temperatures × 3 supplies at 100 mA / 100 pF | Nominal load curves plus a 45-case PVT envelope |
-| `05_noise.png` | **Nominal plots:** typical / 27 °C / 3.3 V / 100 pF; full 405-case PVT range is quoted in the title and in `noise/results.json` | Spectral density and integrated RMS at 0/1/10/100 mA |
-| `06_line_step.png` | **Nominal waveform:** typical / 27 °C / 100 mA; the 100 ns PVT range is text only | 0.3 V/100 ns waveform and deviation-vs-edge bars |
+| `05_noise.png` | **Nominal plots:** typical / 27 °C / 3.3 V / 100 pF | Spectral density and integrated RMS at 0/1/10/100 mA |
+| `05b_noise_pvt.png` | **Full:** 45 PVT cases at 100 mA/100 pF plus a 405-case RMS histogram | Spectral-density min/median/max and integrated-RMS distribution |
+| `06_line_step.png` | **Nominal waveform:** typical / 27 °C / 100 mA | 0.3 V/100 ns waveform and deviation-vs-edge bars |
+| `06b_line_pvt.png` | **Full:** 60 PVT line-step cases (5 corners × 3 temperatures × 2 loads × 2 directions) | Boxplots and corner/temperature/load scatter |
 | `07_dropout_startup.png` | **Dropout full:** 5 corners × 3 temperatures (15 sweeps); **startup nominal** | All 15 dropout curves; typical no-load/100 mA startup |
 | `08_floorplan.png` | Not a measurement | Block/cap floorplan |
 
@@ -52,10 +56,6 @@ Supporting visuals:
 Not yet in the packet:
 
 - the full **270-case PVT exact load-step** matrix (currently nominal only);
-- plotted **noise PVT envelope** (405 cases exist in JSON, but only nominal
-  curves are drawn);
-- plotted **line-step PVT distribution** (60 cases exist in JSON; the figure
-  shows a text range);
 - **startup across corners** (the packet shows typical only);
 - **post-layout PEX** corner simulations (not run yet).
 
@@ -82,8 +82,9 @@ Not yet in the packet:
 5. **Load transient:** `03_load_step_100ns.png` and
    `results/plots/ldo_results.png`.
 6. **Dropout/startup:** `07_dropout_startup.png`.
-7. **Supply rejection and noise:** `04_psrr.png`, `05_noise.png`.
-8. **Line transient:** `06_line_step.png`.
+7. **Supply rejection and noise:** `04_psrr.png`, `05_noise.png`,
+   `05b_noise_pvt.png`.
+8. **Line transient:** `06_line_step.png`, `06b_line_pvt.png`.
 9. **Physical checks:** the DRC/LVS/PEX/antenna table in `results/SUMMARY.md`.
 10. **Caveats:** schematic-level, ideal reference/bias, no post-layout sims,
     provisional PSRR/line/noise gates, standalone slot antenna caveat.

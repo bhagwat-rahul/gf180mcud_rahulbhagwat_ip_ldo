@@ -306,6 +306,100 @@ def plot_noise(work, out):
     plt.close(fig)
 
 
+def plot_noise_pvt(work, res, out):
+    files = sorted((work / 'noise').glob('noise_*_0.1_1e-10.dat'))
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5), constrained_layout=True)
+    if files:
+        curves = [noise_curve(p) for p in files]
+        f = curves[0][0]
+        stack = np.vstack([interp(fi, vi, f) for fi, vi in curves])
+        axes[0].fill_between(f, stack.min(axis=0) * 1e9,
+                             stack.max(axis=0) * 1e9,
+                             color=COL['blue'], alpha=0.18,
+                             label='PVT min-max')
+        axes[0].loglog(f, np.median(stack, axis=0) * 1e9,
+                       color=COL['blue'], lw=2, label='median')
+        axes[0].set(title=f'100 mA / 100 pF: {len(files)} PVT cases')
+    axes[0].set(xlabel='Frequency (Hz)', ylabel='Noise density (nV/√Hz)')
+    axes[0].set_xlim(10, 1e6)
+    axes[0].set_ylim(10, 3000)
+    axes[0].legend(loc='upper right')
+
+    rows = json.load(open(res / 'noise' / 'results.json'))
+    rms = [r['rms_10_100k_uv'] for r in rows if 'rms_10_100k_uv' in r]
+    if rms:
+        axes[1].hist(rms, bins=np.arange(0, 40, 1), color=COL['blue'], alpha=0.85)
+        axes[1].axvline(100, color=COL['red'], ls='--', lw=1,
+                        label='100 µVrms gate')
+        axes[1].set_xlim(0, 110)
+        axes[1].set(xlabel='Integrated RMS, 10 Hz–100 kHz (µVrms)',
+                    ylabel='Cases',
+                    title=f'All {len(rms)} cases are below 35 µVrms')
+        axes[1].text(0.98, 0.95,
+                     f'range {min(rms):.1f}–{max(rms):.1f} µVrms\n'
+                     f'1 MHz spot 10.9–19.9 nV/√Hz',
+                     transform=axes[1].transAxes, ha='right', va='top',
+                     fontsize=9)
+        axes[1].legend(loc='center right')
+    fig.suptitle('Noise across PVT: 27.7–34.8 µVrms; 10.9–19.9 nV/√Hz at 1 MHz',
+                 fontsize=13)
+    fig.savefig(out / '05b_noise_pvt.png', dpi=170)
+    plt.close(fig)
+
+
+def plot_line_pvt(res, out):
+    rows = [r for r in json.load(open(res / 'line' / 'results.json'))['transient']
+            if 'deviation_mV' in r]
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5), constrained_layout=True)
+
+    groups = [
+        ('0 mA up', lambda r: r['load_A'] == 0 and r['direction'] == 'up'),
+        ('0 mA down', lambda r: r['load_A'] == 0 and r['direction'] == 'down'),
+        ('100 mA up', lambda r: r['load_A'] == 0.1 and r['direction'] == 'up'),
+        ('100 mA down', lambda r: r['load_A'] == 0.1 and r['direction'] == 'down'),
+    ]
+    data = [[r['deviation_mV'] for r in rows if pred(r)] for _, pred in groups]
+    axes[0].boxplot(data, tick_labels=[g[0] for g in groups], patch_artist=True,
+                    boxprops={'facecolor': '#cfe0ea', 'color': COL['blue']},
+                    medianprops={'color': COL['blue'], 'lw': 2},
+                    whiskerprops={'color': COL['blue']},
+                    capprops={'color': COL['blue']},
+                    flierprops={'marker': 'o', 'ms': 3,
+                                'markerfacecolor': COL['orange'],
+                                'markeredgecolor': COL['orange']})
+    axes[0].axhline(20, color=COL['red'], ls='--', lw=1,
+                    label='20 mV provisional gate')
+    axes[0].set(ylabel='Peak deviation (mV)',
+                title='60 PVT line steps, 0.3 V / 100 ns')
+    axes[0].legend(loc='upper right')
+    axes[0].text(0.02, 0.95,
+                 '0 mA: 57–134 mV\n100 mA: 26–71 mV',
+                 transform=axes[0].transAxes, va='top', fontsize=9)
+
+    corners = ['typical', 'ff', 'ss', 'fs', 'sf']
+    xpos = {c: i for i, c in enumerate(corners)}
+    load_color = {0: COL['blue'], 0.1: COL['orange']}
+    temp_marker = {-40: 'o', 27: 's', 125: '^'}
+    for load in (0, 0.1):
+        for temp in (-40, 27, 125):
+            sub = [r for r in rows if r['load_A'] == load and r['temp_C'] == temp]
+            xs = [xpos[r['corner']] + (0.08 if load == 0 else -0.08) for r in sub]
+            ys = [r['deviation_mV'] for r in sub]
+            axes[1].scatter(xs, ys, s=28, marker=temp_marker[temp],
+                            color=load_color[load], alpha=0.8,
+                            label=f'{load*1e3:g} mA, {temp:g} °C')
+    axes[1].axhline(20, color=COL['red'], ls='--', lw=1)
+    axes[1].set_xticks(range(len(corners)))
+    axes[1].set_xticklabels(corners)
+    axes[1].set(xlabel='Corner', ylabel='Peak deviation (mV)',
+                title='Corner/temperature/load distribution')
+    axes[1].legend(ncol=2, fontsize=7, loc='upper right')
+    fig.suptitle('Line-step PVT: worst 134 mV at 0 mA/125 °C; all 60 above the 20 mV gate',
+                 fontsize=13)
+    fig.savefig(out / '06b_line_pvt.png', dpi=170)
+    plt.close(fig)
+
+
 def plot_line_step(work, out):
     fig, axes = plt.subplots(1, 2, figsize=(13, 5), constrained_layout=True)
     ax_vin = axes[0].twinx()
@@ -447,7 +541,9 @@ def main():
     plot_load_step(work, out)
     plot_psrr(work, out)
     plot_noise(work, out)
+    plot_noise_pvt(work, res, out)
     plot_line_step(work, out)
+    plot_line_pvt(res, out)
     plot_dropout_startup(work, out)
     plot_floorplan(out)
     print(f'wrote review figures to {out}')
