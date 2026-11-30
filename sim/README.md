@@ -328,18 +328,13 @@ The rejected candidate was not advanced to full-PVT, mismatch or layout tests.
 ## Final PDK-passive design — November 18
 
 The final design uses GF180MCU-D poly resistors and MIM capacitors throughout
-(`cap_mim_2f0_m4m5_noshield`, electrically identical to the earlier m3m4
-variant — only the metal pair changed so Magic's gencell/extraction/LVS all
-agree). The startup block is `schematics/ldo_startup.sch`, the on-die load is
-`schematics/load/ldo_load.sch` with a PGOOD/STBY-sequenced enable, and the
-latest full matrix is `.amp/in/single-loop/pdk-fix9/` (short-resistor
-re-targeting: `RBLEED` moved to `pplus_u` 360 k at W=0.5/864 um with its
-n-well body on VIN — same positive TC as n+, so the cold-heavy/hot-light
-bleed corners are preserved — and the seven 3k RC resistors went to W=0.5
-with `RHYS`/`RLOW`/`RTH` at W=1.0; all re-lengthed with the PDK edge
-corrections so nominal values are unchanged). A hierarchical Magic
-baseline lives in `layout/` (see `layout/README.md` and
-`scripts/import_layout.sh`).
+(`cap_mim_2f0_m4m5_noshield`). The startup block is
+`schematics/ldo_startup.sch`, and the on-die load is
+`schematics/load/ldo_load.sch` with a PGOOD/STBY-sequenced enable. The
+committed summary is `results/`; raw runs are in the ignored
+`.amp/in/run-all/` tree. Layout sources and hierarchy notes are in `layout/`
+(see `layout/HIERARCHY.md`); the active block builders are the
+`scripts/build_*.py` scripts driven by `sim/run_all.sh`.
 
 | Item | Value |
 | --- | --- |

@@ -1,5 +1,9 @@
 # LDO layout status
 
+> Historical sign-off log. Current hierarchy and cleanup status:
+> [`HIERARCHY.md`](HIERARCHY.md). Some paths mentioned below refer to files
+> that have since been removed from git and the working tree.
+
 ## Blocks fully clean (DRC 0 / LVS / antenna / PEX / GDS), committed
 | block | commit | area driver |
 |---|---|---|
