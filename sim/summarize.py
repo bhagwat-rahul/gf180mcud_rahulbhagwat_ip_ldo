@@ -464,6 +464,7 @@ def main():
     add('')
     for rel in sorted(copied):
         add(f'- `{rel}`')
+    add('- `review/` — design-review figure pack (see `review/README.md`)')
     add('')
     (out / 'SUMMARY.md').write_text('\n'.join(lines) + '\n')
 

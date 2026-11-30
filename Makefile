@@ -1,6 +1,6 @@
 JOBS ?= 8
 
-.PHONY: sim sim-full sim-quick sim-reuse
+.PHONY: sim sim-full sim-quick sim-reuse review
 
 sim: sim-full
 
@@ -12,3 +12,6 @@ sim-quick:
 
 sim-reuse:
 	./sim/run_all.sh --full --reuse --jobs $(JOBS)
+
+review:
+	python3 sim/make_review_plots.py

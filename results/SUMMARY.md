@@ -1,7 +1,7 @@
 # LDO characterization results
 
-Generated: `2026-11-30T13:06:22.934204+00:00`  
-Git: `0402dc18368d3a008dfa49b645785351c8ae13c2` (dirty at generation)  
+Generated: `2026-11-30T14:38:59.669591+00:00`  
+Git: `66b06db7a9a7e501577befee8450a9bd85d8d2c6` (dirty at generation)  
 Mode: **full**; exact load-step matrix: **nominal**  
 PDK: `/foss/pdks` / `gf180mcuD`  
 Runner: `sim/run_all.sh --full --load-steps nominal`  
@@ -142,4 +142,5 @@ Runner exit: `0` (0 = all controls pass).
 - `run/results.json`
 - `run/sources.json`
 - `stability/ERROR.txt`
+- `review/` — design-review figure pack (see `review/README.md`)
 

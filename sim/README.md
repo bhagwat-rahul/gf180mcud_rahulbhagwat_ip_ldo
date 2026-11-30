@@ -26,6 +26,11 @@ The bundled `results/` directory contains only summary JSON/CSV/plots and a
 manifest (git SHA, model hashes, tool versions); raw decks, logs and per-case
 `.dat` files stay in `.amp/in/run-all/`.
 
+For a design review, `results/review/` has a ready figure pack (DC/IQ, PM
+histogram, exact 100 ns load step, PSRR, noise, line step, dropout/startup and
+floorplan). Regenerate it after a run with `python3 sim/make_review_plots.py`
+or `make review`; the source data is the raw `.amp/in/run-all/` tree.
+
 The same command also runs the Razavi-inspired benches:
 
 ```sh

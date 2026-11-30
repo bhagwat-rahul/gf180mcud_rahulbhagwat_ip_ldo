@@ -117,6 +117,7 @@ stability validation, plots, and a small results bundle. It writes:
 - `results/psrr/results.json`, `results/line/results.json`, `results/noise/results.json`
 - `results/stability/ERROR.txt`
 - `results/plots/` — result, loop-gain and schematic plots
+- `results/review/` — design-review figure pack (DC/IQ, PM, load step, PSRR, noise, line step, dropout/startup, floorplan); regenerate with `make review`
 
 `make sim-quick` runs the nominal corner. `--no-extra` skips the PSRR/line/noise benches. `make sim-reuse` rebuilds the summary
 from an existing run. Add `--load-steps full` to run the 270-case exact-step PVT

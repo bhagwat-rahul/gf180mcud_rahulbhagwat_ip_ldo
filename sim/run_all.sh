@@ -151,8 +151,12 @@ fi
 run_step summarize python3 sim/summarize.py \
     --work "$WORK" --out "$RESULTS" --mode "$MODE" --load-steps "$LOAD_STEPS"
 
+# 7. Design-review figure pack from the same raw run.
+run_step review python3 sim/make_review_plots.py \
+    --work "$WORK" --results "$RESULTS" --out "$RESULTS/review"
+
 failed=0
-for name in loopgain run load-steps psrr line noise stability summarize; do
+for name in loopgain run load-steps psrr line noise stability summarize review; do
     [[ -f "$WORK/$name.exit" ]] || continue
     code="$(cat "$WORK/$name.exit")"
     if [[ "$code" != 0 ]]; then
