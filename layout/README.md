@@ -1,5 +1,9 @@
 # Layout baseline
 
+> **Current hierarchy:** see [`HIERARCHY.md`](HIERARCHY.md). This README
+> describes the first import baseline; the delivered GDS is `slot_17`, not
+> `ldo_top`, and uses the cap-overlay `*_active` blocks.
+
 `ldo_top.mag` + 7 child block cells + per-device gencell cells, generated
 from `schematics/` with `scripts/import_layout.sh`. Everything is instanced
 hierarchically: open `ldo_top` in Magic and every block is a real cell use
