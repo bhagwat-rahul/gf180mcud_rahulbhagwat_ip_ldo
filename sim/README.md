@@ -5,6 +5,31 @@ claim that every README target is met. The programmable on-die load is deferred;
 independently commanded testbench loads exercise the regulator without telling
 its adaptive-bias circuit when a load change will happen.
 
+## One-command characterization
+
+Inside the IIC-OSIC container after `iic-pdk gf180mcuD`:
+
+```sh
+./sim/run_all.sh --full --jobs 8
+# or
+make sim
+```
+
+This runs the broad matrix, the nominal exact 0↔100 mA / 100 ns step, the
+stability validation, plots and the committed `results/` summary.  Use
+`--load-steps full` for the 270-case exact-step matrix, `--quick` for the
+nominal corner, and `--reuse` to rebuild the summary from an existing run.
+`results/SUMMARY.md` records pass/fail, including the known failing exact-step
+gate; the script exits nonzero when a gate fails.
+
+The bundled `results/` directory contains only summary JSON/CSV/plots and a
+manifest (git SHA, model hashes, tool versions); raw decks, logs and per-case
+`.dat` files stay in `.amp/in/run-all/`.
+
+> The GF180MCU-D PDK has no OSDI libraries.  The runners ignore only the
+> optional OSDI loader messages printed by this ngspice build; all other
+> errors remain fatal.
+
 ## Run in IIC-OSIC
 
 From this repository's root inside the running container:
@@ -317,10 +342,12 @@ python3 sim/run.py --full --jobs 4 --out .amp/in/single-loop/pdk-fix8
 - **PGOOD**: rising 1.6249 V, falling 1.5342 V.
 - **RUN↔STANDBY↔RUN**: output stays within 1.7720–1.8327 V and settles.
 
-The separate exact 0↔100 mA / 100 ns 270-case matrix has not been re-run on the
-PDK-passive design; the 10-case in-run transient set passes. The 1.2 V reference
-and sourced 1 µA bias remain ideal. This is schematic evidence only: no layout,
-mismatch, EM/IR or package model is included.
+The nominal 100 pF / 27 °C / 3.3 V 0↔100 mA / 100 ns check now passes in the
+dedicated checker (up 1.7341–1.8086 V, down 1.7912–1.8817 V, recovery <0.01 µs);
+the 270-case PVT exact-step matrix is still pending. The 10-case in-run
+transient set also passes. The 1.2 V reference and sourced 1 µA bias remain
+ideal. This is schematic evidence only: no layout, mismatch, EM/IR or package
+model is included.
 
 ### Reproduction
 

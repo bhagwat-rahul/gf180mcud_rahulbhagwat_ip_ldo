@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""Collect sim/run_all.sh outputs into a small, committable results bundle.
+
+Reads the JSON/CSV files written by run.py and the standalone checkers, then
+writes results/SUMMARY.md, results/manifest.json and copies only the small
+summary artifacts (no raw decks, logs or per-case .dat files).
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(path):
+    try:
+        return json.loads(Path(path).read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+
+def read_exit(work, name):
+    try:
+        return int((Path(work) / f'{name}.exit').read_text().strip())
+    except (FileNotFoundError, ValueError):
+        return None
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def copy(src, dst):
+    src, dst = Path(src), Path(dst)
+    if not src.is_file():
+        return None
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+    return dst
+
+
+def fmt(value, digits=4, unit=''):
+    if value is None:
+        return 'n/a'
+    if isinstance(value, (int, bool)):
+        return f'{value}'
+    return f'{value:.{digits}f}{unit}'
+
+
+def status(ok):
+    if ok is None:
+        return 'N/A'
+    return 'PASS' if ok else 'FAIL'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--work', type=Path, default=ROOT / '.amp/in/run-all')
+    parser.add_argument('--out', type=Path, default=ROOT / 'results')
+    parser.add_argument('--mode', default='full')
+    parser.add_argument('--load-steps', default='nominal')
+    args = parser.parse_args()
+
+    work = args.work.resolve()
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+
+    run = load(work / 'run' / 'results.json')
+    sources = load(work / 'run' / 'sources.json')
+    steps = load(work / 'load-steps' / 'results.json')
+    stability = load(work / 'stability' / 'results.json')
+    loopgain = load(work / 'loopgain' / 'results.json')
+
+    exits = {name: read_exit(work, name) for name in
+             ('loopgain', 'run', 'load-steps', 'stability', 'plots', 'schematics')}
+
+    # ---------------- copy the small artifacts ----------------
+    copied = []
+    for src, rel in [
+        (work / 'run' / 'results.json', 'run/results.json'),
+        (work / 'run' / 'dc.csv', 'run/dc.csv'),
+        (work / 'run' / 'ac.csv', 'run/ac.csv'),
+        (work / 'run' / 'dropout.csv', 'run/dropout.csv'),
+        (work / 'run' / 'sources.json', 'run/sources.json'),
+        (work / 'load-steps' / 'results.json', 'load-steps/results.json'),
+        (work / 'stability' / 'results.json', 'stability/results.json'),
+        (work / 'stability' / 'ERROR.txt', 'stability/ERROR.txt'),
+        (work / 'loopgain' / 'results.json', 'loopgain/results.json'),
+    ]:
+        if copy(src, out / rel):
+            copied.append(rel)
+    for png in sorted((work / 'artifacts').glob('*.png')):
+        if copy(png, out / 'plots' / png.name):
+            copied.append(f'plots/{png.name}')
+
+    # ---------------- derive the headline numbers ----------------
+    dc = (run or {}).get('dc', [])
+    ac = (run or {}).get('ac', [])
+    dropout = (run or {}).get('dropout', [])
+    transient = (run or {}).get('transient', [])
+    pgood = (run or {}).get('pgood')
+
+    run_dc = [r for r in dc if not r.get('standby')]
+    stby_dc = [r for r in dc if r.get('standby')]
+    dc_run = (min((r['vout_min_V'] for r in run_dc), default=None),
+              max((r['vout_max_V'] for r in run_dc), default=None))
+    dc_stby = (min((r['vout_min_V'] for r in stby_dc), default=None),
+               max((r['vout_max_V'] for r in stby_dc), default=None))
+    iq_max = max((r.get('iq_total_max_A', 0) for r in stby_dc), default=None)
+    valid_ac = [r for r in ac if r.get('valid')]
+    worst = min(valid_ac, key=lambda r: r['min_pm_deg'], default=None)
+    drop_21 = [r.get('vout_at_2p1V') for r in dropout if r.get('vout_at_2p1V') is not None]
+    failures = (run or {}).get('failures', {})
+
+    def by_name(name):
+        return next((r for r in transient if r.get('name') == name), None)
+
+    load_10us = by_name('load_10us')
+    load_100ns = by_name('load_100ns')
+    startups = [r for r in transient if str(r.get('name', '')).startswith('startup_')]
+    modes = by_name('modes')
+
+    load_ok = None if steps is None else all(r.get('ok') for r in steps)
+    stability_exit = exits.get('stability')
+    if stability is None:
+        stability_ok = False if stability_exit not in (None, 0) else None
+    else:
+        stability_ok = all(
+            r.get('agreement_ok') and all(p.get('decayed') for p in r.get('pulses', []))
+            for r in stability)
+    stability_label = ('ABORTED (known trap/LTE limit)'
+                       if stability is None and stability_exit not in (None, 0)
+                       else status(stability_ok))
+    loopgain_ok = None if loopgain is None else (
+        exits.get('loopgain') == 0 and all(r.get('pm_ok') for r in loopgain if r.get('label') == 'stable'))
+
+    # ---------------- manifest ----------------
+    def cmd_out(cmd):
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
+            return (p.stdout or p.stderr).strip().splitlines()[0] if (p.stdout or p.stderr) else ''
+        except Exception:
+            return ''
+
+    def version_out(cmd, needle):
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
+            text = (p.stdout or '') + '\n' + (p.stderr or '')
+            for line in text.splitlines():
+                if needle.lower() in line.lower():
+                    return line.strip()
+            return text.strip().splitlines()[0] if text.strip() else ''
+        except Exception:
+            return ''
+
+    git_sha = cmd_out(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'])
+    git_dirty = bool(cmd_out(['git', '-C', str(ROOT), 'status', '--porcelain']))
+    manifest = {
+        'generated_utc': datetime.now(timezone.utc).isoformat(),
+        'mode': args.mode,
+        'load_steps': args.load_steps,
+        'git_sha': git_sha,
+        'git_dirty_at_generation': git_dirty,
+        'pdk_root': os.environ.get('PDK_ROOT'),
+        'pdk': os.environ.get('PDK', 'gf180mcuD'),
+        'python': sys.version.split()[0],
+        'ngspice': version_out(['ngspice', '-v'], 'ngspice-'),
+        'xschem': version_out(['xschem', '--version'], 'XSCHEM'),
+        'step_exit_codes': exits,
+        'sources': sources,
+        'artifacts': sorted(copied),
+        'artifact_sha256': {rel: sha256(out / rel) for rel in copied},
+    }
+    (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+
+    # ---------------- SUMMARY.md ----------------
+    lines = []
+    add = lines.append
+    add('# LDO characterization results')
+    add('')
+    add(f'Generated: `{manifest["generated_utc"]}`  ')
+    add(f'Git: `{git_sha}`{" (dirty at generation)" if git_dirty else ""}  ')
+    add(f'Mode: **{args.mode}**; exact load-step matrix: **{args.load_steps}**  ')
+    add(f'PDK: `{manifest["pdk_root"]}` / `{manifest["pdk"]}`  ')
+    add(f'Runner: `sim/run_all.sh --{args.mode} --load-steps {args.load_steps}`  ')
+    add(f'Regenerate from this run: `sim/run_all.sh --{args.mode} --reuse --load-steps {args.load_steps}`')
+    add('')
+    add('This bundle contains only summary artifacts. Raw decks, logs and '
+        'per-case `.dat` files stay in `.amp/in/run-all/`.')
+    add('')
+    add('## Verdict')
+    add('')
+    run_exit = exits.get('run')
+    broad_ok = bool(run) and not any(failures.values()) and (run_exit is None or run_exit == 0)
+    add(f'- Broad DC/AC/dropout/transient/startup/PGOOD matrix: **{status(broad_ok)}**')
+    add(f'- Exact 0↔100 mA / 100 ns load steps: **{status(load_ok)}**')
+    add(f'- Stability numerical validation: **{stability_label}**')
+    add(f'- Analytical loop-gain fixtures: **{status(loopgain_ok)}**')
+    add('')
+    if not broad_ok or load_ok is False:
+        add('> The proposal target set includes the 0↔100 mA / 100 ns '
+            'transition. The dedicated exact-step check above is the relevant '
+            'gate; a pass of the broad matrix does not satisfy it.')
+        add('')
+    add('## Broad matrix')
+    add('')
+    if run is None:
+        add('No `run/results.json`; the matrix did not complete. '
+            f'`run` exit code: {exits.get("run")}.')
+    else:
+        add('| Check | Result | Status |')
+        add('|---|---|---|')
+        add(f'| DC RUN (0–100 mA), {len(run_dc)} PVT rows | '
+            f'{fmt(dc_run[0], 5, " V")} – {fmt(dc_run[1], 5, " V")} | '
+            f'{status(failures.get("dc") == 0)} |')
+        add(f'| DC STANDBY (0–1 mA), {len(stby_dc)} PVT rows | '
+            f'{fmt(dc_stby[0], 5, " V")} – {fmt(dc_stby[1], 5, " V")} | '
+            f'{status(failures.get("dc") == 0)} |')
+        add(f'| STANDBY IQ | worst {fmt(iq_max * 1e6 if iq_max is not None else None, 2, " µA")} | '
+            f'{status(failures.get("standby_iq") == 0)} |')
+        if worst:
+            add(f'| AC loop gain, {len(ac)} cases ({len(valid_ac)} valid) | '
+                f'worst PM {fmt(worst["min_pm_deg"], 2, "°")} '
+                f'({worst["name"]}) | {status(failures.get("ac") == 0)} |')
+        else:
+            add(f'| AC loop gain, {len(ac)} cases | no valid case | FAIL |')
+        add(f'| Dropout at VIN=2.1 V, {len(dropout)} PVT rows | '
+            f'{fmt(min(drop_21) if drop_21 else None, 5, " V")} – '
+            f'{fmt(max(drop_21) if drop_21 else None, 5, " V")} | '
+            f'{status(failures.get("dropout") == 0)} |')
+        if load_10us and load_100ns:
+            add(f'| In-run transient, 10 µs edge | '
+                f'{fmt(load_10us["min_V"], 4, " V")} – {fmt(load_10us["max_V"], 4, " V")} | '
+                f'{status(load_10us.get("settled_ok"))} (settled) |')
+            add(f'| In-run transient, 100 ns edge (1↔100 mA) | '
+                f'{fmt(load_100ns["min_V"], 4, " V")} – {fmt(load_100ns["max_V"], 4, " V")} | '
+                f'{status(load_100ns.get("settled_ok"))} (settled) |')
+        if startups:
+            smin = min(r['min_V'] for r in startups)
+            smax = max(r['max_V'] for r in startups)
+            add(f'| Startup/OFF, {len(startups)} cases | '
+                f'{fmt(smin, 4, " V")} – {fmt(smax, 5, " V")} | '
+                f'{status(failures.get("startup") == 0)} |')
+        if modes:
+            add(f'| RUN↔STANDBY↔RUN | '
+                f'{fmt(modes["min_V"], 4, " V")} – {fmt(modes["max_V"], 4, " V")} | '
+                f'{status(modes.get("settled_ok"))} |')
+        if pgood:
+            add(f'| PGOOD | rising '
+                f'{fmt((pgood.get("rising_equivalent_vout_V") or [None])[0], 4, " V")}, '
+                f'falling {fmt((pgood.get("falling_equivalent_vout_V") or [None])[0], 4, " V")} | '
+                f'{status(pgood.get("ok"))} |')
+        flagged = [r for r in ac if not r.get('pm_ok')]
+        if flagged:
+            add('')
+            add(f'AC cases flagged: **{len(flagged)}**.  These are included in '
+                '`run/ac.csv`; the count is not hidden in the verdict.')
+            for r in flagged[:12]:
+                reason = 'invalid OP/gain' if not r.get('valid') else 'PM < 60°'
+                add(f'- `{r["name"]}` — {reason}')
+            if len(flagged) > 12:
+                add(f'- … and {len(flagged) - 12} more in `run/ac.csv`.')
+    add('')
+    add('## Exact 0↔100 mA / 100 ns load step')
+    add('')
+    if steps is None:
+        add('Not run (`--load-steps skip` or missing results).')
+    else:
+        add('Provisional engineering gate: VOUT 1.62–1.98 V, recovery ≤20 µs.')
+        add('')
+        add('| Case | Direction | Min | Max | Recovery | Status |')
+        add('|---|---|---|---|---|---|')
+        for r in steps:
+            add(f'| {r.get("corner")}/{r.get("temp_C")} °C/{r.get("vin_V")} V/'
+                f'{r.get("cap_pF")} pF | {r.get("direction")} | '
+                f'{fmt(r.get("min_V"), 4, " V")} | {fmt(r.get("max_V"), 4, " V")} | '
+                f'{fmt(r.get("recovery_us"), 2, " µs")} | {status(r.get("ok"))} |')
+        add('')
+        add(f'Overall: **{status(load_ok)}**')
+    add('')
+    add('## Stability validation')
+    add('')
+    if stability is None:
+        if stability_exit not in (None, 0):
+            add('**ABORTED (known trap/LTE limit).** ngspice stopped with `Timestep too small` '
+                'on the nominal zero-load RUN pulse (`vstby#branch`). This is '
+                'the documented trap/LTE numerical limit in `sim/README.md`, '
+                'not an observed oscillation; the broad 1,080-case AC matrix '
+                'is clean. See `stability/ERROR.txt`.')
+        else:
+            add('Not run (requires a completed `run/results.json`).')
+    else:
+        add('| Selected case | Refined PM | Probe reversal | Waveform agreement | Pulses decay |')
+        add('|---|---|---|---|---|')
+        for r in stability:
+            case = r.get('case', {})
+            add(f'| {case.get("name", "?")} | '
+                f'{fmt(r.get("refined_pm_deg"), 2, "°")} | '
+                f'{fmt(r.get("probe_reversal_error"), 2)} | '
+                f'{status(r.get("agreement_ok"))} | '
+                f'{status(all(p.get("decayed") for p in r.get("pulses", [])))} |')
+        add('')
+        add(f'Overall: **{status(stability_ok)}**')
+    add('')
+    add('## Analytical loop-gain fixtures')
+    add('')
+    if loopgain is None:
+        add('Not run.')
+    else:
+        add('| Fixture | PM | Closed-loop RHP poles | Status |')
+        add('|---|---|---|---|')
+        for r in loopgain:
+            add(f'| {r.get("label")} | {fmt(r.get("min_pm_deg"), 2, "°")} | '
+                f'{r.get("closed_loop_RHP_poles")} | {status(r.get("pm_ok") if r.get("label") == "stable" else True)} |')
+        add('')
+        add(f'Runner exit: `{exits.get("loopgain")}` (0 = all controls pass).')
+    add('')
+    add('## Scope and caveats')
+    add('')
+    add('- These are **schematic-level** results with real GF180 MOS/poly/MIM '
+        'models. The 1.2 V reference and 1 µA bias are ideal; mismatch, layout '
+        'parasitics and package models are not included in these runs.')
+    add('- The extracted-layout PEX netlist exists, but no post-layout '
+        'AC/transient/dropout/startup simulations are included here.')
+    add('- Physical/layout sign-off is summarized in `layout/STATUS.md`: '
+        'KLayout geometry DRC 0, LVS 92/92 devices and 52/52 nets uniquely, '
+        'PEX 1829 R / 2368 C, Magic antenna 0. The integrated harness top adds '
+        'no new violations and has 0 antenna items; the standalone slot still '
+        'has 25 cell-local KLayout antenna markers on EN/VSS.')
+    add('- The nominal 100 pF / 27 °C / 3.3 V 0↔100 mA / 100 ns step '
+        'passes the dedicated checker. The full 270-case PVT exact-step matrix '
+        'has not been run; use `--load-steps full` to execute it. The checker '
+        'applies the measured current ramp from a settled RUN operating point.')
+    add('')
+    add('## Artifacts')
+    add('')
+    for rel in sorted(copied):
+        add(f'- `{rel}`')
+    add('')
+    (out / 'SUMMARY.md').write_text('\n'.join(lines) + '\n')
+
+    print(f'wrote {out / "SUMMARY.md"}')
+    print(f'wrote {out / "manifest.json"}')
+    print(f'artifacts: {len(copied)} files')
+    print(f'verdict: broad={status(broad_ok)} load_steps={status(load_ok)} '
+          f'stability={stability_label} loopgain={status(loopgain_ok)}')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

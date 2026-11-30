@@ -5,3 +5,7 @@ checks/
 *_flat.mag
 *.nodes
 *.sim
+
+.amp/
+
+__pycache__/

@@ -94,6 +94,11 @@ def main():
             subprocess.run(['ngspice', '-b', str(path)], cwd=args.schematics.resolve(),
                            stdout=log, stderr=log, check=True)
         log = (out / f'{name}.log').read_text()
+        # GF180MCU-D uses BSIM models.  This ngspice build also probes
+        # optional IHP OSDI libraries; their absence is not a design error.
+        # Drop only those loader messages before the fatal-error check.
+        log = '\n'.join(line for line in log.splitlines()
+                        if 'osdi' not in line.lower())
         # ngspice can exit successfully after errors in a .control command.
         if re.search(r'(?im)^\s*(error\b|fatal\b)|timestep too small|analysis aborted', log):
             raise RuntimeError(f'Simulation error; inspect {name}.log')

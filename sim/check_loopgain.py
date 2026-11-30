@@ -31,6 +31,10 @@ def simulate(out, name, net, commands):
     with (out / f'{name}.log').open('w') as log:
         subprocess.run(['ngspice', '-b', str(deck)], stdout=log, stderr=log, check=True)
     log = (out / f'{name}.log').read_text()
+    # GF180MCU-D uses BSIM models.  This ngspice build also probes optional
+    # IHP OSDI libraries; their absence is not a design error.
+    log = '\n'.join(line for line in log.splitlines()
+                    if 'osdi' not in line.lower())
     if re.search(r'(?im)^\s*(error\b|fatal\b)|timestep too small|analysis aborted', log):
         raise RuntimeError(f'Simulation error; inspect {name}.log')
 

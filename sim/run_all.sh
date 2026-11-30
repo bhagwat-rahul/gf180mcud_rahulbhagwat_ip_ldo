@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# One-command LDO characterization.
+#
+# Run inside the IIC-OSIC container after `iic-pdk gf180mcuD`:
+#
+#   ./sim/run_all.sh --full --jobs 8
+#   make sim
+#
+# The broad matrix, exact load-step check, stability validation, plots and a
+# small results/ bundle are produced.  Known failing gates are reported, not
+# hidden: the script continues to the summary and exits nonzero at the end.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+MODE=full
+JOBS="${JOBS:-8}"
+WORK="$ROOT/.amp/in/run-all"
+RESULTS="$ROOT/results"
+LOAD_STEPS=nominal
+REUSE=0
+STABILITY=1
+
+usage() {
+    cat <<EOF
+Usage: $0 [--full|--quick] [--jobs N] [--out DIR] [--results DIR]
+          [--load-steps nominal|full|skip] [--reuse] [--no-stability]
+
+  --full             5 corners x 3 temperatures x 3 supplies (default)
+  --quick            typical / 27 C / 3.3 V only
+  --jobs N           parallel ngspice jobs (default $JOBS)
+  --out DIR          raw work directory (default .amp/in/run-all)
+  --results DIR      committed summary bundle (default results)
+  --load-steps MODE  nominal (default), full 270-case matrix, or skip
+  --reuse            keep an existing run/results.json and rerun the rest
+  --no-stability     skip check_stability.py
+
+The script must run inside the IIC-OSIC tools container with PDK_ROOT set
+(usually after `iic-pdk gf180mcuD`).
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --full) MODE=full; shift ;;
+        --quick) MODE=quick; shift ;;
+        --jobs) JOBS="$2"; shift 2 ;;
+        --out) WORK="$2"; shift 2 ;;
+        --results) RESULTS="$2"; shift 2 ;;
+        --load-steps) LOAD_STEPS="$2"; shift 2 ;;
+        --reuse) REUSE=1; shift ;;
+        --no-stability) STABILITY=0; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "unknown argument: $1" >&2; usage >&2; exit 2 ;;
+    esac
+done
+
+case "$LOAD_STEPS" in nominal|full|skip) ;; *) echo "bad --load-steps $LOAD_STEPS" >&2; exit 2 ;; esac
+[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "--jobs must be positive" >&2; exit 2; }
+
+export PDK_ROOT="${PDK_ROOT:-/foss/pdks}"
+export PDK="${PDK:-gf180mcuD}"
+mkdir -p "$WORK" "$RESULTS"
+
+for tool in python3 ngspice xschem; do
+    command -v "$tool" >/dev/null 2>&1 || {
+        echo "missing $tool; run inside the IIC-OSIC container after 'iic-pdk gf180mcuD'" >&2
+        exit 2
+    }
+done
+[[ -f "$PDK_ROOT/$PDK/libs.tech/ngspice/sm141064.spice" ]] || {
+    echo "GF180MCU-D models not found under $PDK_ROOT/$PDK" >&2
+    exit 2
+}
+
+echo "[run_all] root=$ROOT"
+echo "[run_all] mode=$MODE jobs=$JOBS load-steps=$LOAD_STEPS pdk=$PDK_ROOT/$PDK"
+
+run_step() {
+    local name="$1"
+    shift
+    echo "[run_all] $name: $*"
+    "$@" >"$WORK/$name.log" 2>&1
+    local code=$?
+    printf '%s\n' "$code" >"$WORK/$name.exit"
+    echo "[run_all] $name exit $code"
+    return 0
+}
+
+# 1. Analytical loop-gain controls (no PDK needed).
+run_step loopgain python3 sim/check_loopgain.py --out "$WORK/loopgain"
+
+# 2. Broad DC/AC/dropout/transient/startup/PGOOD matrix.
+if [[ "$REUSE" == 1 && -f "$WORK/run/results.json" ]]; then
+    echo "[run_all] reuse $WORK/run/results.json"
+else
+    if [[ "$MODE" == full ]]; then
+        run_step run python3 sim/run.py --full --jobs "$JOBS" --out "$WORK/run"
+    else
+        run_step run python3 sim/run.py --jobs "$JOBS" --out "$WORK/run"
+    fi
+fi
+
+# 3. Independent exact 0<->100 mA / 100 ns load-step check.
+if [[ "$LOAD_STEPS" == nominal ]]; then
+    run_step load-steps python3 sim/check_load_steps.py \
+        --jobs "$JOBS" --out "$WORK/load-steps"
+elif [[ "$LOAD_STEPS" == full ]]; then
+    run_step load-steps python3 sim/check_load_steps.py \
+        --jobs "$JOBS" --corners typical ff ss fs sf \
+        --temps -40 27 125 --volts 3.0 3.3 3.6 \
+        --caps-pf 10 100 300 --out "$WORK/load-steps"
+else
+    echo "[run_all] load-steps skipped"
+fi
+
+# 4. Numerical stability validation of the saved full-matrix decks.
+if [[ "$STABILITY" == 1 && -f "$WORK/run/results.json" ]]; then
+    run_step stability python3 sim/check_stability.py \
+        "$WORK/run" --out "$WORK/stability" --jobs "$JOBS"
+    if [[ -f "$WORK/stability.exit" && "$(cat "$WORK/stability.exit")" != 0 ]]; then
+        mkdir -p "$WORK/stability"
+        tail -25 "$WORK/stability.log" >"$WORK/stability/ERROR.txt" 2>/dev/null || true
+    fi
+fi
+
+# 5. Plots and editable-sheet renders.
+if [[ -f "$WORK/run/results.json" ]]; then
+    run_step plots python3 sim/plot.py "$WORK/run" --out "$WORK/artifacts"
+    run_step schematics python3 sim/render.py --out "$WORK/artifacts"
+fi
+
+# 6. Small committable bundle + manifest.
+run_step summarize python3 sim/summarize.py \
+    --work "$WORK" --out "$RESULTS" --mode "$MODE" --load-steps "$LOAD_STEPS"
+
+failed=0
+for name in loopgain run load-steps stability summarize; do
+    [[ -f "$WORK/$name.exit" ]] || continue
+    code="$(cat "$WORK/$name.exit")"
+    if [[ "$code" != 0 ]]; then
+        echo "[run_all] $name reported failure (exit $code); see $RESULTS/SUMMARY.md"
+        failed=1
+    fi
+done
+echo "[run_all] summary: $RESULTS/SUMMARY.md"
+exit "$failed"
