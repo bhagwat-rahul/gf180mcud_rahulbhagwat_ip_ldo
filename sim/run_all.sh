@@ -21,11 +21,13 @@ RESULTS="$ROOT/results"
 LOAD_STEPS=nominal
 REUSE=0
 STABILITY=1
+EXTRA_TESTS=1
 
 usage() {
     cat <<EOF
 Usage: $0 [--full|--quick] [--jobs N] [--out DIR] [--results DIR]
           [--load-steps nominal|full|skip] [--reuse] [--no-stability]
+          [--no-extra]
 
   --full             5 corners x 3 temperatures x 3 supplies (default)
   --quick            typical / 27 C / 3.3 V only
@@ -35,6 +37,7 @@ Usage: $0 [--full|--quick] [--jobs N] [--out DIR] [--results DIR]
   --load-steps MODE  nominal (default), full 270-case matrix, or skip
   --reuse            keep an existing run/results.json and rerun the rest
   --no-stability     skip check_stability.py
+  --no-extra         skip PSRR, line-regulation and noise benches
 
 The script must run inside the IIC-OSIC tools container with PDK_ROOT set
 (usually after `iic-pdk gf180mcuD`).
@@ -51,6 +54,7 @@ while [[ $# -gt 0 ]]; do
         --load-steps) LOAD_STEPS="$2"; shift 2 ;;
         --reuse) REUSE=1; shift ;;
         --no-stability) STABILITY=0; shift ;;
+        --no-extra) EXTRA_TESTS=0; shift ;;
         -h|--help) usage; exit 0 ;;
         *) echo "unknown argument: $1" >&2; usage >&2; exit 2 ;;
     esac
@@ -75,7 +79,7 @@ done
 }
 
 echo "[run_all] root=$ROOT"
-echo "[run_all] mode=$MODE jobs=$JOBS load-steps=$LOAD_STEPS pdk=$PDK_ROOT/$PDK"
+echo "[run_all] mode=$MODE jobs=$JOBS load-steps=$LOAD_STEPS extra=$EXTRA_TESTS pdk=$PDK_ROOT/$PDK"
 
 run_step() {
     local name="$1"
@@ -115,6 +119,18 @@ else
     echo "[run_all] load-steps skipped"
 fi
 
+# 3b. Additional LDO characterization: PSRR, line regulation/transient, noise.
+if [[ "$EXTRA_TESTS" == 1 ]]; then
+    extra=()
+    [[ "$MODE" == full ]] && extra+=(--full)
+    run_step psrr python3 sim/check_psrr.py \
+        --jobs "$JOBS" "${extra[@]}" --out "$WORK/psrr"
+    run_step line python3 sim/check_line.py \
+        --jobs "$JOBS" "${extra[@]}" --out "$WORK/line"
+    run_step noise python3 sim/check_noise.py \
+        --jobs "$JOBS" "${extra[@]}" --out "$WORK/noise"
+fi
+
 # 4. Numerical stability validation of the saved full-matrix decks.
 if [[ "$STABILITY" == 1 && -f "$WORK/run/results.json" ]]; then
     run_step stability python3 sim/check_stability.py \
@@ -136,7 +152,7 @@ run_step summarize python3 sim/summarize.py \
     --work "$WORK" --out "$RESULTS" --mode "$MODE" --load-steps "$LOAD_STEPS"
 
 failed=0
-for name in loopgain run load-steps stability summarize; do
+for name in loopgain run load-steps psrr line noise stability summarize; do
     [[ -f "$WORK/$name.exit" ]] || continue
     code="$(cat "$WORK/$name.exit")"
     if [[ "$code" != 0 ]]; then

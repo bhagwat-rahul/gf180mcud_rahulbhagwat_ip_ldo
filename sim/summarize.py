@@ -81,9 +81,13 @@ def main():
     steps = load(work / 'load-steps' / 'results.json')
     stability = load(work / 'stability' / 'results.json')
     loopgain = load(work / 'loopgain' / 'results.json')
+    psrr = load(work / 'psrr' / 'results.json')
+    line = load(work / 'line' / 'results.json')
+    noise = load(work / 'noise' / 'results.json')
 
     exits = {name: read_exit(work, name) for name in
-             ('loopgain', 'run', 'load-steps', 'stability', 'plots', 'schematics')}
+             ('loopgain', 'run', 'load-steps', 'psrr', 'line', 'noise',
+              'stability', 'plots', 'schematics')}
 
     # ---------------- copy the small artifacts ----------------
     copied = []
@@ -97,6 +101,9 @@ def main():
         (work / 'stability' / 'results.json', 'stability/results.json'),
         (work / 'stability' / 'ERROR.txt', 'stability/ERROR.txt'),
         (work / 'loopgain' / 'results.json', 'loopgain/results.json'),
+        (work / 'psrr' / 'results.json', 'psrr/results.json'),
+        (work / 'line' / 'results.json', 'line/results.json'),
+        (work / 'noise' / 'results.json', 'noise/results.json'),
     ]:
         if copy(src, out / rel):
             copied.append(rel)
@@ -144,6 +151,11 @@ def main():
                        else status(stability_ok))
     loopgain_ok = None if loopgain is None else (
         exits.get('loopgain') == 0 and all(r.get('pm_ok') for r in loopgain if r.get('label') == 'stable'))
+    psrr_ok = None if psrr is None else all(r.get('ok') for r in psrr)
+    line_dc = [] if line is None else line.get('dc', [])
+    line_tr = [] if line is None else line.get('transient', [])
+    line_ok = None if line is None else all(r.get('ok') for r in line_dc + line_tr)
+    noise_ok = None if noise is None else all(r.get('ok') for r in noise)
 
     # ---------------- manifest ----------------
     def cmd_out(cmd):
@@ -207,6 +219,9 @@ def main():
     add(f'- Exact 0↔100 mA / 100 ns load steps: **{status(load_ok)}**')
     add(f'- Stability numerical validation: **{stability_label}**')
     add(f'- Analytical loop-gain fixtures: **{status(loopgain_ok)}**')
+    add(f'- PSRR (provisional): **{status(psrr_ok)}**')
+    add(f'- Line regulation/transient (provisional): **{status(line_ok)}**')
+    add(f'- Output noise (provisional): **{status(noise_ok)}**')
     add('')
     if not broad_ok or load_ok is False:
         add('> The proposal target set includes the 0↔100 mA / 100 ns '
@@ -289,6 +304,105 @@ def main():
         add('')
         add(f'Overall: **{status(load_ok)}**')
     add('')
+    add('## Additional LDO characterization (provisional)')
+    add('')
+    add('These benches are not part of the five-item proposal. Their gates are '
+        'provisional engineering targets added from the Razavi LDO review.')
+    add('')
+
+    add('### PSRR')
+    add('')
+    if psrr is None:
+        add('Not run.')
+    else:
+        rows = [r for r in psrr if 'psrr_1k_db' in r]
+        passed = sum(1 for r in rows if r.get('ok'))
+        add(f'{len(rows)} cases; **{passed}** meet the provisional gate '
+            '(≥40 dB at 1 kHz and ≥20 dB at 1 MHz).')
+        add('')
+        add('| Load | Cases | 1 kHz | 1 MHz | Last ≥40 dB |')
+        add('|---|---:|---|---|---|')
+        for load_a in sorted({r['load_A'] for r in rows}):
+            sub = [r for r in rows if r['load_A'] == load_a]
+            add(f'| {load_a*1e3:g} mA | {len(sub)} | '
+                f'{min(r["psrr_1k_db"] for r in sub):.1f}–'
+                f'{max(r["psrr_1k_db"] for r in sub):.1f} dB | '
+                f'{min(r["psrr_1m_db"] for r in sub):.1f}–'
+                f'{max(r["psrr_1m_db"] for r in sub):.1f} dB | '
+                f'{min(r["last_freq_40db_hz"] for r in sub)/1e3:.1f}–'
+                f'{max(r["last_freq_40db_hz"] for r in sub)/1e3:.1f} kHz |')
+        worst = sorted(rows, key=lambda r: r['psrr_1m_db'])[:5]
+        add('')
+        add('Worst 1 MHz cases:')
+        add('')
+        add('| Case | Load | Cap | 1 MHz | Last ≥40 dB | Status |')
+        add('|---|---|---|---|---|---|')
+        for r in worst:
+            add(f'| {r["corner"]}/{r["temp_C"]:g} °C/{r["vin_V"]:g} V | '
+                f'{r["load_A"]*1e3:g} mA | {r["cap_F"]*1e12:g} pF | '
+                f'{r["psrr_1m_db"]:.1f} dB | '
+                f'{r["last_freq_40db_hz"]/1e3:.1f} kHz | '
+                f'{status(r.get("ok"))} |')
+    add('')
+
+    add('### Line regulation and line step')
+    add('')
+    if line is None:
+        add('Not run.')
+    else:
+        if line_dc:
+            add(f'DC line regulation: **{sum(1 for r in line_dc if r.get("ok"))}'
+                f'/{len(line_dc)}** pass the provisional ≤5 mV/V and ≤5 mV gate; '
+                f'slope {min(r["slope_mV_per_V"] for r in line_dc):.3f}–'
+                f'{max(r["slope_mV_per_V"] for r in line_dc):.3f} mV/V, '
+                f'max deviation {min(r["max_dev_mV"] for r in line_dc):.3f}–'
+                f'{max(r["max_dev_mV"] for r in line_dc):.3f} mV.')
+        if line_tr:
+            add('')
+            add(f'VIN step 3.3↔3.0/3.6 V, 100 ns edge: '
+                f'**{sum(1 for r in line_tr if r.get("ok"))}/{len(line_tr)}** '
+                'meet the provisional ≤20 mV / ≤20 µs gate; '
+                f'deviation {min(r["deviation_mV"] for r in line_tr):.1f}–'
+                f'{max(r["deviation_mV"] for r in line_tr):.1f} mV, '
+                f'recovery max {max(r["recovery_us"] for r in line_tr):.2f} µs.')
+            worst = sorted(line_tr, key=lambda r: -r['deviation_mV'])[:5]
+            add('')
+            add('| Case | Load | Direction | Deviation | Recovery | Status |')
+            add('|---|---|---|---|---|---|')
+            for r in worst:
+                add(f'| {r["corner"]}/{r["temp_C"]:g} °C | '
+                    f'{r["load_A"]*1e3:g} mA | {r["direction"]} | '
+                    f'{r["deviation_mV"]:.1f} mV | '
+                    f'{r["recovery_us"]:.2f} µs | {status(r.get("ok"))} |')
+    add('')
+
+    add('### Output noise')
+    add('')
+    if noise is None:
+        add('Not run.')
+    else:
+        rows = [r for r in noise if 'vn_1m_nv' in r]
+        add(f'{len(rows)} cases; **{sum(1 for r in rows if r.get("ok"))}** meet '
+            'the provisional ≤100 µVrms (10 Hz–100 kHz) and '
+            '≤100 nV/√Hz at 1 MHz gate.')
+        add('')
+        add(f'Integrated 10 Hz–100 kHz: '
+            f'{min(r["rms_10_100k_uv"] for r in rows):.1f}–'
+            f'{max(r["rms_10_100k_uv"] for r in rows):.1f} µVrms; '
+            f'spot at 1 MHz: {min(r["vn_1m_nv"] for r in rows):.1f}–'
+            f'{max(r["vn_1m_nv"] for r in rows):.1f} nV/√Hz.')
+        worst = sorted(rows, key=lambda r: -r['rms_10_100k_uv'])[:5]
+        add('')
+        add('| Case | Load | Cap | 1 kHz (nV/√Hz) | 1 MHz (nV/√Hz) | Integrated | Status |')
+        add('|---|---|---|---|---|---|---|')
+        for r in worst:
+            add(f'| {r["corner"]}/{r["temp_C"]:g} °C/{r["vin_V"]:g} V | '
+                f'{r["load_A"]*1e3:g} mA | {r["cap_F"]*1e12:g} pF | '
+                f'{r["vn_1k_nv"]:.1f} | {r["vn_1m_nv"]:.1f} nV/√Hz | '
+                f'{r["rms_10_100k_uv"]:.1f} µVrms | '
+                f'{status(r.get("ok"))} |')
+    add('')
+
     add('## Stability validation')
     add('')
     if stability is None:
@@ -338,6 +452,9 @@ def main():
         'PEX 1829 R / 2368 C, Magic antenna 0. The integrated harness top adds '
         'no new violations and has 0 antenna items; the standalone slot still '
         'has 25 cell-local KLayout antenna markers on EN/VSS.')
+    add('- PSRR, line-step and output-noise limits above are provisional; '
+        'they are not part of the five-item proposal. The load\'s '
+        'supply/noise sensitivity must set the final targets.')
     add('- The nominal 100 pF / 27 °C / 3.3 V 0↔100 mA / 100 ns step '
         'passes the dedicated checker. The full 270-case PVT exact-step matrix '
         'has not been run; use `--load-steps full` to execute it. The checker '
@@ -354,7 +471,8 @@ def main():
     print(f'wrote {out / "manifest.json"}')
     print(f'artifacts: {len(copied)} files')
     print(f'verdict: broad={status(broad_ok)} load_steps={status(load_ok)} '
-          f'stability={stability_label} loopgain={status(loopgain_ok)}')
+          f'stability={stability_label} loopgain={status(loopgain_ok)} '
+          f'psrr={status(psrr_ok)} line={status(line_ok)} noise={status(noise_ok)}')
     return 0
 
 

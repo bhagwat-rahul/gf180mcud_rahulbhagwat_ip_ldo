@@ -26,6 +26,24 @@ The bundled `results/` directory contains only summary JSON/CSV/plots and a
 manifest (git SHA, model hashes, tool versions); raw decks, logs and per-case
 `.dat` files stay in `.amp/in/run-all/`.
 
+The same command also runs the Razavi-inspired benches:
+
+```sh
+python3 sim/check_psrr.py --full --jobs 8 --out .amp/in/run-all/psrr
+python3 sim/check_line.py --full --jobs 8 --out .amp/in/run-all/line
+python3 sim/check_noise.py --full --jobs 8 --out .amp/in/run-all/noise
+```
+
+- **PSRR:** 405 PVT/load/cap cases, 1 V AC on VIN; provisional gate ≥40 dB at
+  1 kHz and ≥20 dB at 1 MHz.
+- **Line:** 45 DC VIN sweeps and 60 line-step cases (3.3↔3.0/3.6 V, 100 ns
+  edge); provisional gates ≤5 mV/V, ≤5 mV, ≤20 mV and ≤20 µs.
+- **Noise:** 405 PVT/load/cap cases, integrated 10 Hz–100 kHz and spot at
+  1 MHz; provisional gates ≤100 µVrms and ≤100 nV/√Hz.
+
+Use `--no-extra` to skip these if only the broad matrix is wanted. The limits
+are provisional and not part of the five-item proposal.
+
 > The GF180MCU-D PDK has no OSDI libraries.  The runners ignore only the
 > optional OSDI loader messages printed by this ngspice build; all other
 > errors remain fatal.

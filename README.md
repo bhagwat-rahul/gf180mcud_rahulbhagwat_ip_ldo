@@ -65,6 +65,25 @@ included. Layout checks are listed separately.
 Supporting in-run transient: 10 cases with 10 µs and 100 ns edges; the 100 ns
 edge reaches 1.7362–1.8766 V and all cases settle inside ±3%.
 
+## Additional characterization (not in the proposal)
+
+These benches were added from the Razavi LDO review to cover supply rejection,
+line disturbance and output noise. They are **not part of the five-item
+proposal**, so the limits below are provisional engineering targets.
+
+| Test | Full-PVT result | Provisional gate |
+|---|---|---|
+| PSRR | 405 cases: 1 kHz 67.4–73.7 dB; 1 MHz 11.8–26.2 dB; 40 dB only to 52.5–239.9 kHz | ≥40 dB @1 kHz and ≥20 dB @1 MHz: **111/405 pass** (light-load 1 MHz fails) |
+| Line regulation | 45 DC cases: slope 0.172–0.346 mV/V; max deviation 0.053–0.116 mV | ≤5 mV/V and ≤5 mV: **45/45 pass** |
+| Line step | 60 cases, VIN 3.3↔3.0/3.6 V with 100 ns edge: deviation 26.3–134.3 mV; recovery ≤0.73 µs | ≤20 mV and ≤20 µs: **0/60 pass** |
+| Output noise | 405 cases: 27.7–34.8 µVrms (10 Hz–100 kHz); 11.0–19.9 nV/√Hz @1 MHz; 306–360 nV/√Hz @1 kHz | ≤100 µVrms and ≤100 nV/√Hz @1 MHz: **405/405 pass** |
+
+The PSRR and line-step results are the two findings to discuss in the review:
+the low-frequency PSRR is strong, but it rolls off to 12–26 dB at 1 MHz; a
+0.6 V, 100 ns input step produces 26–134 mV of output deviation (recovery is
+sub-microsecond). Whether these are acceptable depends on the downstream
+domain's supply/noise sensitivity, which the proposal does not specify.
+
 ## Delivery and physical checks
 
 | Check | Result | Status |
@@ -95,10 +114,11 @@ stability validation, plots, and a small results bundle. It writes:
 - `results/manifest.json` — git SHA, model hashes, tool versions, step exits
 - `results/run/` — `results.json`, `dc.csv`, `ac.csv`, `dropout.csv`
 - `results/load-steps/results.json`, `results/loopgain/results.json`
+- `results/psrr/results.json`, `results/line/results.json`, `results/noise/results.json`
 - `results/stability/ERROR.txt`
 - `results/plots/` — result, loop-gain and schematic plots
 
-`make sim-quick` runs the nominal corner. `make sim-reuse` rebuilds the summary
+`make sim-quick` runs the nominal corner. `--no-extra` skips the PSRR/line/noise benches. `make sim-reuse` rebuilds the summary
 from an existing run. Add `--load-steps full` to run the 270-case exact-step PVT
 matrix. Raw decks/logs remain in ignored `.amp/in/run-all/`.
 
@@ -109,6 +129,9 @@ matrix. Raw decks/logs remain in ignored `.amp/in/run-all/`.
 - The full 270-case exact-step PVT matrix is pending; the nominal case passes.
 - The stability validation aborts on the known `vstby#branch` trap/LTE solver
   limit; the 1,080-case AC matrix is clean.
+- PSRR/line/noise are additional characterization; their provisional gates are
+  not proposal requirements. The light-load PSRR and fast line-step results need
+  a downstream supply/noise budget before they are treated as pass/fail.
 - The harness top still contains its pre-existing frame/slot10 failures
   (8,721 violations); the slot itself adds none.
 - 100 mA on-die operation still needs harness supply/return, package and
