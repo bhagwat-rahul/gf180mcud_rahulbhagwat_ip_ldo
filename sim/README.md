@@ -44,6 +44,18 @@ python3 sim/check_noise.py --full --jobs 8 --out .amp/in/run-all/noise
 Use `--no-extra` to skip these if only the broad matrix is wanted. The limits
 are provisional and not part of the five-item proposal.
 
+The benchmark survey in [`docs/ldo-benchmarks.md`](../docs/ldo-benchmarks.md)
+compares these numbers with published 180 nm LDOs and automotive 100 mA parts,
+and gives the measurement conditions behind them. Two results from that survey
+are worth keeping in mind:
+
+- PSRR is 68–75 dB at 100 Hz, but only 35–49 dB at 100 kHz and 12–26 dB at
+  1 MHz; the high-frequency roll-off is the main gap against automotive and
+  high-PSRR capless references.
+- The 100 ns line step is a 6 V/µs edge. At 1 µs the deviation falls to
+  3–10 mV, and at 10 µs to 0.3–1 mV, so the line-step gate must be tied to the
+  edge rate rather than fixed at 20 mV.
+
 > The GF180MCU-D PDK has no OSDI libraries.  The runners ignore only the
 > optional OSDI loader messages printed by this ngspice build; all other
 > errors remain fatal.
