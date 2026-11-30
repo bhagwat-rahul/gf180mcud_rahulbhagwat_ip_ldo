@@ -25,6 +25,40 @@ make review
 | [`07_dropout_startup.png`](07_dropout_startup.png) | 15 PVT dropout sweeps and startup at no load/100 mA | <300 mV dropout at 100 mA; 99% startup in ~104 µs |
 | [`08_floorplan.png`](08_floorplan.png) | Block bounding-box map and MIM cap floorplan | 1,246.85 × 382.20 µm active area; 484.7k µm² cap overlay (92.2% of the slot) |
 
+## Corner coverage
+
+The figures do **not** all show the same corner matrix. This table is the
+quick check for a review question about PVT.
+
+| Figure | Corner / temperature / supply coverage | What is plotted |
+|---|---|---|
+| `01_dc_iq_pm_summary.png` | **Full:** 5 corners × 3 temperatures × 3 supplies, RUN and STANDBY | Min/max envelopes over 45 RUN and 45 STANDBY rows |
+| `02_phase_margin.png` | **Full:** 5 corners × 3 temperatures × 3 supplies × 3 caps × 6 loads, both modes | All 1,080 valid Tian cases; bands are min–max |
+| `03_load_step_100ns.png` | **Nominal only:** typical / 27 °C / 3.3 V / 100 pF | Up and down 0↔100 mA waveforms |
+| `04_psrr.png` | **Partial:** left nominal; right 5 corners × 3 temperatures × 3 supplies at 100 mA / 100 pF | Nominal load curves plus a 45-case PVT envelope |
+| `05_noise.png` | **Nominal plots:** typical / 27 °C / 3.3 V / 100 pF; full 405-case PVT range is quoted in the title and in `noise/results.json` | Spectral density and integrated RMS at 0/1/10/100 mA |
+| `06_line_step.png` | **Nominal waveform:** typical / 27 °C / 100 mA; the 100 ns PVT range is text only | 0.3 V/100 ns waveform and deviation-vs-edge bars |
+| `07_dropout_startup.png` | **Dropout full:** 5 corners × 3 temperatures (15 sweeps); **startup nominal** | All 15 dropout curves; typical no-load/100 mA startup |
+| `08_floorplan.png` | Not a measurement | Block/cap floorplan |
+
+Supporting visuals:
+
+- `results/plots/ldo_results.png`: the DC panel is all PVT cases; the load-step
+  and startup panels are nominal.
+- `results/plots/ldo_loopgain.png`: nominal typical/27 °C/3.3 V/100 pF only.
+- `results/SUMMARY.md`: full-PVT tables for DC, AC/PM, dropout, PSRR, line and
+  noise.
+
+Not yet in the packet:
+
+- the full **270-case PVT exact load-step** matrix (currently nominal only);
+- plotted **noise PVT envelope** (405 cases exist in JSON, but only nominal
+  curves are drawn);
+- plotted **line-step PVT distribution** (60 cases exist in JSON; the figure
+  shows a text range);
+- **startup across corners** (the packet shows typical only);
+- **post-layout PEX** corner simulations (not run yet).
+
 ## Supporting visuals already in the repo
 
 | Visual | Path | Use |
