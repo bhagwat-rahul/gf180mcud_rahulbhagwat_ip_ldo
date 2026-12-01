@@ -1,0 +1,63 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1796128860
+use dev_nfet_03v3_w2_l2_m1 dev_nfet_03v3_w2_l2_m1_0
+timestamp 0
+transform 1 0 675 0 1 636
+box -675 -636 675 636
+use dev_nfet_03v3_w2_l2_m1 dev_nfet_03v3_w2_l2_m1_1
+timestamp 0
+transform 1 0 5625 0 1 636
+box -675 -636 675 636
+use dev_pfet_03v3_w4_l2_m1 dev_pfet_03v3_w4_l2_m1_2
+timestamp 0
+transform 1 0 10575 0 1 836
+box -675 -836 675 836
+use dev_pfet_03v3_w4_l0p5_m1 dev_pfet_03v3_w4_l0p5_m1_3
+timestamp 0
+transform 1 0 15375 0 1 836
+box -525 -836 525 836
+use dev_pfet_03v3_w4_l0p5_m1 dev_pfet_03v3_w4_l0p5_m1_4
+timestamp 0
+transform 1 0 20025 0 1 836
+box -525 -836 525 836
+use dev_pfet_03v3_w0p22_l0p28_m1 dev_pfet_03v3_w0p22_l0p28_m1_5
+timestamp 0
+transform 1 0 24657 0 1 458
+box -507 -458 507 458
+use dev_pfet_03v3_w2_l0p5_m1 dev_pfet_03v3_w2_l0p5_m1_6
+timestamp 0
+transform 1 0 29289 0 1 636
+box -525 -636 525 636
+use dev_nfet_03v3_w1_l0p5_m1 dev_nfet_03v3_w1_l0p5_m1_7
+timestamp 0
+transform 1 0 33939 0 1 536
+box -525 -536 525 536
+<< labels >>
+flabel metal1 0 1672 4000 2072 0 FreeSans 700 0 0 0 XMNREF nfet_03v3 | IBIAS IBIAS VSS VSS
+flabel metal1 4950 1672 8950 2072 0 FreeSans 700 0 0 0 XMNCOPY nfet_03v3 | PB IBIAS VSS VSS
+flabel metal1 9900 2072 13900 2472 0 FreeSans 700 0 0 0 XMPREF pfet_03v3 | PB PB VIN VIN
+flabel metal1 14850 2072 18850 2472 0 FreeSans 700 0 0 0 XMPADEN pfet_03v3 | ADSUP ENB VIN VIN
+flabel metal1 19500 2072 23500 2472 0 FreeSans 700 0 0 0 XMPADMODE pfet_03v3 | ADSOURCE STBY ADSUP VIN
+flabel metal1 24150 1316 28150 1716 0 FreeSans 700 0 0 0 XMPREPLICA pfet_03v3 | IBIAS GATE ADSOURCE VIN
+flabel metal1 28764 1672 32764 2072 0 FreeSans 700 0 0 0 XMPINV pfet_03v3 | ENB EN VIN VIN
+flabel metal1 33414 1472 37414 1872 0 FreeSans 700 0 0 0 XMNINV nfet_03v3 | ENB EN VSS VSS
+flabel metal1 0 4472 3600 4872 0 FreeSans 700 0 0 0 VIN
+port 0 nsew
+flabel metal1 4800 4472 8400 4872 0 FreeSans 700 0 0 0 VSS
+port 1 nsew
+flabel metal1 9600 4472 13200 4872 0 FreeSans 700 0 0 0 IBIAS
+port 2 nsew
+flabel metal1 14400 4472 18000 4872 0 FreeSans 700 0 0 0 EN
+port 3 nsew
+flabel metal1 19200 4472 22800 4872 0 FreeSans 700 0 0 0 STBY
+port 4 nsew
+flabel metal1 24000 4472 27600 4872 0 FreeSans 700 0 0 0 GATE
+port 5 nsew
+flabel metal1 28800 4472 32400 4872 0 FreeSans 700 0 0 0 ENB
+port 6 nsew
+flabel metal1 33600 4472 37200 4872 0 FreeSans 700 0 0 0 PB
+port 7 nsew
+<< properties >>
+<< end >>

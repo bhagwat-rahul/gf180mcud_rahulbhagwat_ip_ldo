@@ -1,0 +1,39 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1796128860
+use arr_pfet_03v3_w50_l0p28_m400 arr_pfet_03v3_w50_l0p28_m400_0
+timestamp 0
+transform 1 0 350 0 1 5964
+box -350 -5964 73822 5440
+use dev_pfet_03v3_w40_l0p5_m1 dev_pfet_03v3_w40_l0p5_m1_1
+timestamp 0
+transform 1 0 78297 0 1 4436
+box -525 -4436 525 4436
+use res_ppolyf_u_w10_l14p114 res_ppolyf_u_w10_l14p114_2
+timestamp 0
+transform 1 0 83562 0 1 1653
+box -1140 -1653 1140 1653
+use dev_nfet_03v3_w20_l0p5_m1 dev_nfet_03v3_w20_l0p5_m1_3
+timestamp 0
+transform 1 0 88827 0 1 2436
+box -525 -2436 525 2436
+<< labels >>
+flabel metal1 0 11804 74172 12204 0 FreeSans 700 0 0 0 XMPASS pfet_03v3 | VOUT GATE VIN VIN
+flabel metal1 77772 9272 81772 9672 0 FreeSans 700 0 0 0 XMPOFF pfet_03v3 | GATE EN VIN VIN
+flabel metal1 82422 3706 86422 4106 0 FreeSans 700 0 0 0 XRDIS ppolyf_u | DIS VOUT VSS
+flabel metal1 88302 5272 92302 5672 0 FreeSans 700 0 0 0 XMNDIS nfet_03v3 | DIS ENB VSS VSS
+flabel metal1 0 14204 3600 14604 0 FreeSans 700 0 0 0 VIN
+port 0 nsew
+flabel metal1 4800 14204 8400 14604 0 FreeSans 700 0 0 0 VSS
+port 1 nsew
+flabel metal1 9600 14204 13200 14604 0 FreeSans 700 0 0 0 EN
+port 2 nsew
+flabel metal1 14400 14204 18000 14604 0 FreeSans 700 0 0 0 ENB
+port 3 nsew
+flabel metal1 19200 14204 22800 14604 0 FreeSans 700 0 0 0 GATE
+port 4 nsew
+flabel metal1 24000 14204 27600 14604 0 FreeSans 700 0 0 0 VOUT
+port 5 nsew
+<< properties >>
+<< end >>

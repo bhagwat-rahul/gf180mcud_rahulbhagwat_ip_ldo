@@ -1,0 +1,73 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1796128859
+<< pwell >>
+rect -1296 -7110 1296 7110
+<< psubdiff >>
+rect -1272 7014 1272 7086
+rect -1272 6970 -1200 7014
+rect -1272 -6970 -1259 6970
+rect -1213 -6970 -1200 6970
+rect 1200 6970 1272 7014
+rect -1272 -7014 -1200 -6970
+rect 1200 -6970 1213 6970
+rect 1259 -6970 1272 6970
+rect 1200 -7014 1272 -6970
+rect -1272 -7086 1272 -7014
+<< psubdiffcont >>
+rect -1259 -6970 -1213 6970
+rect 1213 -6970 1259 6970
+<< polysilicon >>
+rect -1080 -6835 -880 -6792
+rect -1080 -6881 -1067 -6835
+rect -893 -6881 -880 -6835
+rect -1080 -6894 -880 -6881
+rect 880 -6835 1080 -6792
+rect 880 -6881 893 -6835
+rect 1067 -6881 1080 -6835
+rect 880 -6894 1080 -6881
+<< polycontact >>
+rect -1067 -6881 -893 -6835
+rect 893 -6881 1067 -6835
+<< ppolyres >>
+rect -1080 6893 -880 6894
+rect -800 6893 -600 6894
+rect -1080 6693 -600 6893
+rect -1080 -6792 -880 6693
+rect -800 -6488 -600 6693
+rect -520 6893 -320 6894
+rect -240 6893 -40 6894
+rect -520 6693 -40 6893
+rect -520 -6488 -320 6693
+rect -800 -6688 -320 -6488
+rect -240 -6488 -40 6693
+rect 40 6893 240 6894
+rect 320 6893 520 6894
+rect 40 6693 520 6893
+rect 40 -6488 240 6693
+rect -240 -6688 240 -6488
+rect 320 -6488 520 6693
+rect 600 6893 800 6894
+rect 880 6893 1080 6894
+rect 600 6693 1080 6893
+rect 600 -6488 800 6693
+rect 320 -6688 800 -6488
+rect 880 -6792 1080 6693
+<< metal1 >>
+rect -1259 7027 1259 7073
+rect -1259 6970 -1213 7027
+rect 1213 6970 1259 7027
+rect -1078 -6881 -1067 -6835
+rect -893 -6881 -882 -6835
+rect 882 -6881 893 -6835
+rect 1067 -6881 1078 -6835
+rect -1259 -7027 -1213 -6970
+rect 1213 -7027 1259 -6970
+rect -1259 -7073 1259 -7027
+<< properties >>
+string FIXED_BBOX -12360 -70500 12360 70500
+string gencell ppolyf_u
+string library gf180mcu
+string parameters w 1.0 l 67.905 m 1 nx 8 wmin 0.80 lmin 1.00 class resistor rho 3000 val 1758140.0 dummy 0 dw 0.057 term 0.0 sterm 0.0 caplen 0.4 snake 1 guard 1 guard_type pwell glc 1 grc 1 gtc 0 gbc 0 roverlap 0 endcov 100 full_metal 1
+<< end >>
