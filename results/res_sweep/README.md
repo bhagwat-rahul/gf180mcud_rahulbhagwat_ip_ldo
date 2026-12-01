@@ -105,9 +105,12 @@ largest transient current.
 
 ## Optional performance trades (not applied)
 
-- **`RZERO` ×2 at the same area** (`ppolyf_u`, W=10, L=45.028): PSRR @1 MHz
-  improves from 22.1 to **26.2 dB**, load step improves, worst PM 62.21°
-  (−0.16°), nominal PM 87.8° (−13°). Same area, better PSRR/transient.
+- **`RZERO` ×2 at the same area** (`ppolyf_u`, W=14.142, L=31.839): PSRR
+  @1 MHz improves from 22.1 to **26.23 dB**, load step improves, worst PM
+  62.20° (−0.16°), nominal PM 88.0° (−12.8°). Same area, better
+  PSRR/transient. The earlier `W=10, L=45.028` suggestion was actually **4×
+  R** (1576 Ω): it gives 31.37 dB @1 MHz but nominal PM 78.8° and worst PM
+  61.71°.
 - **`RA`/`RB` half length**: worst PM **82.1°** (+20°), area −223 µm², but
   PSRR @1 MHz drops to 20.8 dB (−1.3 dB) and the load step is 1–4 mV worse.
 - **`RPRE` R×2**: preload current 14.2 → **7.6 mA**, area halves, but the
