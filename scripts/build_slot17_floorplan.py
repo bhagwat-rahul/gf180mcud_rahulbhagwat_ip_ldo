@@ -21,12 +21,12 @@ WRAPPER = ROOT / 'layout/slot17_wrapper.mag'
 #   Bias/softstart sit near the right-side VIN/VREF/EN.
 BOXES = [
     ('ldo_power_stage', 400.0, 10.0, 450.0, 65.0, 21696),
-    ('ldo_load', 10.0, 90.0, 450.0, 70.0, 21417),
-    ('ldo_error_amp', 470.0, 90.0, 220.0, 60.0, 4734),
-    ('ldo_startup', 700.0, 90.0, 150.0, 60.0, 2189),
-    ('ldo_pgood', 860.0, 10.0, 160.0, 55.0, 3162),
+    ('ldo_pgood', 860.0, 100.0, 160.0, 55.0, 3162),
     ('ldo_bias', 1030.0, 10.0, 70.0, 20.0, 315),
     ('ldo_softstart', 1110.0, 10.0, 80.0, 40.0, 293),
+    ('ldo_load', 10.0, 100.0, 450.0, 70.0, 21417),
+    ('ldo_error_amp', 470.0, 100.0, 220.0, 60.0, 4734),
+    ('ldo_startup', 700.0, 100.0, 150.0, 60.0, 2189),
 ]
 
 

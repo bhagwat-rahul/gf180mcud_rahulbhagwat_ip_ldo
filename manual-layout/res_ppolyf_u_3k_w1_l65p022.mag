@@ -1,19 +1,30 @@
 magic
 tech gf180mcuD
-magscale 1 10
+magscale 1 5
 timestamp 1796128859
-<< ppolyres >>
-rect -100 -6502 100 6502
-<< polysilicon >>
-rect -100 6502 100 6604
-rect -100 -6604 100 -6502
-<< polycontact >>
-rect -22 6534 22 6580
-rect -22 -6580 22 -6534
-<< metal1 >>
-rect -130 6492 130 6622
-rect -130 -6622 130 -6492
 << pwell >>
-rect -240 -6744 240 6744
-<< properties >>
+rect -120 -3372 120 3372
+<< polysilicon >>
+rect -50 3290 50 3302
+rect -50 3267 -11 3290
+rect 11 3267 50 3290
+rect -50 3251 50 3267
+rect -50 -3267 50 -3251
+rect -50 -3290 -11 -3267
+rect 11 -3290 50 -3267
+rect -50 -3302 50 -3290
+<< polycontact >>
+rect -11 3267 11 3290
+rect -11 -3290 11 -3267
+<< ppolyres >>
+rect -50 -3251 50 3251
+<< metal1 >>
+rect -65 3290 65 3311
+rect -65 3267 -11 3290
+rect 11 3267 65 3290
+rect -65 3246 65 3267
+rect -65 -3267 65 -3246
+rect -65 -3290 -11 -3267
+rect 11 -3290 65 -3267
+rect -65 -3311 65 -3290
 << end >>
