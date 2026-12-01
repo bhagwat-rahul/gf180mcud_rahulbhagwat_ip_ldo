@@ -1,56 +1,53 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796128855
+timestamp 1795198976
+<< checkpaint >>
+rect -2100 -19950 2100 19950
 << pwell >>
-rect -416 -6160 416 6160
+rect -286 -18262 286 18262
 << ndiff >>
-rect 130 5961 230 5974
-rect 130 5915 143 5961
-rect 217 5915 230 5961
-rect 130 5848 230 5915
-rect -230 -5915 -130 -5848
-rect -230 -5961 -217 -5915
-rect -143 -5961 -130 -5915
-rect -230 -5974 -130 -5961
+rect -100 18063 100 18076
+rect -100 18017 -87 18063
+rect 87 18017 100 18063
+rect -100 17950 100 18017
+rect -100 -18017 100 -17950
+rect -100 -18063 -87 -18017
+rect 87 -18063 100 -18017
+rect -100 -18076 100 -18063
 << ndiffc >>
-rect 143 5915 217 5961
-rect -217 -5961 -143 -5915
+rect -87 18017 87 18063
+rect -87 -18063 87 -18017
 << psubdiff >>
-rect -392 6064 392 6136
-rect -392 6020 -320 6064
-rect -392 -6020 -379 6020
-rect -333 -6020 -320 6020
-rect 320 6020 392 6064
-rect -392 -6064 -320 -6020
-rect 320 -6020 333 6020
-rect 379 -6020 392 6020
-rect 320 -6064 392 -6020
-rect -392 -6136 392 -6064
+rect -262 18166 262 18238
+rect -262 18122 -190 18166
+rect -262 -18122 -249 18122
+rect -203 -18122 -190 18122
+rect 190 18122 262 18166
+rect -262 -18166 -190 -18122
+rect 190 -18122 203 18122
+rect 249 -18122 262 18122
+rect 190 -18166 262 -18122
+rect -262 -18238 262 -18166
 << psubdiffcont >>
-rect -379 -6020 -333 6020
-rect 333 -6020 379 6020
+rect -249 -18122 -203 18122
+rect 203 -18122 249 18122
 << ndiffres >>
-rect -230 5804 -50 5805
-rect -230 5705 50 5804
-rect -230 -5848 -130 5705
-rect -50 -5704 50 5705
-rect 130 -5704 230 5848
-rect -50 -5804 230 -5704
+rect -50 -17950 50 17950
 << metal1 >>
-rect -379 6077 379 6123
-rect -379 6020 -333 6077
-rect 333 6020 379 6077
-rect 132 5915 143 5961
-rect 217 5915 228 5961
-rect -228 -5961 -217 -5915
-rect -143 -5961 -132 -5915
-rect -379 -6077 -333 -6020
-rect 333 -6077 379 -6020
-rect -379 -6123 379 -6077
+rect -249 18179 249 18225
+rect -249 18122 -203 18179
+rect 203 18122 249 18179
+rect -98 18017 -87 18063
+rect 87 18017 98 18063
+rect -98 -18063 -87 -18017
+rect 87 -18063 98 -18017
+rect -249 -18179 -203 -18122
+rect 203 -18179 249 -18122
+rect -249 -18225 249 -18179
 << properties >>
-string FIXED_BBOX -3560 -61000 3560 61000
+string FIXED_BBOX -226 -18202 226 18202
 string gencell nplus_u
 string library gf180mcu
-string parameters w 0.5 l 58.043 m 1 nx 3 wmin 1.00 lmin 1.00 class resistor rho 60 val 21540.0 dummy 0 dw 0.01 term 0.0 sterm 0.0 caplen 0.4 snake 1 guard 1 glc 1 grc 1 gtc 0 gbc 0 roverlap 0 endcov 100 full_metal 1
+string parameters w 1.0 l 179.5 m 1 nx 1 wmin 1.00 lmin 1.00 class resistor rho 85 val 15.411k dummy 0 dw 0.01 term 0.0 sterm 0.0 caplen 0.4 snake 0 guard 1 glc 1 grc 1 gtc 0 gbc 0 roverlap 0 endcov 100 full_metal 1
 << end >>

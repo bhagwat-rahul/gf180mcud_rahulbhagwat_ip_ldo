@@ -13,7 +13,28 @@
 
 source /foss/pdks/gf180mcuD/libs.tech/netgen/gf180mcuD_setup.tcl
 
-equate classes ppolyf_u ppolyf_u_3k
+# Netgen wants circuit-scoped class names here.  The schematic class is
+# ppolyf_u_3k; extraction always produces ppolyf_u.
+if {[lsearch $cells1 ppolyf_u] >= 0 && [lsearch $cells2 ppolyf_u_3k] >= 0} {
+    equate classes "-circuit1 ppolyf_u" "-circuit2 ppolyf_u_3k"
+}
+if {[lsearch $cells2 ppolyf_u] >= 0 && [lsearch $cells1 ppolyf_u_3k] >= 0} {
+    equate classes "-circuit2 ppolyf_u" "-circuit1 ppolyf_u_3k"
+}
+
+# The PDK setup applies series/parallel reduction only to classes present in
+# each circuit, so mirror those settings onto the schematic-only 3k class.
+foreach ckt {-circuit1 -circuit2} {
+    set cells [expr {$ckt eq "-circuit1" ? "cells1" : "cells2"}]
+    if {[lsearch [set $cells] ppolyf_u_3k] >= 0} {
+        permute "$ckt ppolyf_u_3k" 1 2
+        property "$ckt ppolyf_u_3k" series enable
+        property "$ckt ppolyf_u_3k" series {r_width critical}
+        property "$ckt ppolyf_u_3k" series {r_length add}
+        property "$ckt ppolyf_u_3k" tolerance {r_length 0.01} {r_width 0.01}
+        property "$ckt ppolyf_u_3k" delete par1 pm par r
+    }
+}
 
 foreach ckt {-circuit1 -circuit2} {
     property "$ckt cap_mim_2f0_m4m5_noshield" parallel enable
@@ -24,7 +45,8 @@ foreach ckt {-circuit1 -circuit2} {
     property "$ckt cap_mim_2f0_m4m5_noshield" tolerance {c_length 0.001}
 }
 
-ignore class cap_pmos_03v3_b
-ignore class cap_nmos_03v3_b
-ignore class cap_pmos_03v3
-ignore class cap_nmos_03v3
+foreach cls {cap_pmos_03v3_b cap_nmos_03v3_b cap_pmos_03v3 cap_nmos_03v3} {
+    if {[lsearch $cells1 $cls] >= 0 || [lsearch $cells2 $cls] >= 0} {
+        ignore class $cls
+    }
+}

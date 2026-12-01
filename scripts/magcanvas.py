@@ -16,6 +16,7 @@ Usage from a build script:
     c.write('/path/to/cell.mag')
 """
 
+import math
 import os
 import re
 import time
@@ -206,32 +207,76 @@ class Canvas:
         return path
 
 
-def resistor_cell(width_um, length_um, path):
-    """Emit a gf180MCU ppolyf_u style resistor .mag.
+def resistor_geometry(width_um, length_um, max_seg_um=40.0):
+    """Return (nseg, seg_len, half_width, half_seg, pitch) for a resistor.
 
-        body        ppolyres, width x length          (unsalicided poly)
-        heads       polysilicon, 0.51 um beyond body
-        contacts    polycontact + metal1 pad on each head
-        isolation   pwell island (substrate is the global p-well)
-
-    Extraction then reports r_width/r_length from the drawn body and a
-    third terminal on VSUBS, the process substrate, which is the same net
-    as VSS on this chip.  Body width must be >= 0.8 um (DRC PRES.1).
+    Long resistors are split into equal series segments so the cell stays
+    compact; the segments are joined by metal1 straps.  Netgen's PDK setup
+    merges series poly resistors (same width, series length added), so the
+    extracted value is still one resistor of ``length_um``.
     """
     if width_um < 0.8:
         raise ValueError('PPOLYRES minimum width is 0.8 um (PRES.1)')
-    hw = width_um / 2.0
-    hl = length_um / 2.0
+    if length_um <= 0.0:
+        raise ValueError('PPOLYRES length must be positive')
+    nseg = max(1, int(math.ceil(length_um / max_seg_um)))
+    seg = length_um / nseg
+    return nseg, seg, width_um / 2.0, seg / 2.0, width_um + 1.0
+
+
+def resistor_terminals(width_um, length_um, max_seg_um=40.0):
+    """M1 pad centres of the two free resistor terminals, in cell coords."""
+    nseg, seg, hw, hl, pitch = resistor_geometry(width_um, length_um,
+                                                 max_seg_um)
+    # Pair i joins segments i and i+1 on the left for even i, right for odd i.
+    last_side = -1 if (nseg - 2) % 2 == 0 else 1
+    free_side = -last_side
+    return ((hl + 0.4, 0.0),
+            (free_side * (hl + 0.4), (nseg - 1) * pitch))
+
+
+def resistor_cell(width_um, length_um, path, max_seg_um=40.0):
+    """Emit a DRC-clean, LVS-extractable gf180MCU ppolyf_u resistor .mag.
+
+    Each segment is a straight unsalicided poly body (``ppolyres``) with a
+    polysilicon head, a 0.23 um poly contact set back 0.24 um from the
+    body (PRES.7 / CO.1), and a metal1 landing.  Segments longer than
+    ``max_seg_um`` are stacked and connected in series with metal1 straps;
+    netgen's series reduction turns them back into one resistor.
+
+    Extraction reports r_width/r_length from the drawn bodies and a third
+    terminal on VSUBS, the process substrate, which is the same net as VSS
+    on this chip.  The cell has no ports or labels; the parent names the
+    two free metal1 pads.
+    """
+    nseg, seg, hw, hl, pitch = resistor_geometry(width_um, length_um,
+                                                 max_seg_um)
     c = Canvas()
-    c.rect('ppolyres', -hw, -hl, hw, hl)
-    for sign in (1, -1):
-        c.rect('polysilicon', -hw, min(sign * hl, sign * (hl + 0.51)),
-               hw, max(sign * hl, sign * (hl + 0.51)))
-        c.rect('polycontact', -0.11, min(sign * (hl + 0.16), sign * (hl + 0.39)),
-               0.11, max(sign * (hl + 0.16), sign * (hl + 0.39)))
-        c.rect('metal1', -hw - 0.15, min(sign * (hl - 0.05), sign * (hl + 0.60)),
-               hw + 0.15, max(sign * (hl - 0.05), sign * (hl + 0.60)))
-    c.rect('pwell', -hw - 0.7, -hl - 1.21, hw + 0.7, hl + 1.21)
+    top = (nseg - 1) * pitch
+    c.rect('pwell', -hl - 1.21, -hw - 0.7, hl + 1.21, top + hw + 0.7)
+
+    for i in range(nseg):
+        y = i * pitch
+        c.rect('ppolyres', -hl, y - hw, hl, y + hw)
+        for sign in (1, -1):
+            c.rect('polysilicon',
+                   min(sign * hl, sign * (hl + 0.60)), y - hw,
+                   max(sign * hl, sign * (hl + 0.60)), y + hw)
+            c.rect('polycontact',
+                   min(sign * (hl + 0.24), sign * (hl + 0.47)), y - 0.115,
+                   max(sign * (hl + 0.24), sign * (hl + 0.47)), y + 0.115)
+            c.rect('metal1',
+                   min(sign * (hl - 0.05), sign * (hl + 0.75)), y - hw - 0.15,
+                   max(sign * (hl - 0.05), sign * (hl + 0.75)), y + hw + 0.15)
+
+    for i in range(nseg - 1):
+        side = -1 if i % 2 == 0 else 1
+        c.rect('metal1',
+               min(side * (hl + 0.60), side * (hl + 0.85)),
+               i * pitch - hw - 0.15,
+               max(side * (hl + 0.60), side * (hl + 0.85)),
+               (i + 1) * pitch + hw + 0.15)
+
     c.write(path)
     return path
 
