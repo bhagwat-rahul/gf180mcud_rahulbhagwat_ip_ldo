@@ -68,7 +68,8 @@ series NMOS and MNCL clamps the mirror gate to VSS. When low, the series NMOS
 gate is at VIN, so the switch stays low-resistance down to VLOAD = 0.
 MIR is 210 x 50u/1u and adds about 6 pF of drain junction capacitance at VOUT.} 0 700 0 0 0.3 0.3 {}
 N 220 300 220 330 {lab=VSS}
-N 470 220 470 250 {lab=ISET}
+N 470 220 500 220 {lab=VSS}
+C {lab_pin.sym} 500 220 0 0 {name=lmnswb lab=VSS}
 N 720 400 720 430 {lab=VSS}
 N 970 400 970 430 {lab=VSS}
 N 620 520 620 550 {lab=VSS}
@@ -131,11 +132,13 @@ N 2920 120 2920 90 {lab=LOAD_DIS}
 C {lab_pin.sym} 2920 90 0 0 {name=lsd1 lab=LOAD_DIS}
 N 2880 150 2840 150 {lab=PGOOD}
 C {lab_pin.sym} 2840 150 0 0 {name=lsg1 lab=PGOOD}
-N 2920 150 2920 180 {lab=NS1}
+N 2920 150 2950 150 {lab=VSS}
+C {lab_pin.sym} 2950 150 0 0 {name=lmn1b lab=VSS}
 C {gf180mcu_fd_pr/nfet_03v3.sym} 2900 210 0 0 {name=MN2 model=nfet_03v3 spiceprefix=X W=4u L=0.5u nf=1 m=1 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
 N 2880 210 2840 210 {lab=STBYB}
 C {lab_pin.sym} 2840 210 0 0 {name=lsg2 lab=STBYB}
-N 2920 210 2920 240 {lab=NS2}
+N 2920 210 2950 210 {lab=VSS}
+C {lab_pin.sym} 2950 210 0 0 {name=lmn2b lab=VSS}
 C {gf180mcu_fd_pr/nfet_03v3.sym} 2900 270 0 0 {name=MN3 model=nfet_03v3 spiceprefix=X W=4u L=0.5u nf=1 m=1 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
 N 2880 270 2840 270 {lab=LDENB_B}
 C {lab_pin.sym} 2840 270 0 0 {name=lsg3 lab=LDENB_B}
