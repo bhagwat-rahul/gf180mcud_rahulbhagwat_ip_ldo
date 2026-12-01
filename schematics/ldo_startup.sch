@@ -21,8 +21,12 @@ N 240 220 280 220 {lab=SWGC}
 N 320 250 320 290 {lab=CGFF}
 N -540 -100 -480 -100 {lab=ENB}
 N -420 -100 -360 -100 {lab=SWGC}
+N -340 -100 -280 -100 {lab=SWGC}
+N -220 -100 -160 -100 {lab=VIN}
 N -540 -180 -480 -180 {lab=ENB}
 N -420 -180 -360 -180 {lab=SWGCC}
+N -340 -180 -280 -180 {lab=SWGCC}
+N -220 -180 -160 -180 {lab=VIN}
 N -540 260 -480 260 {lab=VOUT}
 N -420 260 -360 260 {lab=BLD}
 N 240 500 280 500 {lab=BLED}
@@ -44,7 +48,7 @@ C {iopin.sym} -600 90 0 1 {name=p3 lab=GATE}
 C {iopin.sym} 600 60 0 0 {name=p4 lab=VOUT}
 C {iopin.sym} 600 90 0 0 {name=p5 lab=PGOOD}
 C {iopin.sym} 600 120 0 0 {name=p6 lab=ENB}
-C {gf180mcu_fd_pr/cap_mim_analog.sym} -200 60 3 0 {name=CC W=97.817u L=97.817u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=20}
+C {gf180mcu_fd_pr/cap_mim_analog.sym} -200 60 3 0 {name=CC W=97.817u L=97.817u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=21}
 C {lab_pin.sym} -280 60 0 0 {name=lp1 lab=COMP2}
 C {lab_pin.sym} -120 60 0 0 {name=lp2 lab=CCF}
 C {gf180mcu_fd_pr/cap_mim_analog.sym} -200 120 3 0 {name=CGF W=70.713u L=70.713u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=2}
@@ -62,10 +66,16 @@ C {gf180mcu_fd_pr/ppolyf_u_3k.sym} -450 -100 3 0 {name=RSWGC W=0.8u L=257.311u m
 C {lab_pin.sym} -540 -100 0 0 {name=lp11 lab=ENB}
 C {lab_pin.sym} -360 -100 0 0 {name=lp12 lab=SWGC}
 C {lab_pin.sym} -450 -80 0 0 {name=lp13 lab=VSS}
+C {gf180mcu_fd_pr/cap_mim_analog.sym} -250 -100 3 0 {name=CSWGC W=88.096u L=88.096u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=1}
+C {lab_pin.sym} -340 -100 0 0 {name=lp14 lab=SWGC}
+C {lab_pin.sym} -160 -100 0 0 {name=lp15 lab=VIN}
 C {gf180mcu_fd_pr/ppolyf_u_3k.sym} -450 -180 3 0 {name=RSWGCC W=0.8u L=257.311u model=ppolyf_u_3k spiceprefix=X m=1}
 C {lab_pin.sym} -540 -180 0 0 {name=lp26 lab=ENB}
 C {lab_pin.sym} -360 -180 0 0 {name=lp27 lab=SWGCC}
 C {lab_pin.sym} -450 -160 0 0 {name=lp28 lab=VSS}
+C {gf180mcu_fd_pr/cap_mim_analog.sym} -250 -180 3 0 {name=CSWGCC W=92.498u L=92.498u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=1}
+C {lab_pin.sym} -340 -180 0 0 {name=lp29 lab=SWGCC}
+C {lab_pin.sym} -160 -180 0 0 {name=lp30 lab=VIN}
 C {gf180mcu_fd_pr/ppolyf_u.sym} -450 260 3 0 {name=RBLD W=10u L=57.143u model=ppolyf_u spiceprefix=X m=1}
 C {lab_pin.sym} -540 260 0 0 {name=lp16 lab=VOUT}
 C {lab_pin.sym} -360 260 0 0 {name=lp17 lab=BLD}

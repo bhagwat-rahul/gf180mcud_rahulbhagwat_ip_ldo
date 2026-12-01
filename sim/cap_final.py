@@ -16,7 +16,7 @@ BASE_CAP = {
     'CM': (10.018, 1), 'CPRE_D': (6.011, 1), 'CMODE_D': (5.009, 1),
     'CFF': (1.002, 1),
 }
-FINAL = {'CC': 20, 'CSWGCC': 0, 'CIREF': 0, 'CSWGC': 0,
+FINAL = {'CC': 21, 'CSWGCC': 1, 'CIREF': 1, 'CSWGC': 1,
          'CGF': 2, 'CSS': 1, 'CM': 1, 'CPRE_D': 1, 'CMODE_D': 1, 'CFF': 1}
 
 

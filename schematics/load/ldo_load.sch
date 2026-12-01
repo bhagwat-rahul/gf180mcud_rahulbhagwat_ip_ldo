@@ -72,6 +72,11 @@ N 470 220 470 250 {lab=ISET}
 N 720 400 720 430 {lab=VSS}
 N 970 400 970 430 {lab=VSS}
 N 620 520 620 550 {lab=VSS}
+C {gf180mcu_fd_pr/cap_mim_analog.sym} 850 500 0 0 {name=CIREF W=92.498u L=92.498u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=1}
+N 850 470 850 440 {lab=IREF}
+C {lab_pin.sym} 850 440 0 0 {name=lc1 lab=IREF}
+N 850 530 850 560 {lab=VSS}
+C {lab_pin.sym} 850 560 0 0 {name=lc2 lab=VSS}
 
 C {gf180mcu_fd_pr/pfet_03v3.sym} 1500 150 0 0 {name=MPSTB model=pfet_03v3 spiceprefix=X W=2u L=0.5u nf=1 m=1 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
 C {gf180mcu_fd_pr/nfet_03v3.sym} 1500 300 0 0 {name=MNSTB model=nfet_03v3 spiceprefix=X W=1u L=0.5u nf=1 m=1 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
