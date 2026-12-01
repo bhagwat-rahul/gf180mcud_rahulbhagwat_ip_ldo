@@ -51,7 +51,7 @@ N 220 430 265 430 {lab=VIN}
 C {lab_pin.sym} 265 430 0 1 {name=l11 lab=VIN}
 N 180 430 135 430 {lab=MODEG}
 C {lab_pin.sym} 135 430 0 0 {name=l12 lab=MODEG}
-C {gf180mcu_fd_pr/ppolyf_u_3k.sym} 300 620 3 0 {name=RMODE_D W=0.8u L=257.311u model=ppolyf_u_3k spiceprefix=X m=1}
+C {gf180mcu_fd_pr/ppolyf_u_3k.sym} 300 620 3 0 {name=RMODE_D W=0.8u L=128.655u model=ppolyf_u_3k spiceprefix=X m=1}
 C {lab_pin.sym} 300 640 0 0 {name=lrb7 lab=VSS}
 C {gf180mcu_fd_pr/cap_mim_analog.sym} 400 620 0 0 {name=CMODE_D W=49.932u L=49.932u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=1}
 N 180 430 180 590 {lab=MODEG}
@@ -157,7 +157,7 @@ C {lab_wire.sym} 820 400 0 0 {name=l31 lab=EA}
 C {lab_wire.sym} 1140 400 0 0 {name=l32 lab=Q}
 C {lab_wire.sym} 620 560 0 0 {name=l33 lab=TAIL}
 C {lab_wire.sym} 220 350 0 0 {name=l34 lab=RUN_BIAS}
-C {gf180mcu_fd_pr/ppolyf_u.sym} 1000 620 3 0 {name=RZA W=10u L=28.229u model=ppolyf_u spiceprefix=X m=1}
+C {gf180mcu_fd_pr/ppolyf_u.sym} 1000 620 3 0 {name=RZA W=5u L=14.114u model=ppolyf_u spiceprefix=X m=1}
 C {lab_pin.sym} 1000 640 0 0 {name=lrb10 lab=VSS}
 N 970 620 940 620 {lab=EA}
 N 1030 620 1030 650 {lab=MC}

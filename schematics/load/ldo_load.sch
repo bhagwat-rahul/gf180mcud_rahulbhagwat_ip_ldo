@@ -33,7 +33,7 @@ C {lab_pin.sym} 410 220 0 0 {name=lp7 lab=LDB}
 N 470 250 470 280 {lab=ISET}
 N 470 280 520 280 {lab=ISET}
 C {lab_pin.sym} 490 280 0 0 {name=lp8 lab=ISET}
-C {gf180mcu_fd_pr/ppolyf_u.sym} 550 280 3 0 {name=RSET W=20u L=19.657u model=ppolyf_u spiceprefix=X m=1}
+C {gf180mcu_fd_pr/ppolyf_u.sym} 550 280 3 0 {name=RSET W=10u L=9.829u model=ppolyf_u spiceprefix=X m=1}
 N 550 300 550 320 {lab=VSS}
 C {lab_pin.sym} 550 320 0 0 {name=lp9 lab=VSS}
 N 580 280 580 340 {lab=IREF}
