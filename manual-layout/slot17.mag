@@ -1,0 +1,40 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1796131037
+<< comment >>
+rect 80000 2000 170000 15000
+rect 2000 18000 92000 32000
+rect 94000 18000 138000 30000
+rect 140000 18000 170000 30000
+rect 172000 2000 204000 13000
+rect 206000 2000 220000 6000
+rect 222000 2000 238000 10000
+use slot17_wrapper slot17_wrapper_0
+timestamp 0
+transform 1 0 0 0 1 0
+box -2010 -2010 256860 84552
+use ldo_top ldo_top_1
+timestamp 0
+transform 1 0 260000 0 1 0
+box 0 0 236724 153274
+<< labels >>
+flabel comment 80400 13000 169600 14600 0 FreeSans 700 0 0 0 ldo_power_stage
+flabel comment 80400 2400 169600 4000 0 FreeSans 700 0 0 0 450 x 65 um target, 21.7k um2 core
+flabel comment 2400 30000 91600 31600 0 FreeSans 700 0 0 0 ldo_load
+flabel comment 2400 18400 91600 20000 0 FreeSans 700 0 0 0 450 x 70 um target, 21.4k um2 core
+flabel comment 94400 28000 137600 29600 0 FreeSans 700 0 0 0 ldo_error_amp
+flabel comment 94400 18400 137600 20000 0 FreeSans 700 0 0 0 220 x 60 um target, 4.7k um2 core
+flabel comment 140400 28000 169600 29600 0 FreeSans 700 0 0 0 ldo_startup
+flabel comment 140400 18400 169600 20000 0 FreeSans 700 0 0 0 150 x 60 um target, 2.2k um2 core
+flabel comment 172400 11000 203600 12600 0 FreeSans 700 0 0 0 ldo_pgood
+flabel comment 172400 2400 203600 4000 0 FreeSans 700 0 0 0 160 x 55 um target, 3.2k um2 core
+flabel comment 206400 4000 219600 5600 0 FreeSans 700 0 0 0 ldo_bias
+flabel comment 206400 2400 219600 4000 0 FreeSans 700 0 0 0 70 x 20 um target, 0.3k um2 core
+flabel comment 222400 8000 237600 9600 0 FreeSans 700 0 0 0 ldo_softstart
+flabel comment 222400 2400 237600 4000 0 FreeSans 700 0 0 0 80 x 40 um target, 0.3k um2 core
+flabel comment 104000 34000 248000 37000 0 FreeSans 700 0 0 0 CAP OVERLAY REGION (m4/m5 over m1-m3)
+flabel comment 104000 38000 248000 41000 0 FreeSans 700 0 0 0 Boxes exclude cap banks; caps can overlap the active blocks
+flabel comment 2000 76000 180000 79000 0 FreeSans 700 0 0 0 PROVISIONAL FLOORPLAN - comment boxes only; move blocks as needed
+<< properties >>
+<< end >>
