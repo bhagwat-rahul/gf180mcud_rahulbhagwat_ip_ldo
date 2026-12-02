@@ -45,6 +45,17 @@ the required output.
   STANDBY/OFF.
 - RUN: `EN=1, STBY=0`; STANDBY: `EN=1, STBY=1`; OFF: `EN=0`.
 
+## PDK documentation
+
+A local snapshot of the GF180MCU PDK documentation is in
+`docs/gf180mcu-pdk/` (provenance and index: `docs/PDK_DOCS.md`). It covers
+the DRM, device models/layout rules, and the open_pdks flow. Refresh it
+with `scripts/fetch_pdk_docs.sh`.
+
+The snapshot is untracked to avoid committing ~35 MB of images. The
+installed PDK at `/foss/pdks/gf180mcuD` remains authoritative for the
+exact models and rule decks, and is newer than the published docs.
+
 ## Specification tests and current status
 
 Schematic results below use real GF180 MOS/poly/MIM models. The 1.2 V reference
