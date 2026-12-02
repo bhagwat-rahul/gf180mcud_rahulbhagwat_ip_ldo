@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796132197
+timestamp 1796207381
 use dev_nfet_03v3_w1_l0p5_m1  dev_nfet_03v3_w1_l0p5_m1_9
 timestamp 1796128859
 transform 1 0 44075 0 1 536
@@ -50,17 +50,17 @@ use dev_pfet_03v3_w8_l0p5_m1  dev_pfet_03v3_w8_l0p5_m1_0
 timestamp 1796128859
 transform 1 0 525 0 1 1236
 box -525 -1236 525 1236
-use res_ppolyf_u_w0p8_l438p419 res_ppolyf_u_w0p8_l438p419_11
-timestamp 1796128859
-transform 1 0 53090 0 1 6744
+use res_ppolyf_u_w0p8_l438p419  res_ppolyf_u_w0p8_l438p419_11
+timestamp 1796206564
+transform 1 0 53910 0 1 19730
 box -9010 -220 9010 1340
-use res_ppolyf_u_w0p8_l3941p45 res_ppolyf_u_w0p8_l3941p45_12
-timestamp 1796128859
-transform 1 0 58226 0 1 7110
+use res_ppolyf_u_w0p8_l3941p45  res_ppolyf_u_w0p8_l3941p45_12
+timestamp 1796206564
+transform 1 0 25736 0 1 27250
 box -10096 -220 10096 11140
-use res_ppolyf_u_w0p8_l6700p08 res_ppolyf_u_w0p8_l6700p08_13
-timestamp 1796128859
-transform 1 0 65118 0 1 7525
+use res_ppolyf_u_w0p8_l6700p08  res_ppolyf_u_w0p8_l6700p08_13
+timestamp 1796206564
+transform 1 0 55195 0 1 22900
 box -10095 -220 10095 18980
 << labels >>
 flabel metal1 0 2872 4000 3272 0 FreeSans 700 0 0 0 XMPEN pfet_03v3 | VP ENB VIN VIN
@@ -86,12 +86,12 @@ flabel metal1 9600 17850 13200 18250 0 FreeSans 700 0 0 0 PB
 port 2 nsew
 flabel metal1 14400 17850 18000 18250 0 FreeSans 700 0 0 0 EN
 port 3 nsew
-flabel metal1 19200 17850 22800 18250 0 FreeSans 700 0 0 0 ENB
+flabel space 19200 17850 22800 18250 0 FreeSans 700 0 0 0 ENB
 port 4 nsew
-flabel metal1 24000 17850 27600 18250 0 FreeSans 700 0 0 0 VREF
+flabel space 24000 17850 27600 18250 0 FreeSans 700 0 0 0 VREF
 port 5 nsew
-flabel metal1 28800 17850 32400 18250 0 FreeSans 700 0 0 0 VFB
+flabel space 28800 17850 32400 18250 0 FreeSans 700 0 0 0 VFB
 port 6 nsew
-flabel metal1 33600 17850 37200 18250 0 FreeSans 700 0 0 0 PGOOD
+flabel space 33600 17850 37200 18250 0 FreeSans 700 0 0 0 PGOOD
 port 7 nsew
 << end >>
