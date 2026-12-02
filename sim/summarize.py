@@ -16,6 +16,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -24,6 +26,38 @@ def load(path):
         return json.loads(Path(path).read_text())
     except (FileNotFoundError, json.JSONDecodeError):
         return None
+
+
+def run_data_dir(work):
+    """Return the directory holding raw run.py data.
+
+    run_all.sh uses ``<work>/run``; a hand-assembled review tree may keep the
+    same files directly under ``<work>``.
+    """
+    run = Path(work) / 'run'
+    return run if run.is_dir() else Path(work)
+
+
+def zero_load_stats(work):
+    """Extract the 0 A external-load point from the DC sweeps.
+
+    The first DC sweep point is ILOAD = 0.  The RUN preload is still on, so
+    this is a minimum-load measurement, not a zero-supply-current point.
+    """
+    files = sorted(run_data_dir(work).glob('dc_*_0.dat'))
+    if not files:
+        return None
+    vout, iq = [], []
+    for path in files:
+        data = np.loadtxt(path, skiprows=1, ndmin=2)
+        if data.size == 0:
+            continue
+        vout.append(float(data[0, 1]))
+        iq.append(float(-data[0, 2] + 1e-6 - data[0, 3]))
+    if not vout:
+        return None
+    return dict(n=len(vout), vout_min=min(vout), vout_max=max(vout),
+                iq_min=min(iq), iq_max=max(iq))
 
 
 def read_exit(work, name):
@@ -84,6 +118,7 @@ def main():
     psrr = load(work / 'psrr' / 'results.json')
     line = load(work / 'line' / 'results.json')
     noise = load(work / 'noise' / 'results.json')
+    zero = zero_load_stats(work)
 
     exits = {name: read_exit(work, name) for name in
              ('loopgain', 'run', 'load-steps', 'psrr', 'line', 'noise',
@@ -127,6 +162,9 @@ def main():
     iq_max = max((r.get('iq_total_max_A', 0) for r in stby_dc), default=None)
     valid_ac = [r for r in ac if r.get('valid')]
     worst = min(valid_ac, key=lambda r: r['min_pm_deg'], default=None)
+    ac_zero = [r for r in valid_ac
+               if not r.get('standby') and r.get('load_A') == 0]
+    worst_zero = min(ac_zero, key=lambda r: r['min_pm_deg'], default=None)
     drop_21 = [r.get('vout_at_2p1V') for r in dropout if r.get('vout_at_2p1V') is not None]
     failures = (run or {}).get('failures', {})
 
@@ -177,7 +215,12 @@ def main():
             return ''
 
     git_sha = cmd_out(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'])
-    git_dirty = bool(cmd_out(['git', '-C', str(ROOT), 'status', '--porcelain']))
+    # The generated results themselves are expected to be dirty while the
+    # summary is being written.  Only source/schematic edits should mark the
+    # run as dirty.
+    git_dirty = bool(cmd_out(
+        ['git', '-C', str(ROOT), 'status', '--porcelain', '--', '.',
+         ':!results']))
     manifest = {
         'generated_utc': datetime.now(timezone.utc).isoformat(),
         'mode': args.mode,
@@ -185,7 +228,9 @@ def main():
         'git_sha': git_sha,
         'git_dirty_at_generation': git_dirty,
         'pdk_root': os.environ.get('PDK_ROOT'),
-        'pdk': os.environ.get('PDK', 'gf180mcuD'),
+        # This repository only targets GF180MCU-D.  Do not let a stale PDK
+        # variable from another project leak into the manifest.
+        'pdk': 'gf180mcuD',
         'python': sys.version.split()[0],
         'ngspice': version_out(['ngspice', '-v'], 'ngspice-'),
         'xschem': version_out(['xschem', '--version'], 'XSCHEM'),
@@ -227,6 +272,27 @@ def main():
         add('> The proposal target set includes the 0↔100 mA / 100 ns '
             'transition. The dedicated exact-step check above is the relevant '
             'gate; a pass of the broad matrix does not satisfy it.')
+        add('')
+    add('## Load-current convention and 0 A external')
+    add('')
+    add('All load currents in this bundle are **external testbench sink current**. '
+        'The RUN preload (`MPPRE` + `RPRE`) is on in RUN and off in STANDBY/OFF, '
+        'so a "0 mA" point is 0 A external, not zero total supply current. '
+        'The preload is the specified RUN minimum load; true zero internal '
+        'load is not a specified operating mode.')
+    add('')
+    if zero:
+        add('| 0 A external, preload on | Result |')
+        add('|---|---|')
+        add(f'| DC VOUT, {zero["n"]} PVT rows | '
+            f'{fmt(zero["vout_min"], 5, " V")} – {fmt(zero["vout_max"], 5, " V")} |')
+        add(f'| RUN supply current, VIN + imported bias/reference | '
+            f'{fmt(zero["iq_min"] * 1e3, 2, " mA")} – '
+            f'{fmt(zero["iq_max"] * 1e3, 2, " mA")} |')
+        if worst_zero:
+            add(f'| AC at 0 A external, {len(ac_zero)} cases | '
+                f'worst PM {fmt(worst_zero["min_pm_deg"], 2, "°")} '
+                f'(`{worst_zero["name"]}`) |')
         add('')
     add('## Broad matrix')
     add('')
@@ -303,6 +369,16 @@ def main():
                 f'{fmt(r.get("recovery_us"), 2, " µs")} | {status(r.get("ok"))} |')
         add('')
         add(f'Overall: **{status(load_ok)}**')
+        if steps:
+            add('')
+            add(f'Across all {len(steps)} cases: VOUT '
+                f'{fmt(min(r.get("min_V") for r in steps), 5, " V")} – '
+                f'{fmt(max(r.get("max_V") for r in steps), 5, " V")}, '
+                f'recovery ≤ {fmt(max(r.get("recovery_us") for r in steps), 3, " µs")}.')
+        add('')
+        add('The 1.62–1.98 V gate is a provisional large-signal gate, wider than '
+            'the ±3% DC band (1.746–1.854 V). If the application requires ±3% '
+            'throughout the 100 ns step, the measured excursions do not meet it.')
     add('')
     add('## Additional LDO characterization (provisional)')
     add('')
@@ -455,10 +531,13 @@ def main():
     add('- PSRR, line-step and output-noise limits above are provisional; '
         'they are not part of the five-item proposal. The load\'s '
         'supply/noise sensitivity must set the final targets.')
-    add('- The nominal 100 pF / 27 °C / 3.3 V 0↔100 mA / 100 ns step '
-        'passes the dedicated checker. The full 270-case PVT exact-step matrix '
-        'has not been run; use `--load-steps full` to execute it. The checker '
-        'applies the measured current ramp from a settled RUN operating point.')
+    add('- The exact-step checker applies a 0↔100 mA external current ramp on '
+        'top of the RUN preload. The committed matrix is the full 270-case PVT '
+        'run; no load-step cases are omitted. The 1.62–1.98 V gate is not the '
+        '±3% DC band.')
+    add('- The on-die NMOS load is disabled in the broad matrix (`LDENB=1`). '
+        'A nominal `LDENB=0` operating point draws about 97.8 mA, not 100 mA; '
+        'load-mirror PVT/mismatch coverage remains a pre-tapeout item.')
     add('')
     add('## Artifacts')
     add('')

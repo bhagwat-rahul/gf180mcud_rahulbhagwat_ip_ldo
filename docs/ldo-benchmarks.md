@@ -34,7 +34,7 @@ full load.
 Two observations matter for this design:
 
 - **Iq:** the automotive always-on benchmark is 3-5 µA for 300 mA parts, and
-  18-25 µA for 100 mA parts. This design's 19.42 µA meets the proposal's
+  18-25 µA for 100 mA parts. This design's 19.26 µA meets the proposal's
   ≤20 µA limit but is not competitive with the 3-5 µA always-on class.
 - **PSRR:** the 100 mA automotive reference point is 80 dB at 100 Hz and 55 dB
   at 100 kHz. This design is 68-75 dB at 100 Hz, but only 35-49 dB at 100 kHz
@@ -174,7 +174,7 @@ This design's line-step result is strongly edge-rate dependent:
 
 | VIN step | Edge | Deviation (PVT) | Recovery |
 |---|---|---|---|
-| 3.3 ↔ 3.0/3.6 V | 100 ns | 26-134 mV | ≤0.73 µs |
+| 3.3 ↔ 3.0/3.6 V | 100 ns | 26-132 mV | ≤0.69 µs |
 | 3.3 ↔ 3.0/3.6 V | 1 µs | 3-10 mV | ≤0.33 µs |
 | 3.3 ↔ 3.0/3.6 V | 10 µs | 0.3-1.0 mV | <0.01 µs |
 
@@ -188,7 +188,7 @@ The loop-gain Bode plot is the primary check; the load-step ringing is the
 board-level sanity check. Worst-case stability is at **maximum output
 capacitance and minimum load current**, because the output pole moves down.
 This design's 1,080-case AC matrix covers 10 pF-1 nF and 0-100 mA, with a worst
-PM of 62.37°. That is the right corner set.
+PM of 62.54°. That is the right corner set.
 
 ### DC accuracy, dropout and fault tests
 
@@ -233,7 +233,7 @@ protection.
 
 | Metric | This design | Comparable reference | Reading |
 |---|---|---|---|
-| Iq | 19.42 µA (STANDBY ≤1 mA) | 3-5 µA (TPS7B82/NEX90x30), 18-25 µA (MIC5233/MCP1792) | Meets proposal; mid-pack for 100 mA; not always-on class |
+| Iq | 19.26 µA (STANDBY ≤1 mA) | 3-5 µA (TPS7B82/NEX90x30), 18-25 µA (MIC5233/MCP1792) | Meets proposal; mid-pack for 100 mA; not always-on class |
 | PSRR @100 Hz | 68-75 dB | 80 dB (MCP1792) | Within 5-12 dB |
 | PSRR @100 kHz | 35-49 dB | 55 dB (MCP1792) | 6-20 dB low |
 | PSRR @1 MHz | 12-26 dB | 36 dB (2026 capless NMOS) | ~10-24 dB low |
@@ -242,9 +242,9 @@ protection.
 | Load regulation | ~0.6 mV over 0-100 mA (0.03 %) | 0.2 % typ, 2 % max (MCP1792) | Strong |
 | Dropout | <300 mV @100 mA | 250 mV typ, 400 mV max (MCP1792) | Comparable |
 | Load step, 100 ns | 66-81 mV (3.7-4.5 %) | 58 mV for 1-100 mA (2026 capless) | Comparable; ±3 % gate is too tight |
-| Line step, 100 ns | 26-134 mV for 0.6 V | 307 mV for 1.8 V/1 µs (2021 180 nm) | Comparable once normalized |
+| Line step, 100 ns | 26-132 mV for 0.6 V | 307 mV for 1.8 V/1 µs (2021 180 nm) | Comparable once normalized |
 | Line step, 1 µs | 3-10 mV | — | Strong |
-| Phase margin | 62.37° worst | ≥60° target | Pass |
+| Phase margin | 62.54° worst | ≥60° target | Pass |
 | Protection | None | UVLO, OCP/foldback, TSD, reverse | Gap for automotive |
 | Qualification | Simulation only | AEC-Q100 Grade 0/1 | Gap for automotive |
 

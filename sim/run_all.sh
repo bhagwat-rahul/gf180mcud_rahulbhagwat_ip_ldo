@@ -64,7 +64,9 @@ case "$LOAD_STEPS" in nominal|full|skip) ;; *) echo "bad --load-steps $LOAD_STEP
 [[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "--jobs must be positive" >&2; exit 2; }
 
 export PDK_ROOT="${PDK_ROOT:-/foss/pdks}"
-export PDK="${PDK:-gf180mcuD}"
+# This repository is GF180MCU-D only. A stale PDK variable from another
+# project would otherwise be copied into the manifest.
+export PDK=gf180mcuD
 mkdir -p "$WORK" "$RESULTS"
 
 for tool in python3 ngspice xschem; do

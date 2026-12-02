@@ -46,6 +46,13 @@ def load(path):
     return np.loadtxt(path, skiprows=1, ndmin=2)
 
 
+def run_data_dir(work):
+    """run_all.sh writes raw run data under <work>/run; hand-built trees may
+    keep the same files directly under <work>."""
+    run = work / 'run'
+    return run if run.is_dir() else work
+
+
 def interp(f, y, grid):
     return np.interp(grid, f, y)
 
@@ -53,7 +60,7 @@ def interp(f, y, grid):
 def dc_curves(work, mode):
     """mode 0 = RUN, 1 = STANDBY. Returns (load_mA, vout, iq_uA)."""
     out = []
-    for p in sorted((work / 'run').glob(f'dc_*_{mode}.dat')):
+    for p in sorted(run_data_dir(work).glob(f'dc_*_{mode}.dat')):
         d = load(p)
         load_a = d[:, 0]
         vout = d[:, 1]
@@ -85,9 +92,9 @@ def plot_dc_iq(work, out):
         ax.legend(loc='lower left')
     axes[0, 0].set_ylim(1.7995, 1.8015)
     axes[0, 1].set_ylim(1.800, 1.825)
-    axes[0, 0].text(0.98, 0.05, '1.80030–1.80090 V over 45 PVT rows',
+    axes[0, 0].text(0.98, 0.05, '1.80040–1.80099 V over 45 PVT rows',
                     transform=axes[0, 0].transAxes, ha='right', fontsize=9)
-    axes[0, 1].text(0.98, 0.05, '1.80348–1.82261 V over 45 PVT rows',
+    axes[0, 1].text(0.98, 0.05, '1.80358–1.82283 V over 45 PVT rows',
                     transform=axes[0, 1].transAxes, ha='right', fontsize=9)
 
     ax = axes[1, 0]
@@ -99,7 +106,7 @@ def plot_dc_iq(work, out):
         ax.plot(g, med, color=color, lw=2, label=f'{label} median')
     ax.axhline(20, color=COL['red'], ls='--', lw=1, label='20 µA limit')
     ax.set(xlabel='Load current (mA)', ylabel='Quiescent current (µA)',
-           title='Quiescent current: worst 19.42 µA in STANDBY')
+           title='Quiescent current: worst 19.26 µA in STANDBY')
     ax.set_xscale('symlog', linthresh=0.01)
     ax.set_xlim(0, 100)
     ax.set_ylim(13, 21)
@@ -108,16 +115,16 @@ def plot_dc_iq(work, out):
     axes[1, 1].axis('off')
     axes[1, 1].text(0.02, 0.95,
                     'DC regulation\n'
-                    '• RUN 0–100 mA: 1.80030–1.80090 V\n'
-                    '• STANDBY 0–1 mA: 1.80348–1.82261 V\n'
+                    '• RUN 0–100 mA: 1.80040–1.80099 V\n'
+                    '• STANDBY 0–1 mA: 1.80358–1.82283 V\n'
                     '• ±3% window: 1.746–1.854 V\n'
-                    '• Worst IQ: 19.42 µA (limit 20 µA)\n\n'
+                    '• Worst IQ: 19.26 µA (limit 20 µA)\n\n'
                     'Loop gain\n'
                     '• 1,080 Tian cases, all valid\n'
-                    '• Worst PM: 62.37°\n'
+                    '• Worst PM: 62.54°\n'
                     '  (ss, −40 °C, 3.6 V, 1 nF, STANDBY 0 A)\n\n'
                     'Dropout\n'
-                    '• VOUT 1.80012–1.80033 V at VIN = 2.1 V, 100 mA\n'
+                    '• VOUT 1.80020–1.80042 V at VIN = 2.1 V, 100 mA\n'
                     '• <300 mV headroom',
                     va='top', fontsize=10, linespacing=1.5)
     fig.suptitle('DC regulation, quiescent current and loop-gain margin — full PVT',
@@ -171,7 +178,12 @@ def plot_pm(out, res):
 def plot_load_step(work, out):
     data = {}
     for d in ('up', 'down'):
-        a = load(work / 'load-steps' / f'step_typical_27_3.3_100_{d}.dat')
+        matches = sorted((work / 'load-steps').glob(
+            f'step_typical_27*_3.3_100*_{d}.dat'))
+        if not matches:
+            raise SystemExit(f'nominal {d} load-step data not found under '
+                             f'{work / "load-steps"}')
+        a = load(matches[0])
         data[d] = (a[:, 0] * 1e6, a[:, 1], a[:, 5] * 1e3)
 
     fig, axes = plt.subplots(2, 1, figsize=(12, 7), constrained_layout=True)
@@ -253,7 +265,7 @@ def plot_psrr(work, out):
                          lw=2, label='median')
         axes[1].set(title=f'100 mA / 100 pF: {len(files)} PVT cases')
         axes[1].legend(loc='upper right')
-    fig.suptitle('PSRR: 72.5 dB at 1 kHz, 44.5 dB at 100 kHz, 22.2 dB at 1 MHz (100 mA)',
+    fig.suptitle('PSRR: 73.1 dB at 1 kHz, 44.2 dB at 100 kHz, 22.3 dB at 1 MHz (100 mA)',
                  fontsize=13)
     fig.savefig(out / '04_psrr.png', dpi=170)
     plt.close(fig)
@@ -300,7 +312,7 @@ def plot_noise(work, out):
     axes[1].set(ylabel='Integrated RMS (µVrms)', title='10 Hz–100 kHz integrated noise')
     axes[1].set_ylim(0, 110)
     axes[1].legend(loc='upper left')
-    fig.suptitle('Output noise: 28–35 µVrms (10 Hz–100 kHz), 11–20 nV/√Hz at 1 MHz',
+    fig.suptitle('Output noise: 27.7–34.8 µVrms (10 Hz–100 kHz), 10.6–19.5 nV/√Hz at 1 MHz',
                  fontsize=13)
     fig.savefig(out / '05_noise.png', dpi=170)
     plt.close(fig)
@@ -337,11 +349,11 @@ def plot_noise_pvt(work, res, out):
                     title=f'All {len(rms)} cases are below 35 µVrms')
         axes[1].text(0.98, 0.95,
                      f'range {min(rms):.1f}–{max(rms):.1f} µVrms\n'
-                     f'1 MHz spot 10.9–19.9 nV/√Hz',
+                     f'1 MHz spot 10.6–19.5 nV/√Hz',
                      transform=axes[1].transAxes, ha='right', va='top',
                      fontsize=9)
         axes[1].legend(loc='center right')
-    fig.suptitle('Noise across PVT: 27.7–34.8 µVrms; 10.9–19.9 nV/√Hz at 1 MHz',
+    fig.suptitle('Noise across PVT: 27.7–34.8 µVrms; 10.6–19.5 nV/√Hz at 1 MHz',
                  fontsize=13)
     fig.savefig(out / '05b_noise_pvt.png', dpi=170)
     plt.close(fig)
@@ -373,7 +385,7 @@ def plot_line_pvt(res, out):
                 title='60 PVT line steps, 0.3 V / 100 ns')
     axes[0].legend(loc='upper right')
     axes[0].text(0.02, 0.95,
-                 '0 mA: 57–134 mV\n100 mA: 26–71 mV',
+                 '0 mA: 57–132 mV\n100 mA: 26–71 mV',
                  transform=axes[0].transAxes, va='top', fontsize=9)
 
     corners = ['typical', 'ff', 'ss', 'fs', 'sf']
@@ -394,7 +406,7 @@ def plot_line_pvt(res, out):
     axes[1].set(xlabel='Corner', ylabel='Peak deviation (mV)',
                 title='Corner/temperature/load distribution')
     axes[1].legend(ncol=2, fontsize=7, loc='upper right')
-    fig.suptitle('Line-step PVT: worst 134 mV at 0 mA/125 °C; all 60 above the 20 mV gate',
+    fig.suptitle('Line-step PVT: worst 132 mV at 0 mA/125 °C; all 60 above the 20 mV gate',
                  fontsize=13)
     fig.savefig(out / '06b_line_pvt.png', dpi=170)
     plt.close(fig)
@@ -451,10 +463,10 @@ def plot_line_step(work, out):
                 title='100 mA, typical/27 °C: deviation vs edge')
     axes[1].set_ylim(0, max(v for v in vals if np.isfinite(v)) * 1.25)
     axes[1].text(0.02, 0.95,
-                 'Full 100 ns PVT range: 26–134 mV\n'
+                 'Full 100 ns PVT range: 26–132 mV\n'
                  '(worst at 0 mA / 125 °C)',
                  transform=axes[1].transAxes, va='top', fontsize=9)
-    fig.suptitle('Line step: 42 mV at 100 ns/100 mA, ≤10 mV at 1 µs, <1 mV at 10 µs',
+    fig.suptitle('Line step: 40 mV at 100 ns/100 mA, ≤10 mV at 1 µs, <1 mV at 10 µs',
                  fontsize=13)
     fig.savefig(out / '06_line_step.png', dpi=170)
     plt.close(fig)
@@ -462,7 +474,7 @@ def plot_line_step(work, out):
 
 def plot_dropout_startup(work, out):
     fig, axes = plt.subplots(1, 2, figsize=(13, 5), constrained_layout=True)
-    files = sorted((work / 'run').glob('drop_*.dat'))
+    files = sorted(run_data_dir(work).glob('drop_*.dat'))
     for p in files:
         a = load(p)
         axes[0].plot(a[:, 0], a[:, 1], color=COL['gray'], lw=0.7, alpha=0.45)
@@ -474,7 +486,7 @@ def plot_dropout_startup(work, out):
     axes[0].set_ylim(1.60, 1.85)
     axes[0].legend(loc='lower right')
     axes[0].text(0.02, 0.95,
-                 'At VIN = 2.1 V: 1.80012–1.80033 V\n'
+                 'At VIN = 2.1 V: 1.80020–1.80042 V\n'
                  'Dropout < 300 mV',
                  transform=axes[0].transAxes, va='top', fontsize=9)
 
@@ -482,7 +494,7 @@ def plot_dropout_startup(work, out):
     for name, label, color, ls in [
             ('startup_no_load', 'no load', COL['blue'], '-'),
             ('startup_100mA', '100 mA', COL['orange'], '--')]:
-        p = work / 'run' / f'{name}.dat'
+        p = run_data_dir(work) / f'{name}.dat'
         if not p.exists():
             continue
         a = load(p)
@@ -492,7 +504,7 @@ def plot_dropout_startup(work, out):
                    alpha=0.7, label=f'PGOOD {label}')
     axes[1].axhline(1.8, color=COL['gray'], lw=0.8, ls=':')
     axes[1].set(xlabel='Time (µs)', ylabel='VOUT (V)',
-                title='Startup: 99% at ~104 µs (no load / 100 mA)')
+                title='Startup: 99% at ~34 µs (no load / 100 mA)')
     axes[1].set_xlim(0, 160)
     axes[1].set_ylim(0, 1.9)
     axes[1].legend(loc='lower right')
@@ -501,7 +513,7 @@ def plot_dropout_startup(work, out):
     ax_pg.grid(False)
     axes[1].text(0.02, 0.92, 'dotted: PGOOD', transform=axes[1].transAxes,
                  fontsize=8, color=COL['gray'])
-    fig.suptitle('Dropout and startup: <300 mV at 100 mA; soft-start settles in ~104 µs',
+    fig.suptitle('Dropout and startup: <300 mV at 100 mA; soft-start reaches 99% in ~34 µs',
                  fontsize=13)
     fig.savefig(out / '07_dropout_startup.png', dpi=170)
     plt.close(fig)
@@ -515,7 +527,7 @@ def plot_floorplan(out):
     axes[0].set_title('Active blocks under the MIM overlay — 1,246.85 × 382.20 µm')
     axes[0].axis('off')
     axes[1].imshow(caps)
-    axes[1].set_title('MIM cap floorplan — 484.7k µm² (92.2% of the slot)')
+    axes[1].set_title('MIM layout overlay — 484.7k µm²; schematic needs 504 pF / 0.252 mm²')
     axes[1].axis('off')
     fig.suptitle('Die floorplan: cap banks on m4/m5 over m1–m3 active circuitry',
                  fontsize=13)
@@ -533,7 +545,7 @@ def main():
     res = args.results.resolve()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    if not (work / 'run' / 'dc_typical_27_3.3_0.dat').exists():
+    if not (run_data_dir(work) / 'dc_typical_27_3.3_0.dat').exists():
         raise SystemExit(f'raw characterization data not found under {work}; '
                          'run sim/run_all.sh --full first')
     plot_dc_iq(work, out)

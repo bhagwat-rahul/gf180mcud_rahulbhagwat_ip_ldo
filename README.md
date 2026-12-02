@@ -38,7 +38,7 @@ the required output.
 - Single-loop PMOS LDO, 3.3 V → 1.8 V, 0–100 mA, external 1.2 V reference and
   externally sourced 1 µA bias.
 - Two-stage error amplifier, adaptive bias in RUN, mode-switched compensation
-  zero (400 Ω in RUN, 18 kΩ in STANDBY), soft-start, sequenced startup,
+  zero (400 Ω in RUN, 21.54 kΩ in STANDBY), soft-start, sequenced startup,
   PGOOD and an on-die 0–100 mA NMOS mirror load.
 - GF180MCU-D poly resistors and MIM capacitors; full-custom analog layout, no
   Verilog. The on-die load is self-sequenced after PGOOD and forced off in
@@ -60,21 +60,28 @@ exact models and rule decks, and is newer than the published docs.
 
 Schematic results below use real GF180 MOS/poly/MIM models. The 1.2 V reference
 and 1 µA bias are ideal; mismatch, layout parasitics and package models are not
-included. Layout checks are listed separately.
+included. Layout checks are listed separately. The severity-ranked review and
+freeze disposition is in `results/REVIEW.md`.
 
 | Spec | Test bench | Current result | Status |
 |---|---|---|---|
-| 3.3 V → 1.8 V, ±3% | `sim/run.py` DC: 45 RUN + 45 STANDBY PVT rows (5 MOS corners × 3 temperatures × 3 supplies) | RUN 1.80030–1.80090 V; STANDBY 1.80348–1.82261 V | **PASS** |
-| STANDBY ≤1 mA, IQ ≤20 µA | `sim/run.py` DC | Worst **19.42 µA** including imported bias/reference | **PASS** |
-| ≥60° phase margin across PVT/load/capacitance | `sim/run.py` AC: 1,080 Tian two-source cases, 10/100/1000 pF, RUN 0–100 mA, STANDBY 0/1 mA | All valid; worst **62.37°** (`ss`, −40 °C, 3.6 V, 1 nF, STANDBY 0 A) | **PASS** |
-| ≤300 mV dropout at 100 mA | `sim/run.py` dropout: 15 PVT rows, VIN 3.3→1.7 V | VOUT 1.80012–1.80033 V at VIN=2.1 V | **PASS** |
-| Startup and OFF discharge | `sim/run.py` startup/OFF: 7 cases, no load / 1.8 kΩ / 18 Ω | −1.4 mV to 1.80078 V; 90% discharge <10 µs at 100 pF | **PASS** |
-| PGOOD and RUN↔STANDBY↔RUN | `sim/run.py` comparator and mode ramps | PGOOD rising 1.6248 V, falling 1.5342 V; modes 1.7729–1.8327 V | **PASS** |
-| RUN 0↔100 mA, 100 ns edges | `sim/check_load_steps.py` exact step from a settled RUN point | Up: 1.7341–1.8086 V; down: 1.7912–1.8817 V; recovery ≤0.01 µs | **PASS (nominal)**; full 270-case PVT **PENDING** |
-| 0–100 mA on-die load | Internal NMOS mirror load | 97.2 mA at VREF=1.2 V; `LDENB` disables it | **PASS** (97.2 mA internal; 100 mA external benches) |
+| 3.3 V → 1.8 V, ±3% | `sim/run.py` DC: 45 RUN + 45 STANDBY PVT rows (5 MOS corners × 3 temperatures × 3 supplies) | RUN 1.80040–1.80099 V; STANDBY 1.80358–1.82283 V | **PASS** |
+| STANDBY ≤1 mA, IQ ≤20 µA | `sim/run.py` DC | Worst **19.26 µA** including imported bias/reference | **PASS** |
+| ≥60° phase margin across PVT/load/capacitance | `sim/run.py` AC: 1,080 Tian two-source cases, 10/100/1000 pF, RUN 0–100 mA, STANDBY 0/1 mA | All valid; worst **62.54°** (`ss`, −40 °C, 3.6 V, 1 nF, STANDBY 0 A) | **PASS** |
+| ≤300 mV dropout at 100 mA | `sim/run.py` dropout: 15 PVT rows, VIN 3.3→1.7 V | VOUT 1.80020–1.80042 V at VIN=2.1 V | **PASS** |
+| Startup and OFF discharge | `sim/run.py` startup/OFF: 7 cases, no load / 1.8 kΩ / 18 Ω | −7.4 mV to 1.80088 V; 90% discharge <10 µs at 100 pF | **PASS** |
+| PGOOD and RUN↔STANDBY↔RUN | `sim/run.py` comparator and mode ramps | PGOOD rising 1.6248 V, falling 1.5341 V; modes 1.7728–1.8419 V | **PASS** |
+| RUN 0↔100 mA, 100 ns edges | `sim/check_load_steps.py` exact step from a settled RUN point | 270/270 PVT cases; 1.6805–1.9596 V; recovery ≤0.034 µs | **PASS (provisional 1.62–1.98 V gate)** |
+| 0–100 mA on-die load | Internal NMOS mirror load | 97.8 mA at VREF=1.2 V; `LDENB` disables it | **PASS (nominal)**; 100 mA external benches |
+
+All load currents above are **external testbench sink current**. In RUN the
+on-chip preload is also on: at 0 A external the 45 RUN rows draw
+11.64–17.66 mA and regulate to 1.80046–1.80099 V. The preload is the specified
+minimum load; true zero internal load is not a specified operating mode.
+The exact-step gate (1.62–1.98 V) is wider than ±3%; see the caveat below.
 
 Supporting in-run transient: 10 cases with 10 µs and 100 ns edges; the 100 ns
-edge reaches 1.7362–1.8766 V and all cases settle inside ±3%.
+edge reaches 1.7380–1.8766 V and all cases settle inside ±3%.
 
 ## Additional characterization (not in the proposal)
 
@@ -84,15 +91,15 @@ proposal**, so the limits below are provisional engineering targets.
 
 | Test | Full-PVT result | Provisional gate |
 |---|---|---|
-| PSRR | 405 cases: 1 kHz 67.4–73.7 dB; 1 MHz 11.8–26.2 dB; 40 dB only to 52.5–239.9 kHz | ≥40 dB @1 kHz and ≥20 dB @1 MHz: **111/405 pass** (light-load 1 MHz fails) |
+| PSRR | 405 cases: 1 kHz 67.6–74.5 dB; 1 MHz 11.9–26.3 dB; 40 dB only to 50.1–239.9 kHz | ≥40 dB @1 kHz and ≥20 dB @1 MHz: **114/405 pass** (light-load 1 MHz fails) |
 | Line regulation | 45 DC cases: slope 0.172–0.346 mV/V; max deviation 0.053–0.116 mV | ≤5 mV/V and ≤5 mV: **45/45 pass** |
-| Line step | 60 cases, VIN 3.3↔3.0/3.6 V with 100 ns edge: deviation 26.3–134.3 mV; recovery ≤0.73 µs | ≤20 mV and ≤20 µs: **0/60 pass** |
-| Output noise | 405 cases: 27.7–34.8 µVrms (10 Hz–100 kHz); 11.0–19.9 nV/√Hz @1 MHz; 306–360 nV/√Hz @1 kHz | ≤100 µVrms and ≤100 nV/√Hz @1 MHz: **405/405 pass** |
+| Line step | 60 cases, VIN 3.3↔3.0/3.6 V with 100 ns edge: deviation 26.1–132.5 mV; recovery ≤0.69 µs | ≤20 mV and ≤20 µs: **0/60 pass** |
+| Output noise | 405 cases: 27.7–34.8 µVrms (10 Hz–100 kHz); 10.6–19.5 nV/√Hz @1 MHz; 286.6–360.3 nV/√Hz @1 kHz | ≤100 µVrms and ≤100 nV/√Hz @1 MHz: **405/405 pass** |
 
 The PSRR and line-step results are the two findings to discuss in the review:
-the low-frequency PSRR is strong, but it rolls off to 12–26 dB at 1 MHz; a
-0.6 V, 100 ns input step produces 26–134 mV of output deviation (recovery is
-sub-microsecond). Whether these are acceptable depends on the downstream
+the low-frequency PSRR is strong, but it rolls off to 11.9–26.3 dB at 1 MHz; a
+0.6 V, 100 ns input step produces 26.1–132.5 mV of output deviation (recovery
+is sub-microsecond). Whether these are acceptable depends on the downstream
 domain's supply/noise sensitivity, which the proposal does not specify.
 
 ## Delivery and physical checks
@@ -113,15 +120,17 @@ Inside the IIC-OSIC container:
 
 ```sh
 iic-pdk gf180mcuD
-./sim/run_all.sh --full --jobs 8
+./sim/run_all.sh --full --load-steps full --jobs 8
 # or
 make sim
 ```
 
-This runs the broad PVT matrix, the nominal exact 0↔100 mA / 100 ns check, the
-stability validation, plots, and a small results bundle. It writes:
+This runs the broad PVT matrix, the full 270-case exact 0↔100 mA / 100 ns
+check, PSRR/line/noise, the stability validation, plots, and a small results
+bundle. It writes:
 
 - `results/SUMMARY.md` — pass/fail summary
+- `results/REVIEW.md` — severity-ranked review and freeze disposition
 - `results/manifest.json` — git SHA, model hashes, tool versions, step exits
 - `results/run/` — `results.json`, `dc.csv`, `ac.csv`, `dropout.csv`
 - `results/load-steps/results.json`, `results/loopgain/results.json`
@@ -136,18 +145,22 @@ matrix. Raw decks/logs remain in ignored `.amp/in/run-all/`.
 
 ## Notes
 
-- The 3k poly resistors were replaced by the manufacturable 1k HRES device
-  (`ppolyf_u_1k`) in both schematic and layout; the new lengths preserve the
-  nominal resistances. The PVT table above predates this change and should be
-  re-run.
+- The high-value resistors use the manufacturable 1 kΩ/sq HRES device
+  (`ppolyf_u_1k`) in both schematic and layout; the lengths preserve the
+  nominal resistances. The table above is from the post-conversion run.
 - The characterization is **schematic-level**. The extracted PEX netlist exists
-  but has not been run through AC/transient/dropout/startup simulations.
-- The full 270-case exact-step PVT matrix is pending; the nominal case passes.
+  but has not been run through AC/transient/dropout/startup simulations, and
+  mismatch/Monte Carlo is not included.
+- The exact-step 1.62–1.98 V gate is provisional and wider than ±3%. The full
+  270-case PVT matrix passes that gate; it does not meet ±3% during the edge.
 - The stability validation aborts on the known `vstby#branch` trap/LTE solver
-  limit; the 1,080-case AC matrix is clean.
+  limit; the 1,080-case AC matrix is clean and is the available stability
+  evidence.
 - PSRR/line/noise are additional characterization; their provisional gates are
   not proposal requirements. The light-load PSRR and fast line-step results need
   a downstream supply/noise budget before they are treated as pass/fail.
+- The on-die load is characterized at nominal only (97.8 mA, not 100 mA); its
+  PVT/mismatch accuracy and turn-on transient remain pre-tapeout items.
 - The harness top still contains its pre-existing frame/slot10 failures
   (8,721 violations); the slot itself adds none.
 - 100 mA on-die operation still needs harness supply/return, package and
