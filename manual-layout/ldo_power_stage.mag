@@ -17,7 +17,7 @@ box -525 -4436 525 4436
 use res_ppolyf_u_w10_l14p114  res_ppolyf_u_w10_l14p114_2
 timestamp 1796128857
 transform 1 0 83562 0 1 1653
-box -1140 -1653 1140 1653
+box -1653 -1140 1653 1140
 << labels >>
 flabel metal1 0 11804 74172 12204 0 FreeSans 700 0 0 0 XMPASS pfet_03v3 | VOUT GATE VIN VIN
 flabel metal1 77772 9272 81772 9672 0 FreeSans 700 0 0 0 XMPOFF pfet_03v3 | GATE EN VIN VIN

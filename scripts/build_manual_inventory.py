@@ -175,9 +175,7 @@ def generate_cells(subckts):
 def make_snake_resistor(model, w, l, name):
     """Deprecated: PDK snake cells short the terminal contacts to the guard
     ring and do not extract as the intended resistor; kept for reference."""
-    if model == 'ppolyf_u_3k':
-        gencell, rho = 'ppolyf_u', 3000.0
-    elif model == 'ppolyf_u':
+    if model == 'ppolyf_u':
         gencell, rho = 'ppolyf_u', 350.0
     elif model == 'pplus_u':
         gencell, rho = 'pplus_u', 185.0

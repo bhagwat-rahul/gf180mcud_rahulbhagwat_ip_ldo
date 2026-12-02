@@ -219,10 +219,6 @@ quit -noprompt
         combined = directory / 'schematic.spice'
         text = ''.join((netlists / f'{sheet}.spice').read_text() + '\n'
                        for sheet, _ in SHEETS)
-        # The magic tech has no ppolyf_u_3k device (same drawn layers, model
-        # name chosen by process option).  Alias it to the extractable class;
-        # width/length are still compared by netgen.
-        text = text.replace(' ppolyf_u_3k ', ' ppolyf_u ')
         # Process-legal nfet bulk: the PDK nfet symbol ties the bulk to
         # the source, but in the p-substrate flow every nfet bulk is the
         # substrate (VSS).  Normalise the two ldo_load cascode devices so

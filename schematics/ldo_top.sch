@@ -26,9 +26,9 @@ C {lab_wire.sym} 1040 220 0 0 {name=l2 lab=GATE}
 N 1400 220 1640 220 {lab=VOUT}
 N 1640 220 1820 220 {lab=VOUT}
 C {lab_pin.sym} 1820 220 0 1 {name=l3 lab=VOUT}
-C {gf180mcu_fd_pr/ppolyf_u_3k.sym} 1640 400 0 0 {name=RTOP W=2u L=399.978u model=ppolyf_u_3k spiceprefix=X m=1}
+C {gf180mcu_fd_pr/ppolyf_u.sym} 1640 400 0 0 {name=RTOP W=0.8u L=1314.176u model=ppolyf_u spiceprefix=X m=1}
 C {lab_pin.sym} 1620 400 0 0 {name=lrb0 lab=VSS}
-C {gf180mcu_fd_pr/ppolyf_u_3k.sym} 1640 600 0 0 {name=RBOT W=2u L=799.978u model=ppolyf_u_3k spiceprefix=X m=1}
+C {gf180mcu_fd_pr/ppolyf_u.sym} 1640 600 0 0 {name=RBOT W=0.8u L=2627.811u model=ppolyf_u spiceprefix=X m=1}
 C {lab_pin.sym} 1620 600 0 0 {name=lrb1 lab=VSS}
 N 1640 220 1640 370 {lab=VOUT}
 N 1640 430 1640 500 {lab=VFB}
@@ -81,7 +81,7 @@ N 2380 330 2420 330 {lab=PREG}
 N 2420 330 2450 330 {lab=PREG}
 N 2420 270 2450 270 {lab=STBY}
 N 2420 300 2450 300 {lab=VIN}
-C {gf180mcu_fd_pr/ppolyf_u_3k.sym} 2600 370 0 0 {name=RPRE_D W=0.8u L=128.655u model=ppolyf_u_3k spiceprefix=X m=1}
+C {gf180mcu_fd_pr/ppolyf_u.sym} 2600 370 0 0 {name=RPRE_D W=0.8u L=1095.753u model=ppolyf_u spiceprefix=X m=1}
 C {lab_pin.sym} 2580 370 0 0 {name=lrb6 lab=VSS}
 N 2600 340 2600 320 {lab=PREG}
 N 2600 400 2600 420 {lab=VSS}

@@ -207,7 +207,7 @@ class Canvas:
         return path
 
 
-def resistor_geometry(width_um, length_um, max_seg_um=40.0):
+def resistor_geometry(width_um, length_um, max_seg_um=100.0):
     """Return (nseg, seg_len, half_width, half_seg, pitch) for a resistor.
 
     Long resistors are split into equal series segments so the cell stays
@@ -221,10 +221,10 @@ def resistor_geometry(width_um, length_um, max_seg_um=40.0):
         raise ValueError('PPOLYRES length must be positive')
     nseg = max(1, int(math.ceil(length_um / max_seg_um)))
     seg = length_um / nseg
-    return nseg, seg, width_um / 2.0, seg / 2.0, width_um + 1.0
+    return nseg, seg, width_um / 2.0, seg / 2.0, width_um + 0.6
 
 
-def resistor_terminals(width_um, length_um, max_seg_um=40.0):
+def resistor_terminals(width_um, length_um, max_seg_um=100.0):
     """M1 pad centres of the two free resistor terminals, in cell coords."""
     nseg, seg, hw, hl, pitch = resistor_geometry(width_um, length_um,
                                                  max_seg_um)
@@ -235,7 +235,7 @@ def resistor_terminals(width_um, length_um, max_seg_um=40.0):
             (free_side * (hl + 0.4), (nseg - 1) * pitch))
 
 
-def resistor_cell(width_um, length_um, path, max_seg_um=40.0):
+def resistor_cell(width_um, length_um, path, max_seg_um=100.0):
     """Emit a DRC-clean, LVS-extractable gf180MCU ppolyf_u resistor .mag.
 
     Each segment is a straight unsalicided poly body (``ppolyres``) with a
