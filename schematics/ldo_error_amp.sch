@@ -51,7 +51,7 @@ N 220 430 265 430 {lab=VIN}
 C {lab_pin.sym} 265 430 0 1 {name=l11 lab=VIN}
 N 180 430 135 430 {lab=MODEG}
 C {lab_pin.sym} 135 430 0 0 {name=l12 lab=MODEG}
-C {gf180mcu_fd_pr/ppolyf_u.sym} 300 620 3 0 {name=RMODE_D W=0.8u L=1095.753u model=ppolyf_u spiceprefix=X m=1}
+C {gf180mcu_fd_pr/ppolyf_u_1k.sym} 300 620 3 0 {name=RMODE_D W=1.0u L=496.878u model=ppolyf_u_1k spiceprefix=X m=1}
 C {lab_pin.sym} 300 640 0 0 {name=lrb7 lab=VSS}
 C {gf180mcu_fd_pr/cap_mim_analog.sym} 400 620 0 0 {name=CMODE_D W=49.932u L=49.932u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=1}
 N 180 430 180 590 {lab=MODEG}

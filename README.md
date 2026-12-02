@@ -136,6 +136,10 @@ matrix. Raw decks/logs remain in ignored `.amp/in/run-all/`.
 
 ## Notes
 
+- The 3k poly resistors were replaced by the manufacturable 1k HRES device
+  (`ppolyf_u_1k`) in both schematic and layout; the new lengths preserve the
+  nominal resistances. The PVT table above predates this change and should be
+  re-run.
 - The characterization is **schematic-level**. The extracted PEX netlist exists
   but has not been run through AC/transient/dropout/startup simulations.
 - The full 270-case exact-step PVT matrix is pending; the nominal case passes.

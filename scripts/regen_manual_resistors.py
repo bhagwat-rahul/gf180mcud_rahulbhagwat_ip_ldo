@@ -2,9 +2,11 @@
 """Regenerate manual-layout resistor cells from the current xschem netlist.
 
 Only resistor cells are touched; MOS and capacitor cells are left alone.
-Poly resistors use magcanvas.resistor_cell, which folds long bodies into
-equal series segments that pass DRC and are recombined by netgen.  The two
-diffusion resistors use the known-good straight layout cells.
+Standard poly uses magcanvas.resistor_cell (PRES, 350 ohm/sq).  The
+high-res ppolyf_u_1k devices use magcanvas.hres_resistor_cell (HRES,
+1000 ohm/sq).  Both fold long bodies into series segments that pass DRC
+and are recombined by netgen.  The two diffusion resistors use the
+known-good straight layout cells.
 
 Usage:  python3 scripts/regen_manual_resistors.py [netlist]
 """
@@ -36,7 +38,7 @@ def main():
     for block in parse_netlist(netlist).values():
         for item in block['items']:
             model = item['model']
-            if model not in ('ppolyf_u', 'pplus_u', 'nplus_u'):
+            if model not in ('ppolyf_u', 'ppolyf_u_1k', 'pplus_u', 'nplus_u'):
                 continue
             w = um(param(item['params'], 'r_width'))
             l = um(param(item['params'], 'r_length'))
@@ -59,7 +61,11 @@ def main():
         if model == 'ppolyf_u':
             nseg, seg, _, _, _ = magcanvas.resistor_geometry(w, l)
             magcanvas.resistor_cell(w, l, path)
-            print(f'{name}: {nseg} x {seg:.3f} um ({inst})')
+            print(f'{name}: {nseg} x {seg:.3f} um PRES ({inst})')
+        elif model == 'ppolyf_u_1k':
+            nseg, seg, _, _, _ = magcanvas.hres_resistor_geometry(w, l)
+            magcanvas.hres_resistor_cell(w, l, path)
+            print(f'{name}: {nseg} x {seg:.3f} um HRES ({inst})')
         elif (model, w, l) in DIFFUSION:
             shutil.copy(DIFFUSION[(model, w, l)], path)
             print(f'{name}: copied {DIFFUSION[(model, w, l)].name} ({inst})')

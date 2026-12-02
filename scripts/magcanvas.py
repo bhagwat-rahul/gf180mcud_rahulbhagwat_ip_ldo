@@ -281,6 +281,110 @@ def resistor_cell(width_um, length_um, path, max_seg_um=100.0):
     return path
 
 
+def hres_resistor_geometry(width_um, length_um, max_seg_um=100.0):
+    """Geometry for a folded 1k-ohm/sq HRES (high-res) poly resistor."""
+    if width_um < 1.0:
+        raise ValueError('HRES minimum width is 1.0 um (HRES.3)')
+    if length_um <= 0.0:
+        raise ValueError('HRES length must be positive')
+    nseg = max(1, int(math.ceil(length_um / max_seg_um)))
+    seg = length_um / nseg
+    return nseg, seg, width_um / 2.0, seg / 2.0, width_um + 0.6
+
+
+def hres_resistor_terminals(width_um, length_um, max_seg_um=100.0):
+    """M1 pad centres of the two free HRES resistor terminals."""
+    nseg, seg, hw, hl, pitch = hres_resistor_geometry(width_um, length_um,
+                                                      max_seg_um)
+    last_side = -1 if (nseg - 2) % 2 == 0 else 1
+    free_side = -last_side
+    return ((hl + 0.5, 0.0),
+            (free_side * (hl + 0.5), (nseg - 1) * pitch))
+
+
+def hres_resistor_cell(width_um, length_um, path, max_seg_um=100.0):
+    """Emit a folded 1k-ohm/sq HRES poly resistor .mag.
+
+    The body/contact pattern matches the PDK ppolyf_u_1k gencell: the
+    high-res layer is ``nhighres`` (HRES/Resistor, GDS 62/0), the poly
+    head surrounds the wide contact bar, and the segments share one pwell
+    and one guard ring.  Segments are joined by metal1 straps; netgen
+    merges the series 1k devices.
+    """
+    nseg, seg, hw, hl, pitch = hres_resistor_geometry(width_um, length_um,
+                                                      max_seg_um)
+    top = (nseg - 1) * pitch
+    c = Canvas()
+
+    # Shared pwell and psubdiff guard ring.
+    c.rect('pwell', -hl - 1.68, -hw - 1.68, hl + 1.68, top + hw + 1.68)
+    for sign in (1, -1):
+        c.rect('psubdiff', min(sign * (hl + 1.31), sign * (hl + 1.67)),
+               -hw - 1.56, max(sign * (hl + 1.31), sign * (hl + 1.67)),
+               top + hw + 1.56)
+        c.rect('metal1', min(sign * (hl + 1.29), sign * (hl + 1.62)),
+               -hw - 1.56, max(sign * (hl + 1.29), sign * (hl + 1.62)),
+               top + hw + 1.56)
+    c.rect('psubdiff', -hl - 1.67, -hw - 1.56, hl + 1.67, -hw - 1.2)
+    c.rect('psubdiff', -hl - 1.67, top + hw + 1.2, hl + 1.67,
+           top + hw + 1.56)
+    c.rect('psubdiffcont', -hl - 1.56, -hw - 1.495, hl + 1.56,
+           -hw - 1.265)
+    c.rect('psubdiffcont', -hl - 1.56, top + hw + 1.265, hl + 1.56,
+           top + hw + 1.495)
+    c.rect('metal1', -hl - 1.62, -hw - 1.56, hl + 1.62, -hw - 1.18)
+    c.rect('metal1', -hl - 1.62, top + hw + 1.18, hl + 1.62,
+           top + hw + 1.56)
+
+    for i in range(nseg):
+        y = i * pitch
+        c.rect('nhighres', -hl, y - hw, hl, y + hw)
+        for sign in (1, -1):
+            head = (min(sign * hl, sign * (hl + 0.315)), y - hw,
+                    max(sign * hl, sign * (hl + 0.315)), y + hw)
+            cap = (min(sign * (hl + 0.545), sign * (hl + 0.61)), y - hw,
+                   max(sign * (hl + 0.545), sign * (hl + 0.61)), y + hw)
+            c.rect('polysilicon', *head)
+            c.rect('polysilicon', *cap)
+            for sy in (1, -1):
+                y0, y1 = sorted((y + sy * (hw - 0.065), y + sy * hw))
+                c.rect('polysilicon',
+                       min(sign * (hl + 0.315), sign * (hl + 0.545)),
+                       y0,
+                       max(sign * (hl + 0.315), sign * (hl + 0.545)),
+                       y1)
+            c.rect('polycontact',
+                   min(sign * (hl + 0.315), sign * (hl + 0.545)),
+                   y - hw + 0.065,
+                   max(sign * (hl + 0.315), sign * (hl + 0.545)),
+                   y + hw - 0.065)
+            # contact-side m1 slivers from the PDK gencell
+            for sy in (1, -1):
+                y0, y1 = sorted((y + sy * (hw - 0.065), y + sy * (hw - 0.01)))
+                c.rect('metal1',
+                       min(sign * (hl + 0.315), sign * (hl + 0.545)),
+                       y0,
+                       max(sign * (hl + 0.315), sign * (hl + 0.545)),
+                       y1)
+            # large terminal pad shared by series straps
+            c.rect('metal1',
+                   min(sign * (hl + 0.20), sign * (hl + 0.80)),
+                   y - 0.55,
+                   max(sign * (hl + 0.20), sign * (hl + 0.80)),
+                   y + 0.55)
+
+    for i in range(nseg - 1):
+        side = -1 if i % 2 == 0 else 1
+        c.rect('metal1',
+               min(side * (hl + 0.20), side * (hl + 0.80)),
+               i * pitch - 0.55,
+               max(side * (hl + 0.20), side * (hl + 0.80)),
+               (i + 1) * pitch + 0.55)
+
+    c.write(path)
+    return path
+
+
 if __name__ == '__main__':
     import sys
     if len(sys.argv) == 4:

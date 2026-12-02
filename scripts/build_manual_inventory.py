@@ -27,7 +27,7 @@ import build_mim_tiles as bm  # noqa: E402
 MANUAL = ROOT / 'manual-layout'
 NETLIST = ROOT / '.amp/xs_bulk/ldo_tb.spice'
 DEVICE_MODELS = {
-    'nfet_03v3', 'pfet_03v3', 'ppolyf_u', 'ppolyf_u_3k',
+    'nfet_03v3', 'pfet_03v3', 'ppolyf_u', 'ppolyf_u_1k',
     'pplus_u', 'nplus_u', 'cap_mim_2f0_m4m5_noshield',
 }
 BLOCK_ORDER = ['ldo_softstart', 'ldo_error_amp', 'ldo_power_stage',
@@ -153,17 +153,18 @@ def generate_cells(subckts):
                     name = 'res_' + safe(f'{model}_w{w:g}_l{l:g}')
                     resistors[key] = name
                     path = MANUAL / f'{name}.mag'
-                    # Poly resistors use magcanvas.resistor_cell, which
-                    # segments long bodies into series elements that netgen
-                    # recombines.  The two diffusion resistors keep their
-                    # known-good straight layout cells; the PDK snake gencell
-                    # shorts the terminal contacts to the guard ring.
+                    # Poly resistors fold long bodies into series elements
+                    # that netgen recombines: PRES via resistor_cell, and
+                    # 1k HRES via hres_resistor_cell.  The two diffusion
+                    # resistors keep their known-good straight layout cells.
                     if model == 'pplus_u' and abs(w - 0.5) < 1e-6 and abs(l - 863.541) < 1e-3:
                         shutil.copy(ROOT / 'layout/pplus_u_rbleed.mag', path)
                     elif model == 'nplus_u' and abs(w - 0.5) < 1e-6 and abs(l - 179.5) < 1e-3:
                         shutil.copy(ROOT / 'layout/nplus_u_rzb.mag', path)
-                    elif model.startswith('ppolyf_u'):
+                    elif model == 'ppolyf_u':
                         magcanvas.resistor_cell(w, l, path)
+                    elif model == 'ppolyf_u_1k':
+                        magcanvas.hres_resistor_cell(w, l, path)
                     else:
                         raise ValueError(
                             f'{name}: no generator for {model} w={w} l={l}')
