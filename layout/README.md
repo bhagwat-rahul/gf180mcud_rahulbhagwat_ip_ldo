@@ -1,5 +1,11 @@
 # Layout library
 
+> **1 kΩ HRES rebuild:** the hand-wireable starting hierarchy is
+> [`../manual-layout/`](../manual-layout/), with the edit order and device/net
+> tables in [`../manual-layout/LAYOUT_GUIDE.md`](../manual-layout/LAYOUT_GUIDE.md).
+> The `layout/` tree below is the older generated 3 kΩ flow; do not hand-edit
+> it for the 1 kΩ schematic.
+
 Current hierarchy and cleanup status: [`HIERARCHY.md`](HIERARCHY.md).
 
 Physical sign-off history and block-level notes: [`STATUS.md`](STATUS.md).

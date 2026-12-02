@@ -37,3 +37,8 @@ straight cells from `layout/`.  Their terminals are the small metal1
 contact pads at the body ends, not the guard-ring bars.  Existing
 `ldo_top` and block inventory placements were computed from the old
 resistor bboxes, so they must be re-placed before wiring.
+
+## Layout guide
+
+See [`LAYOUT_GUIDE.md`](LAYOUT_GUIDE.md) for the leaf-to-top edit order,
+per-block device/net tables, terminal conventions and layout notes.
