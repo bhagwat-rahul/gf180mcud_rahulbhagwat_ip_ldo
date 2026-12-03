@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796298846
+timestamp 1796298992
 use cap_w70p713_l70p713_m1  cap_w70p713_l70p713_m1_1
 timestamp 1796298001
 transform 1 0 31459 0 1 8251
@@ -11,7 +11,7 @@ timestamp 1796298001
 transform 1 0 43189 0 1 636
 box -525 -636 525 636
 use res_ppolyf_u_1k_w1_l496p878  res_ppolyf_u_1k_w1_l496p878_0
-timestamp 0
+timestamp 1796298992
 transform 1 0 10274 0 1 436
 box -10274 -436 10274 1716
 << labels >>
