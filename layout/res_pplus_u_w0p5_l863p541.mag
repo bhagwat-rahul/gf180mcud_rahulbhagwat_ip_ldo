@@ -1,59 +1,58 @@
 magic
 tech gf180mcuD
-magscale 1 10
 timestamp 1796303127
 << checkpaint >>
-rect -2100 -88354 2100 88354
+rect -210 -8835 210 8835
 << nwell >>
-rect -286 -86666 286 86666
+rect -28 -8666 28 8666
 << pdiff >>
-rect -100 86467 100 86480
-rect -100 86421 -87 86467
-rect 87 86421 100 86467
-rect -100 86354 100 86421
-rect -100 -86421 100 -86354
-rect -100 -86467 -87 -86421
-rect 87 -86467 100 -86421
-rect -100 -86480 100 -86467
+rect -10 8646 10 8648
+rect -10 8642 -8 8646
+rect 8 8642 10 8646
+rect -10 8635 10 8642
+rect -10 -8642 10 -8635
+rect -10 -8646 -8 -8642
+rect 8 -8646 10 -8642
+rect -10 -8648 10 -8646
 << pdiffc >>
-rect -87 86421 87 86467
-rect -87 -86467 87 -86421
+rect -8 8642 8 8646
+rect -8 -8646 8 -8642
 << nsubdiff >>
-rect -262 86570 262 86642
-rect -262 86526 -190 86570
-rect -262 -86526 -249 86526
-rect -203 -86526 -190 86526
-rect 190 86526 262 86570
-rect -262 -86570 -190 -86526
-rect 190 -86526 203 86526
-rect 249 -86526 262 86526
-rect 190 -86570 262 -86526
-rect -262 -86642 262 -86570
+rect -26 8657 26 8664
+rect -26 8652 -19 8657
+rect -26 -8652 -24 8652
+rect -20 -8652 -19 8652
+rect 19 8652 26 8657
+rect -26 -8657 -19 -8652
+rect 19 -8652 20 8652
+rect 24 -8652 26 8652
+rect 19 -8657 26 -8652
+rect -26 -8664 26 -8657
 << nsubdiffcont >>
-rect -249 -86526 -203 86526
-rect 203 -86526 249 86526
+rect -24 -8652 -20 8652
+rect 20 -8652 24 8652
 << pdiffres >>
-rect -100 -86354 100 86354
+rect -10 -8635 10 8635
 << metal1 >>
-rect -249 86583 249 86629
-rect -249 86526 -203 86583
-rect 203 86526 249 86583
-rect -98 86421 -87 86467
-rect 87 86421 98 86467
-rect -98 -86467 -87 -86421
-rect 87 -86467 98 -86421
-rect -249 -86583 -203 -86526
-rect 203 -86583 249 -86526
-rect -249 -86629 249 -86583
+rect -24 8658 24 8662
+rect -24 8652 -20 8658
+rect 20 8652 24 8658
+rect -9 8642 -8 8646
+rect 8 8642 9 8646
+rect -9 -8646 -8 -8642
+rect 8 -8646 9 -8642
+rect -24 -8658 -20 -8652
+rect 20 -8658 24 -8652
+rect -24 -8662 24 -8658
 << labels >>
-flabel metal1 -40 86424 40 86464 0 FreeSans 700 0 0 0 P
+flabel metal1 -4 8642 4 8646 0 FreeSans 70 0 0 0 P
 port 0 nsew
-flabel metal1 -40 -86464 40 -86424 0 FreeSans 700 0 0 0 N
+flabel metal1 -4 -8646 4 -8642 0 FreeSans 70 0 0 0 N
 port 1 nsew
-flabel metal1 -40 86586 40 86626 0 FreeSans 700 0 0 0 B
+flabel metal1 -4 8658 4 8662 0 FreeSans 70 0 0 0 B
 port 2 nsew
 << properties >>
-string FIXED_BBOX -226 -86606 226 86606
+string FIXED_BBOX -22 -8660 22 8660
 string gencell pplus_u
 string library gf180mcu
 string parameters w 1.00 l 863.541 m 1 nx 1 wmin 1.00 lmin 1.00 class resistor rho 128 val 223.525k dummy 0 dw 0.0055 term 0.0 sterm 0.0 caplen 0.60 snake 0 guard 1 glc 1 grc 1 gtc 0 gbc 0 roverlap 0 endcov 100 full_metal 1
