@@ -1,85 +1,96 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796296534
+timestamp 1796298005
+<< checkpaint >>
+rect -2000 -2000 3484 13404
+rect 12984 6072 18612 13404
+rect 8034 -2000 18612 6072
+rect 47010 6872 61770 14846
+rect 108526 9804 118226 10872
+rect 123054 9804 142766 11404
+rect 47010 3120 71070 6872
+rect 108526 3280 142766 9804
+rect 108526 3120 149672 3280
+rect 47010 -2000 149672 3120
 use arr_nfet_03v3_w32_l2_m2  arr_nfet_03v3_w32_l2_m2_13
-timestamp 1796295298
+timestamp 1796298003
 transform 1 0 120176 0 1 4164
 box -350 -4164 1278 3640
 use arr_nfet_03v3_w40_l1_m2  arr_nfet_03v3_w40_l1_m2_16
-timestamp 1796295298
+timestamp 1796298003
 transform 1 0 135060 0 1 4964
 box -350 -4964 878 4440
 use arr_nfet_03v3_w40_l1_m2  arr_nfet_03v3_w40_l1_m2_17
-timestamp 1796295298
+timestamp 1796298003
 transform 1 0 139888 0 1 4964
 box -350 -4964 878 4440
 use arr_pfet_03v3_w40_l1_m2  arr_pfet_03v3_w40_l1_m2_14
-timestamp 1796295298
+timestamp 1796298003
 transform 1 0 125404 0 1 4964
 box -350 -4964 878 4440
 use arr_pfet_03v3_w40_l1_m2  arr_pfet_03v3_w40_l1_m2_15
-timestamp 1796295298
+timestamp 1796298003
 transform 1 0 130232 0 1 4964
 box -350 -4964 878 4440
 use arr_pfet_03v3_w50_l0p5_m4  arr_pfet_03v3_w50_l0p5_m4_0
-timestamp 1796295297
+timestamp 1796298001
 transform 1 0 350 0 1 5964
 box -350 -5964 1134 5440
 use arr_pfet_03v3_w50_l2_m2  arr_pfet_03v3_w50_l2_m2_3
-timestamp 1796295298
+timestamp 1796298002
 transform 1 0 15334 0 1 5964
 box -350 -5964 1278 5440
 use cap_w49p932_l49p932_m1  cap_w49p932_l49p932_m1_6
-timestamp 1796295298
+timestamp 1796298002
 transform 1 0 54243 0 1 6173
 box -5233 -6173 5527 6673
 use cap_w70p713_l70p713_m1  cap_w70p713_l70p713_m1_19
-timestamp 1796295297
+timestamp 1796298001
 transform 1 0 158583 0 1 8251
 box -7311 -8251 7605 8751
 use dev_nfet_03v3_w16_l2_m1  dev_nfet_03v3_w16_l2_m1_2
-timestamp 1796295298
+timestamp 1796298002
 transform 1 0 10709 0 1 2036
 box -675 -2036 675 2036
 use dev_nfet_03v3_w40_l0p5_m1  dev_nfet_03v3_w40_l0p5_m1_11
-timestamp 1796295298
+timestamp 1796298003
 transform 1 0 111051 0 1 4436
 box -525 -4436 525 4436
 use dev_nfet_03v3_w40_l0p5_m1  dev_nfet_03v3_w40_l0p5_m1_12
-timestamp 1796295298
+timestamp 1796298003
 transform 1 0 115701 0 1 4436
 box -525 -4436 525 4436
 use dev_pfet_03v3_w2_l2_m1  dev_pfet_03v3_w2_l2_m1_1
-timestamp 1796295297
+timestamp 1796298002
 transform 1 0 5759 0 1 636
 box -675 -636 675 636
 use dev_pfet_03v3_w20_l0p5_m1  dev_pfet_03v3_w20_l0p5_m1_7
-timestamp 1796295298
+timestamp 1796298002
 transform 1 0 63895 0 1 2436
 box -525 -2436 525 2436
 use dev_pfet_03v3_w20_l0p5_m1  dev_pfet_03v3_w20_l0p5_m1_8
-timestamp 1796295298
+timestamp 1796298002
 transform 1 0 68545 0 1 2436
 box -525 -2436 525 2436
 use dev_pfet_03v3_w40_l0p5_m1  dev_pfet_03v3_w40_l0p5_m1_4
-timestamp 1796295298
+timestamp 1796298002
 transform 1 0 20737 0 1 4436
 box -525 -4436 525 4436
 use res_ppolyf_u_1k_w1_l496p878  res_ppolyf_u_1k_w1_l496p878_5
-timestamp 1796295297
+timestamp 1796298846
 transform 1 0 35136 0 1 436
 box -10274 -436 10274 1716
 use res_ppolyf_u_w1_l222p66  res_ppolyf_u_w1_l222p66_9
-timestamp 1796295298
+timestamp 1796298002
 transform 1 0 80334 0 1 240
 box -7664 -240 7664 880
 use res_ppolyf_u_w1_l222p66  res_ppolyf_u_w1_l222p66_10
-timestamp 1796295298
+timestamp 1796298002
 transform 1 0 99262 0 1 240
 box -7664 -240 7664 880
 use res_ppolyf_u_w5_l14p114  res_ppolyf_u_w5_l14p114_18
-timestamp 1796295298
+timestamp 1796298003
 transform 1 0 146019 0 1 640
 box -1653 -640 1653 640
 << labels >>

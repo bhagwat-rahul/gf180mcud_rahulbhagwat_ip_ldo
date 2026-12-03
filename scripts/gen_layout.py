@@ -501,40 +501,57 @@ gencell gf180mcu::cap_mim_2p0fF C1 w {s} l {s} nx 1 ny 1''',
 
 
 def cap_bank(name, s, count, nx):
+    """Count tiles in nx columns; route each tile's TOP/BOT pads separately.
+
+    The PDK MIM gencell puts both m5 pads at x = s/2 + 0.67 um, one at
+    y = +(s/2 + 0.32) and one at y = -(s/2 + 0.32).  Route the top pads to
+    the left and the bottom pads to the right so the two vertical trunks
+    never cross, then join each group on its own m5 bus.
+    """
     t = tile(s)
     p = s + 2.4 + GAP + PAD
     ny = (count + nx - 1) // nx
     y_hi = (ny - 1) * p
+    pad_x = s / 2.0 + 0.67
+    pad_y = s / 2.0 + 0.32
+    top_y = y_hi + pad_y + 3.0
+    bot_y = -pad_y - 3.0
     c = Canvas(library_dir=str(LAYOUT))
     for idx in range(count):
         j, i = divmod(idx, nx)
         c.flatten(t, i * p, j * p)
+    top_xs, bot_xs = [], []
     for i in range(nx):
-        cx = i * p
-        c.rect('metal5', cx - 0.3, -s / 2 + 0.4, cx + 0.3, y_hi + s / 2 + 5.0)
+        top_x = i * p + pad_x - 1.2
+        bot_x = i * p + pad_x + 1.2
+        top_xs.append(top_x)
+        bot_xs.append(bot_x)
         for j in range(ny):
-            cy = j * p
-            c.rect('metal5', cx - 8.0, cy - 4.0, cx + 8.0, cy + 4.0)
-    c.rect('metal5', -0.3, y_hi + s / 2 + 2.9, (nx - 1) * p + 6.0,
-           y_hi + s / 2 + 5.9)
-    for i in range(nx):
-        cx = i * p
-        c.rect('metal5', cx + s / 2 + 0.45, -s / 2 - 5.9,
-               cx + s / 2 + 0.89, y_hi + s / 2 + 1.9)
-    c.rect('metal5', s / 2 + 0.45, -s / 2 - 5.9,
-           (nx - 1) * p + s / 2 + 0.89, -s / 2 - 2.9)
-    c.rect('metal5', -8.0, y_hi + s / 2 + 3.4, -4.0, y_hi + s / 2 + 5.4)
-    c.rect('metal5', -8.0, y_hi + s / 2 + 4.1, -0.3, y_hi + s / 2 + 4.7)
-    xr = (nx - 1) * p + s / 2 + 0.67
-    c.rect('metal5', xr - 0.22, y_hi + s / 2 + 1.9, xr + 0.22,
-           y_hi + s / 2 + 8.4)
-    c.rect('metal5', xr - 2.0, y_hi + s / 2 + 6.4, xr + 2.0,
-           y_hi + s / 2 + 8.4)
+            idx = j * nx + i
+            if idx >= count:
+                break
+            px = i * p + pad_x
+            ty = j * p + pad_y
+            by = j * p - pad_y
+            # top pad -> left trunk -> top bus
+            c.rect('metal5', px - 0.30, ty - 0.25, px + 0.30, ty + 0.25)
+            c.rect('metal5', top_x - 0.30, ty - 0.25, px + 0.30, ty + 0.25)
+            c.rect('metal5', top_x - 0.30, ty, top_x + 0.30, top_y)
+            # bottom pad -> right trunk -> bottom bus
+            c.rect('metal5', px - 0.30, by - 0.25, px + 0.30, by + 0.25)
+            c.rect('metal5', px - 0.30, by - 0.25, bot_x + 0.30, by + 0.25)
+            c.rect('metal5', bot_x - 0.30, bot_y, bot_x + 0.30, by)
+    c.rect('metal5', min(top_xs) - 0.4, top_y - 0.3,
+           max(top_xs) + 0.4, top_y + 0.3)
+    c.rect('metal5', min(bot_xs) - 0.4, bot_y - 0.3,
+           max(bot_xs) + 0.4, bot_y + 0.3)
     tag = name.replace('cap_bank_', '').upper()
-    c.label('metal5', -6.2, y_hi + s / 2 + 4.2, -5.8, y_hi + s / 2 + 4.6,
-            tag + '_TOP', port=tag + '_TOP')
-    c.label('metal5', xr - 0.2, y_hi + s / 2 + 7.2, xr + 0.2,
-            y_hi + s / 2 + 7.6, tag + '_BOT', port=tag + '_BOT')
+    c.label('metal5', min(top_xs) - 0.2, top_y + 0.8,
+            min(top_xs) + 0.2, top_y + 1.2, tag + '_TOP',
+            port=tag + '_TOP')
+    c.label('metal5', max(bot_xs) - 0.2, bot_y - 1.2,
+            max(bot_xs) + 0.2, bot_y - 0.8, tag + '_BOT',
+            port=tag + '_BOT')
     c.write(str(LAYOUT / f'{name}.mag'))
     print(f'  CAP {name} {count} x {s:g} um')
 

@@ -1,6 +1,6 @@
 magic
 tech gf180mcuD
-timestamp 1796295299
+timestamp 1796298003
 << pwell >>
 rect -9 221 9 243
 rect -30 -221 30 221
@@ -39,7 +39,8 @@ rect 21 -207 26 207
 rect -5 236 5 241
 rect -5 231 -2 236
 rect 2 231 5 236
-rect -5 200 5 231
+rect -5 226 5 231
+rect -5 200 5 226
 rect -5 -209 5 -200
 << polycontact >>
 rect -2 231 2 236
