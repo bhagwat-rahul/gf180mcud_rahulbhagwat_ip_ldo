@@ -18,7 +18,7 @@ use dev_nfet_03v3_w4_l0p5_m1  XMN2
 timestamp 1796320760
 transform 1 0 162222 0 1 690
 box -300 -690 300 690
-use dev_nfet_03v3_w4_l0p5_m1  XMN3
+use dev_nfet_03v3_w4_l0p5_m1_sb  XMN3
 timestamp 1796320760
 transform 1 0 166422 0 1 690
 box -300 -690 300 690
@@ -42,15 +42,15 @@ use arr_nfet_03v3_w50_l0p5_m8  XMNSW
 timestamp 1796320760
 transform 1 0 8750 0 1 5968
 box -350 -5968 2046 5440
-use dev_pfet_03v3_w4_l0p5_m1  XMP1
+use dev_pfet_03v3_w4_l0p5_m1_sb  XMP1
 timestamp 1796320758
 transform 1 0 145422 0 1 690
 box -300 -690 300 690
-use dev_pfet_03v3_w4_l0p5_m1  XMP2
+use dev_pfet_03v3_w4_l0p5_m1_sb  XMP2
 timestamp 1796320758
 transform 1 0 149622 0 1 690
 box -300 -690 300 690
-use dev_pfet_03v3_w4_l0p5_m1  XMP3
+use dev_pfet_03v3_w4_l0p5_m1_sb  XMP3
 timestamp 1796320758
 transform 1 0 153822 0 1 690
 box -300 -690 300 690

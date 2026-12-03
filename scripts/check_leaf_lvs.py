@@ -34,12 +34,15 @@ def num(text):
 
 
 def ref_for(cell, pins):
-    m = re.match(r'^(dev|arr)_(.+)_w(\d+p?\d*)_l(\d+p?\d*)_m(\d+)$', cell)
+    base = cell[:-3] if cell.endswith('_sb') else cell
+    m = re.match(r'^(dev|arr)_(.+)_w(\d+p?\d*)_l(\d+p?\d*)_m(\d+)$', base)
     if m:
         kind, model, w, l, count = m.groups()
         w, l, count = num(w), num(l), int(count)
         p = {name.upper(): name for name in pins}
-        d, g, s, b = p['D'], p['G'], p['S'], p['B']
+        # S/B-tied leaves lose the B port; the bulk is the source.
+        d, g, s = p['D'], p['G'], p['S']
+        b = p.get('B', s)
         lines = [f'.subckt {cell} ' + ' '.join(pins)]
         if kind == 'dev':
             lines.append(f'X0 {d} {g} {s} {b} {model} w={w:g}u l={l:g}u')

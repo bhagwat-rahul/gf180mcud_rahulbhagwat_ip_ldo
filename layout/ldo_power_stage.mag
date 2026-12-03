@@ -10,7 +10,7 @@ use arr_pfet_03v3_w50_l0p28_m400  XMPASS
 timestamp 1796320757
 transform 1 0 350 0 1 5968
 box -350 -5968 73822 5440
-use dev_pfet_03v3_w40_l0p5_m1  XMPOFF
+use dev_pfet_03v3_w40_l0p5_m1_sb  XMPOFF
 timestamp 1796320756
 transform 1 0 78072 0 1 4290
 box -300 -4290 300 4290

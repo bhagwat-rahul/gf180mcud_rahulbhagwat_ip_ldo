@@ -14,7 +14,7 @@ use dev_nfet_03v3_w2_l2_m1  XMNREF
 timestamp 1796320757
 transform 1 0 225 0 1 205
 box -225 -205 225 205
-use dev_pfet_03v3_w4_l0p5_m1  XMPADEN
+use dev_pfet_03v3_w4_l0p5_m1_sb  XMPADEN
 timestamp 1796320758
 transform 1 0 6900 0 1 345
 box -150 -345 150 345
@@ -26,7 +26,7 @@ use dev_pfet_03v3_w2_l0p5_m1  XMPINV
 timestamp 1796320758
 transform 1 0 13182 0 1 245
 box -150 -245 150 245
-use dev_pfet_03v3_w4_l2_m1  XMPREF
+use dev_pfet_03v3_w4_l2_m1_sb  XMPREF
 timestamp 1796320758
 transform 1 0 4725 0 1 305
 box -225 -305 225 305
