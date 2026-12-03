@@ -39,8 +39,7 @@ rect 21 -47 26 47
 rect -5 76 5 81
 rect -5 71 -2 76
 rect 2 71 5 76
-rect -5 66 5 71
-rect -5 40 5 66
+rect -5 40 5 71
 rect -5 -49 5 -40
 << polycontact >>
 rect -2 71 2 76
