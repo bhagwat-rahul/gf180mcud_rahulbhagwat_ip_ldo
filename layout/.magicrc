@@ -1,10 +1,12 @@
 # Magic reads this current-directory rc LAST, after the system rc and
 # ~/.magicrc.  The container's ~/.magicrc sources the GF180 PDK rc, which
 # loads the tech, devices, DRC setup and tool paths.  Re-source it here so a
-# GUI started from layout/ always has the GF180 5 nm startup, even if the
-# launching shell is missing PDK_ROOT/PDK/PDKPATH.  The PDK startup sets the
-# internal grid to the minimum manufacturing pitch; do not add a second
-# scalegrid here (Magic rejects a finer scale after the tech load).
+# GUI started from layout/ always has the GF180 startup, even if the
+# launching shell is missing PDK_ROOT/PDK/PDKPATH.
+# Set the 5 nm grid before reloading the PDK.  Magic may print
+# "Grid scaling is finer than limit set by the process!" if ~/.magicrc
+# already set it; that is harmless and the save stays at 5 nm.
+scalegrid 1 10
 if {![info exists env(PDK_ROOT)]} {
     set env(PDK_ROOT) /foss/pdks
 }

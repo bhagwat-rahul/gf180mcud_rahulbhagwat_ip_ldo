@@ -110,8 +110,9 @@ cells are not hand-wired; they are regenerated from the netlist or from
 
 ## Global layout rules
 
-- Use the repo Magic rcfile (`schematics/xschemrc`) and the GF180MCU-D tech.
-  Work on the 5 nm grid; keep all generated cells at `magscale 1 10`.
+- Start Magic from `layout/`; its `.magicrc` sources the GF180MCU-D PDK
+  tech. (`schematics/xschemrc` is for Xschem, not Magic.) Work on the 5 nm
+  grid; keep all generated cells at `magscale 1 10`.
 - Active circuitry uses **metal1–metal3 only**. MIM uses metal4/metal5.
   Do not route m4/m5 through a cap bank except the plates; MIMTM.10 forbids
   via3 under the bottom plate.
