@@ -45,6 +45,13 @@ rect 87 -18063 98 -18017
 rect -249 -18179 -203 -18122
 rect 203 -18179 249 -18122
 rect -249 -18225 249 -18179
+<< labels >>
+flabel metal1 -40 18020 40 18060 0 FreeSans 700 0 0 0 P
+port 0 nsew
+flabel metal1 -40 -18060 40 -18020 0 FreeSans 700 0 0 0 N
+port 1 nsew
+flabel metal1 -40 18182 40 18222 0 FreeSans 700 0 0 0 B
+port 2 nsew
 << properties >>
 string FIXED_BBOX -226 -18202 226 18202
 string gencell nplus_u

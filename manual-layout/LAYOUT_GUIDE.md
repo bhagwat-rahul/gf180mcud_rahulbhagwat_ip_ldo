@@ -25,10 +25,11 @@ block is wired, either stop regenerating it or keep the wired copy in a
 separate directory and merge the device cells deliberately.
 
 The blocks are inventory rows, not placed circuits. Every block label is a
-text label; the block pins are Magic ports. The generated MOS, HRES and diffusion-resistor leaves do **not** yet
-have terminal ports; the MIM leaves already have `TOP`/`BOT` ports. For hierarchical LVS you must either add
-terminal ports to each leaf or flatten the block before extraction. Adding the
-ports is strongly preferred.
+text label; the block pins are Magic ports. The generated leaves now carry
+terminal ports: MOS and MOS arrays use `D/G/S/B`, resistors use `P/N/B`, and
+MIM cells use `<CELL>_TOP`/`<CELL>_BOT`. Verify the port classes and the
+parent net labels before hierarchical LVS. If you change a device geometry,
+regenerate it and preserve the same port names.
 
 Open a cell with the repo rcfile, for example:
 
@@ -38,6 +39,15 @@ magic -rcfile schematics/xschemrc manual-layout/ldo_bias.mag
 
 Run DRC/extract/LVS from the block cell, not from the leaf inventory rows.
 
+## Readiness check
+
+The starting point is ready for manual floorplanning. The leaf MOS, array,
+resistor and MIM cells have ports and extract to the expected devices; the
+blocks are unwired inventory rows; `ldo_top` instantiates the blocks and
+top-level passives. No further cell regeneration is required unless you
+change a device W/L/m or decide to re-tile a cap/resistor. The `slot17`
+placement is only a placeholder and is not slot-fit.
+
 ## Edit order (leaf to top)
 
 The block tier is sorted by schematic item count, smallest first. The leaf
@@ -46,7 +56,7 @@ cells are not hand-wired; they are regenerated from the netlist or from
 
 | Order | File | Kind | Items | Parent | Action |
 |---:|---|---|---:|---|---|
-| 0 | `dev_*`, `arr_*`, `cap_*`, `res_*` | generated leaf | 1 device each | blocks | regenerate; add ports only if needed |
+| 0 | `dev_*`, `arr_*`, `cap_*`, `res_*` | generated leaf | 1 device each | blocks | regenerate if geometry changes; ports are present |
 | 1 | `ldo_softstart.mag` | block | 3 | `ldo_top` | place + wire + port |
 | 2 | `ldo_power_stage.mag` | block | 4 | `ldo_top` | place + wire + port |
 | 3 | `ldo_bias.mag` | block | 8 | `ldo_top` | place + wire + port |
@@ -91,9 +101,9 @@ cells are not hand-wired; they are regenerated from the netlist or from
   via3 under the bottom plate.
 - Keep the device cells as generated. If a W/L/m changes, regenerate the leaf
   and re-port; do not hand-stretch a PDK gencell.
-- Add a port label to every block pin and every leaf terminal. Use the exact
-  net names from the tables. Hierarchical LVS fails silently if a child cell
-  has no ports and the extractor flattens it into the parent.
+- Keep a port label on every block pin and every leaf terminal. Use the exact
+  net names from the tables. The generated leaves now have `D/G/S/B`, `P/N/B`
+  or `_TOP/_BOT` ports; do not delete them when you edit a cell.
 - Every MOS well/guard ring needs a tap: NMOS pwell/psubdiff to VSS, PMOS
   nwell/nsubdiff to VIN. Do not tie a guard ring to a switched source unless
   the schematic explicitly does so.
@@ -508,12 +518,10 @@ separately from the LDO; the slot adds no new violations.
 
 ## 10. `slot17.mag`
 
-Top cell. No devices; two uses:
-
-| Instance | Cell | Placement |
-|---|---|---|
-| `W` | `slot17_wrapper` | (0, 0) |
-| `L` | `ldo_top` | (4.6, 2.0) µm |
+Top cell. No devices; it uses `slot17_wrapper` and `ldo_top`. The current
+manual inventory placement is only a placeholder and is **not slot-fit**
+(`ldo_top` is placed at x=1300 µm, outside the 1274 µm slot). Do not use that
+placement for signoff; build the top after your block floorplan.
 
 Keep the nine top-level port labels: `VOUT`, `VIN`, `VSS`, `PGOOD`, `EN`,
 `STBY`, `LDENB`, `VREF`, `IBIAS`. Run the full-chip DRC, LVS, antenna and
@@ -568,12 +576,15 @@ geometry. If you need hierarchical LVS, add ports with these terminal names.
 
 Array terminal geometry: gate = left-end m2 pad on the gate rail; source and
 drain = the two m3 buses below the array (source bus is the even-column bus,
-drain the odd-column bus); bulk = the U-shaped guard ring. Add ports to the
-m2 gate pad, both m3 buses, and the guard ring. Verify the source/drain
-polarity against the block table before wiring; the array cell itself does
-not label which bus is which.
+drain the odd-column bus); bulk = the U-shaped guard ring. The generated
+cells now have `G`, `S`, `D` and `B` ports on those shapes. Verify the
+source/drain polarity against the block table before wiring; the port names
+are a convention, not a guarantee that the schematic's D/S order matches.
 
 ### Capacitors
+
+The port names are `<CELL>_TOP` and `<CELL>_BOT` (for example
+`CAP_W22P199_L22P199_M1_TOP`), not generic `TOP`/`BOT`.
 
 | Cell | Value | Terminals |
 |---|---|---|
@@ -591,6 +602,10 @@ manual hierarchy. They can be ignored unless you are rebuilding a cap bank.
 
 ### Resistors
 
+PRES (`ppolyf_u`) cells have `P`/`N` ports only; their pwell is the process
+substrate and is tied to VSS globally. HRES and diffusion resistors have an
+explicit `B` port on their guard ring.
+
 | Cell | Device | Value | Terminals |
 |---|---|---|---|
 | `res_nplus_u_w0p5_l179p5` | nplus | ≈21.5 kΩ | +, -, B |
@@ -602,13 +617,13 @@ manual hierarchy. They can be ignored unless you are rebuilding a cap bank.
 | `res_ppolyf_u_1k_w1_l1191p6` | HRES 1k | ≈1.192 MΩ | +, -, B |
 | `res_ppolyf_u_1k_w1_l1787p28` | HRES 1k | ≈1.787 MΩ | +, -, B |
 | `res_ppolyf_u_1k_w1_l3038p21` | HRES 1k | ≈3.038 MΩ | +, -, B |
-| `res_ppolyf_u_w1_l222p66` | PRES | ≈78 kΩ | +, -, B |
-| `res_ppolyf_u_w5_l14p114` | PRES | ≈1 kΩ | +, -, B |
-| `res_ppolyf_u_w5_l28p571` | PRES | ≈2 kΩ | +, -, B |
-| `res_ppolyf_u_w10_l9p829` | PRES | ≈344 Ω | +, -, B |
-| `res_ppolyf_u_w10_l14p114` | PRES | ≈494 Ω | +, -, B |
-| `res_ppolyf_u_w20_l22p514` | PRES | ≈394 Ω | +, -, B |
-| `res_ppolyf_u_w100_l34p114` | PRES | ≈119 Ω | +, -, B |
+| `res_ppolyf_u_w1_l222p66` | PRES | ≈78 kΩ | P, N |
+| `res_ppolyf_u_w5_l14p114` | PRES | ≈1 kΩ | P, N |
+| `res_ppolyf_u_w5_l28p571` | PRES | ≈2 kΩ | P, N |
+| `res_ppolyf_u_w10_l9p829` | PRES | ≈344 Ω | P, N |
+| `res_ppolyf_u_w10_l14p114` | PRES | ≈494 Ω | P, N |
+| `res_ppolyf_u_w20_l22p514` | PRES | ≈394 Ω | P, N |
+| `res_ppolyf_u_w100_l34p114` | PRES | ≈119 Ω | P, N |
 
 All HRES cells are W=1.0 µm, use `hires`/`nhighres` and pwell guard rings.
 Their body/ring must be tied to VSS. Diffusion resistor bodies are the
@@ -620,7 +635,7 @@ its nwell body goes to **VIN**, not VSS.
 For each block cell, in this order:
 
 1. Place the child cells; keep the block pins on the outside edge.
-2. Add ports to every child terminal (or flatten the block for LVS).
+2. Confirm every child terminal has its port (`D/G/S/B`, `P/N/B`, `_TOP/_BOT`).
 3. Route local nets on m1, m2 vertical, m3 horizontal. No m4/m5.
 4. Tie every well/guard ring: NMOS pwell→VSS, PMOS nwell→VIN. HRES pwell→VSS.
 5. Run Magic DRC; fix all markers except documented exceptions.

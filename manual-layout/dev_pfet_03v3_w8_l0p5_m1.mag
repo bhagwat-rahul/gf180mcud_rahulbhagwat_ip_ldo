@@ -1,11 +1,11 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796128859
+timestamp 1796295300
 << nwell >>
-rect -90 1010 90 1236
 rect -300 -1010 300 1010
-rect -90 -1236 90 -1010
+rect -90 800 90 1236
+rect -90 -1236 90 -800
 << pmos >>
 rect -50 -800 50 800
 << pdiff >>
@@ -21,46 +21,47 @@ rect 50 -800 138 -787
 rect -125 -787 -79 787
 rect 79 -787 125 787
 << nsubdiff >>
-rect -276 914 -90 986
 rect -276 870 -204 914
 rect -276 -870 -263 870
 rect -217 -870 -204 870
-rect 90 914 276 986
 rect 204 870 276 914
 rect -276 -914 -204 -870
 rect 204 -870 217 870
 rect 263 -870 276 870
 rect 204 -914 276 -870
+rect -276 914 -90 986
+rect 90 914 276 986
 rect -276 -986 -90 -914
 rect 90 -986 276 -914
 << nsubdiffcont >>
 rect -263 -870 -217 870
 rect 217 -870 263 870
 << polysilicon >>
-rect -56 1162 56 1210
-rect -56 1110 -26 1162
-rect 26 1110 56 1162
-rect -56 1060 56 1110
-rect -50 800 50 1060
-rect -50 -892 50 -800
+rect -50 -892 50 1070
+rect -56 1060 56 1210
 << polycontact >>
 rect -26 1110 26 1162
 << metal1 >>
-rect -56 1162 56 1178
-rect -56 1110 -26 1162
-rect 26 1110 56 1162
-rect -56 1094 56 1110
+rect -56 1094 56 1178
+rect -125 -40 -79 952
 rect -525 952 -79 1004
-rect -281 870 -199 888
-rect -281 -800 -263 870
-rect -383 -870 -263 -800
-rect -217 -870 -199 870
-rect -125 787 -79 952
+rect 79 -40 125 952
 rect 79 952 525 1004
-rect 79 787 125 952
-rect 199 870 281 888
-rect -383 -888 -199 -870
-rect 199 -870 217 870
-rect 263 -870 281 870
-rect 199 -888 281 -870
+rect -281 -888 -199 888
+rect 199 -888 281 888
+rect -383 -888 -199 -800
+<< via1 >>
+rect -26 1110 26 1162
+<< metal2 >>
+rect -52 1100 52 1184
+<< labels >>
+flabel metal2 -52 1100 52 1184 0 FreeSans 700 0 0 0 G
+port 0 nsew
+flabel metal1 -360 952 -200 1004 0 FreeSans 700 0 0 0 S
+port 1 nsew
+flabel metal1 200 952 360 1004 0 FreeSans 700 0 0 0 D
+port 2 nsew
+flabel metal1 -363 -878 -213 -810 0 FreeSans 700 0 0 0 B
+port 3 nsew
+<< properties >>
 << end >>

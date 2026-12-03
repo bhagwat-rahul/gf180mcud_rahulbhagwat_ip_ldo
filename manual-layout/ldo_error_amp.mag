@@ -1,108 +1,108 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796132197
-use arr_nfet_03v3_w32_l2_m2  arr_nfet_03v3_w32_l2_m2_13
-timestamp 1796128857
-transform 1 0 72188 0 1 4164
-box -350 -4164 1278 3640
-use arr_nfet_03v3_w40_l1_m2  arr_nfet_03v3_w40_l1_m2_16
-timestamp 1796128857
-transform 1 0 87072 0 1 4964
-box -350 -4964 878 4440
-use arr_nfet_03v3_w40_l1_m2  arr_nfet_03v3_w40_l1_m2_17
-timestamp 1796128857
-transform 1 0 91900 0 1 4964
-box -350 -4964 878 4440
-use arr_pfet_03v3_w40_l1_m2  arr_pfet_03v3_w40_l1_m2_14
-timestamp 1796128857
-transform 1 0 77416 0 1 4964
-box -350 -4964 878 4440
-use arr_pfet_03v3_w40_l1_m2  arr_pfet_03v3_w40_l1_m2_15
-timestamp 1796128857
-transform 1 0 82244 0 1 4964
-box -350 -4964 878 4440
-use arr_pfet_03v3_w50_l0p5_m4  arr_pfet_03v3_w50_l0p5_m4_0
-timestamp 1796128856
+timestamp 1796295301
+use arr_pfet_03v3_w50_l0p5_m4 arr_pfet_03v3_w50_l0p5_m4_0
+timestamp 0
 transform 1 0 350 0 1 5964
 box -350 -5964 1134 5440
-use arr_pfet_03v3_w50_l2_m2  arr_pfet_03v3_w50_l2_m2_3
-timestamp 1796128857
-transform 1 0 15334 0 1 5964
-box -350 -5964 1278 5440
-use cap_w49p932_l49p932_m1  cap_w49p932_l49p932_m1_6
-timestamp 1796128857
-transform 1 0 34527 0 1 6173
-box -5233 -6173 5527 6673
-use cap_w70p713_l70p713_m1  cap_w70p713_l70p713_m1_19
-timestamp 1796128856
-transform 1 0 108569 0 1 8251
-box -7311 -8251 7605 8751
-use dev_nfet_03v3_w16_l2_m1  dev_nfet_03v3_w16_l2_m1_2
-timestamp 1796128857
-transform 1 0 10709 0 1 2036
-box -675 -2036 675 2036
-use dev_nfet_03v3_w40_l0p5_m1  dev_nfet_03v3_w40_l0p5_m1_11
-timestamp 1796128857
-transform 1 0 63063 0 1 4436
-box -525 -4436 525 4436
-use dev_nfet_03v3_w40_l0p5_m1  dev_nfet_03v3_w40_l0p5_m1_12
-timestamp 1796128857
-transform 1 0 67713 0 1 4436
-box -525 -4436 525 4436
-use dev_pfet_03v3_w2_l2_m1  dev_pfet_03v3_w2_l2_m1_1
-timestamp 1796128856
+use dev_pfet_03v3_w2_l2_m1 dev_pfet_03v3_w2_l2_m1_1
+timestamp 0
 transform 1 0 5759 0 1 636
 box -675 -636 675 636
-use dev_pfet_03v3_w20_l0p5_m1  dev_pfet_03v3_w20_l0p5_m1_7
-timestamp 1796128857
-transform 1 0 44179 0 1 2436
-box -525 -2436 525 2436
-use dev_pfet_03v3_w20_l0p5_m1  dev_pfet_03v3_w20_l0p5_m1_8
-timestamp 1796128857
-transform 1 0 48829 0 1 2436
-box -525 -2436 525 2436
-use dev_pfet_03v3_w40_l0p5_m1  dev_pfet_03v3_w40_l0p5_m1_4
-timestamp 1796128857
+use dev_nfet_03v3_w16_l2_m1 dev_nfet_03v3_w16_l2_m1_2
+timestamp 0
+transform 1 0 10709 0 1 2036
+box -675 -2036 675 2036
+use arr_pfet_03v3_w50_l2_m2 arr_pfet_03v3_w50_l2_m2_3
+timestamp 0
+transform 1 0 15334 0 1 5964
+box -350 -5964 1278 5440
+use dev_pfet_03v3_w40_l0p5_m1 dev_pfet_03v3_w40_l0p5_m1_4
+timestamp 0
 transform 1 0 20737 0 1 4436
 box -525 -4436 525 4436
 use res_ppolyf_u_1k_w1_l496p878 res_ppolyf_u_1k_w1_l496p878_5
-timestamp 1796128856
-transform 1 0 25278 0 1 6236
+timestamp 0
+transform 1 0 35136 0 1 436
 box -10274 -436 10274 1716
-use res_ppolyf_u_w1_l222p66  res_ppolyf_u_w1_l222p66_9
-timestamp 1796128857
-transform 1 0 53550 0 1 7331
+use cap_w49p932_l49p932_m1 cap_w49p932_l49p932_m1_6
+timestamp 0
+transform 1 0 54243 0 1 6173
+box -5233 -6173 5527 6673
+use dev_pfet_03v3_w20_l0p5_m1 dev_pfet_03v3_w20_l0p5_m1_7
+timestamp 0
+transform 1 0 63895 0 1 2436
+box -525 -2436 525 2436
+use dev_pfet_03v3_w20_l0p5_m1 dev_pfet_03v3_w20_l0p5_m1_8
+timestamp 0
+transform 1 0 68545 0 1 2436
+box -525 -2436 525 2436
+use res_ppolyf_u_w1_l222p66 res_ppolyf_u_w1_l222p66_9
+timestamp 0
+transform 1 0 80334 0 1 240
 box -7664 -240 7664 880
-use res_ppolyf_u_w1_l222p66  res_ppolyf_u_w1_l222p66_10
-timestamp 1796128857
-transform 1 0 58342 0 1 7331
+use res_ppolyf_u_w1_l222p66 res_ppolyf_u_w1_l222p66_10
+timestamp 0
+transform 1 0 99262 0 1 240
 box -7664 -240 7664 880
-use res_ppolyf_u_w5_l14p114  res_ppolyf_u_w5_l14p114_18
-timestamp 1796128857
-transform 1 0 97018 0 1 1653
+use dev_nfet_03v3_w40_l0p5_m1 dev_nfet_03v3_w40_l0p5_m1_11
+timestamp 0
+transform 1 0 111051 0 1 4436
+box -525 -4436 525 4436
+use dev_nfet_03v3_w40_l0p5_m1 dev_nfet_03v3_w40_l0p5_m1_12
+timestamp 0
+transform 1 0 115701 0 1 4436
+box -525 -4436 525 4436
+use arr_nfet_03v3_w32_l2_m2 arr_nfet_03v3_w32_l2_m2_13
+timestamp 0
+transform 1 0 120176 0 1 4164
+box -350 -4164 1278 3640
+use arr_pfet_03v3_w40_l1_m2 arr_pfet_03v3_w40_l1_m2_14
+timestamp 0
+transform 1 0 125404 0 1 4964
+box -350 -4964 878 4440
+use arr_pfet_03v3_w40_l1_m2 arr_pfet_03v3_w40_l1_m2_15
+timestamp 0
+transform 1 0 130232 0 1 4964
+box -350 -4964 878 4440
+use arr_nfet_03v3_w40_l1_m2 arr_nfet_03v3_w40_l1_m2_16
+timestamp 0
+transform 1 0 135060 0 1 4964
+box -350 -4964 878 4440
+use arr_nfet_03v3_w40_l1_m2 arr_nfet_03v3_w40_l1_m2_17
+timestamp 0
+transform 1 0 139888 0 1 4964
+box -350 -4964 878 4440
+use res_ppolyf_u_w5_l14p114 res_ppolyf_u_w5_l14p114_18
+timestamp 0
+transform 1 0 146019 0 1 640
 box -1653 -640 1653 640
+use cap_w70p713_l70p713_m1 cap_w70p713_l70p713_m1_19
+timestamp 0
+transform 1 0 158583 0 1 8251
+box -7311 -8251 7605 8751
 << labels >>
 flabel metal1 0 11804 4000 12204 0 FreeSans 700 0 0 0 XMPEN pfet_03v3 | VP ENB VIN VIN
 flabel metal1 5084 1672 9084 2072 0 FreeSans 700 0 0 0 XMPBIAS pfet_03v3 | NB PB VP VIN
 flabel metal1 10034 4472 14034 4872 0 FreeSans 700 0 0 0 XMNBIAS nfet_03v3 | NB NB VSS VSS
 flabel metal1 14984 11804 18984 12204 0 FreeSans 700 0 0 0 XMPBOOST pfet_03v3 | RUN_BIAS PB VP VIN
 flabel metal1 20212 9272 24212 9672 0 FreeSans 700 0 0 0 XMPMODE pfet_03v3 | NB MODEG RUN_BIAS VIN
-flabel metal1 24862 12872 28862 13272 0 FreeSans 700 0 0 0 XRMODE_D ppolyf_u | MODEG STBY VSS
-flabel metal1 29294 13246 40054 13646 0 FreeSans 700 0 0 0 XCMODE_D cap_mim_2f0_m4m5_noshield | MODEG VSS
-flabel metal1 43654 5272 47654 5672 0 FreeSans 700 0 0 0 XMPLA pfet_03v3 | A CMAVG VP VIN
-flabel metal1 48304 5272 52304 5672 0 FreeSans 700 0 0 0 XMPLB pfet_03v3 | EA CMAVG VP VIN
-flabel metal1 52954 15062 56954 15462 0 FreeSans 700 0 0 0 XRA ppolyf_u | CMAVG A VSS
-flabel metal1 57746 15062 61746 15462 0 FreeSans 700 0 0 0 XRB ppolyf_u | EA CMAVG VSS
-flabel metal1 62538 9272 66538 9672 0 FreeSans 700 0 0 0 XMNREF nfet_03v3 | A VREF TAIL VSS
-flabel metal1 67188 9272 71188 9672 0 FreeSans 700 0 0 0 XMNFB nfet_03v3 | EA VFB TAIL VSS
-flabel metal1 71838 8204 75838 8604 0 FreeSans 700 0 0 0 XMNTAIL nfet_03v3 | TAIL NB VSS VSS
-flabel metal1 77066 9804 81066 10204 0 FreeSans 700 0 0 0 XMPMIRDRV pfet_03v3 | Q A VP VIN
-flabel metal1 81894 9804 85894 10204 0 FreeSans 700 0 0 0 XMPDRV pfet_03v3 | GATE EA VP VIN
-flabel metal1 86722 9804 90722 10204 0 FreeSans 700 0 0 0 XMNMIRDRV nfet_03v3 | Q Q VSS VSS
-flabel metal1 91550 9804 95550 10204 0 FreeSans 700 0 0 0 XMNDRV nfet_03v3 | GATE Q VSS VSS
-flabel metal1 96378 3706 100378 4106 0 FreeSans 700 0 0 0 XRZA ppolyf_u | MC EA VSS
-flabel metal1 101258 17402 116174 17802 0 FreeSans 700 0 0 0 XCM cap_mim_2f0_m4m5_noshield | MC GATE
+flabel metal1 24862 2552 45410 2952 0 FreeSans 700 0 0 0 XRMODE_D ppolyf_u_1k | MODEG STBY VSS
+flabel metal1 49010 13246 59770 13646 0 FreeSans 700 0 0 0 XCMODE_D cap_mim_2f0_m4m5_noshield | MODEG VSS
+flabel metal1 63370 5272 67370 5672 0 FreeSans 700 0 0 0 XMPLA pfet_03v3 | A CMAVG VP VIN
+flabel metal1 68020 5272 72020 5672 0 FreeSans 700 0 0 0 XMPLB pfet_03v3 | EA CMAVG VP VIN
+flabel metal1 72670 1520 87998 1920 0 FreeSans 700 0 0 0 XRA ppolyf_u | CMAVG A VSS
+flabel metal1 91598 1520 106926 1920 0 FreeSans 700 0 0 0 XRB ppolyf_u | EA CMAVG VSS
+flabel metal1 110526 9272 114526 9672 0 FreeSans 700 0 0 0 XMNREF nfet_03v3 | A VREF TAIL VSS
+flabel metal1 115176 9272 119176 9672 0 FreeSans 700 0 0 0 XMNFB nfet_03v3 | EA VFB TAIL VSS
+flabel metal1 119826 8204 123826 8604 0 FreeSans 700 0 0 0 XMNTAIL nfet_03v3 | TAIL NB VSS VSS
+flabel metal1 125054 9804 129054 10204 0 FreeSans 700 0 0 0 XMPMIRDRV pfet_03v3 | Q A VP VIN
+flabel metal1 129882 9804 133882 10204 0 FreeSans 700 0 0 0 XMPDRV pfet_03v3 | GATE EA VP VIN
+flabel metal1 134710 9804 138710 10204 0 FreeSans 700 0 0 0 XMNMIRDRV nfet_03v3 | Q Q VSS VSS
+flabel metal1 139538 9804 143538 10204 0 FreeSans 700 0 0 0 XMNDRV nfet_03v3 | GATE Q VSS VSS
+flabel metal1 144366 1680 148366 2080 0 FreeSans 700 0 0 0 XRZA ppolyf_u | MC EA VSS
+flabel metal1 151272 17402 166188 17802 0 FreeSans 700 0 0 0 XCM cap_mim_2f0_m4m5_noshield | MC GATE
 flabel metal1 0 19802 3600 20202 0 FreeSans 700 0 0 0 VIN
 port 0 nsew
 flabel metal1 4800 19802 8400 20202 0 FreeSans 700 0 0 0 VSS
@@ -119,4 +119,5 @@ flabel metal1 28800 19802 32400 20202 0 FreeSans 700 0 0 0 VFB
 port 6 nsew
 flabel metal1 33600 19802 37200 20202 0 FreeSans 700 0 0 0 GATE
 port 7 nsew
+<< properties >>
 << end >>

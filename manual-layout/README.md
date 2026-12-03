@@ -10,6 +10,11 @@ Large `m` devices are real finger-grid cells. MIM capacitors are
 generated as cap banks with `m` unit tiles. `ldo_top` instantiates the
 block cells.
 
+The generated leaves now carry terminal ports: `D/G/S/B` on MOS and MOS
+arrays, `P/N/B` on resistors, and `<CELL>_TOP`/`<CELL>_BOT` on MIM cells.
+The blocks still have no wiring; the ports are there so hierarchical LVS
+can work once you route them.
+
 ## Resistor cells
 
 There are two folded poly resistor generators:

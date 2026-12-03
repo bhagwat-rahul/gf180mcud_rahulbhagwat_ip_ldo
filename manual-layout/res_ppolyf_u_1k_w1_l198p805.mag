@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796213460
+timestamp 1796295300
 << pwell >>
 rect -10276 -436 10276 756
 << psubdiff >>
@@ -55,5 +55,12 @@ rect 10003 -87 10049 87
 rect -10049 -87 -10003 87
 rect 10003 233 10049 407
 rect -10049 233 -10003 407
+<< labels >>
+flabel metal1 9960 -40 10120 40 0 FreeSans 700 0 0 0 P
+port 0 nsew
+flabel metal1 9960 280 10120 360 0 FreeSans 700 0 0 0 N
+port 1 nsew
+flabel metal1 -80 654 80 734 0 FreeSans 700 0 0 0 B
+port 2 nsew
 << properties >>
 << end >>

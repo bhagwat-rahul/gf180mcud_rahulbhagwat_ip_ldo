@@ -186,6 +186,8 @@ class Canvas:
     def write(self, path):
         lines = [f'magic\ntech {TECH}\nmagscale 1 10\ntimestamp {int(time.time())}']
         for layer, rects in self.rects.items():
+            if layer in ('properties', 'end') or not rects:
+                continue
             lines.append(f'<< {layer} >>')
             lines.extend(f'rect {x0} {y0} {x1} {y1}' for x0, y0, x1, y1 in rects)
         for cell, (a, b, c, d, e, f), (bx0, by0, bx1, by1) in self.uses:
@@ -235,7 +237,7 @@ def resistor_terminals(width_um, length_um, max_seg_um=100.0):
             (free_side * (hl + 0.4), (nseg - 1) * pitch))
 
 
-def resistor_cell(width_um, length_um, path, max_seg_um=100.0):
+def resistor_cell(width_um, length_um, path, max_seg_um=100.0, ports=False):
     """Emit a DRC-clean, LVS-extractable gf180MCU ppolyf_u resistor .mag.
 
     Each segment is a straight unsalicided poly body (``ppolyres``) with a
@@ -277,6 +279,14 @@ def resistor_cell(width_um, length_um, path, max_seg_um=100.0):
                max(side * (hl + 0.60), side * (hl + 0.85)),
                (i + 1) * pitch + hw + 0.15)
 
+    if ports:
+        (xp, yp), (xn, yn) = resistor_terminals(width_um, length_um,
+                                                max_seg_um)
+        c.label('metal1', xp - 0.4, yp - 0.2, xp + 0.4, yp + 0.2, 'P',
+                port='P')
+        c.label('metal1', xn - 0.4, yn - 0.2, xn + 0.4, yn + 0.2, 'N',
+                port='N')
+
     c.write(path)
     return path
 
@@ -302,7 +312,8 @@ def hres_resistor_terminals(width_um, length_um, max_seg_um=100.0):
             (free_side * (hl + 0.5), (nseg - 1) * pitch))
 
 
-def hres_resistor_cell(width_um, length_um, path, max_seg_um=100.0):
+def hres_resistor_cell(width_um, length_um, path, max_seg_um=100.0,
+                       ports=False):
     """Emit a folded 1k-ohm/sq HRES poly resistor .mag.
 
     The body/contact pattern matches the PDK ppolyf_u_1k gencell: the
@@ -380,6 +391,17 @@ def hres_resistor_cell(width_um, length_um, path, max_seg_um=100.0):
                i * pitch - 0.55,
                max(side * (hl + 0.20), side * (hl + 0.80)),
                (i + 1) * pitch + 0.55)
+
+    if ports:
+        (xp, yp), (xn, yn) = hres_resistor_terminals(width_um, length_um,
+                                                     max_seg_um)
+        c.label('metal1', xp - 0.4, yp - 0.2, xp + 0.4, yp + 0.2, 'P',
+                port='P')
+        c.label('metal1', xn - 0.4, yn - 0.2, xn + 0.4, yn + 0.2, 'N',
+                port='N')
+        # Shared pwell/psubdiff guard ring is the body terminal.
+        yb = top + hw + 1.37
+        c.label('metal1', -0.4, yb - 0.2, 0.4, yb + 0.2, 'B', port='B')
 
     c.write(path)
     return path

@@ -196,7 +196,7 @@ def _strip(canvas, layer):
     canvas.rects[layer] = []
 
 
-def transistor_cell(model, w, l, name, workdir, gencell_proc):
+def transistor_cell(model, w, l, name, workdir, gencell_proc, ports=False):
     """Re-port a PDK MOSFET gencell with routing-friendly terminals.
 
     Keeps diffusion/implant/well/contact layers so extraction is unchanged,
@@ -259,11 +259,20 @@ gencell {gencell_proc} T1 w {w} l {l} nf 1''',
     # bulk pad on the left tap strip
     tx0, ty0, tx1, ty1 = taps[0]
     cell.rect('metal1', tx0 - 0.60, ty0 - 0.09, tx1 + 0.09, ty0 + 0.35)
+    if ports:
+        cell.label('metal2', -0.26, land_b + 0.20, 0.26, land_b + 0.62,
+                   'G', port='G')
+        cell.label('metal1', -1.8, chw + 0.76, -1.0, chw + 1.02,
+                   'S', port='S')
+        cell.label('metal1', 1.0, chw + 0.76, 1.8, chw + 1.02,
+                   'D', port='D')
+        cell.label('metal1', tx0 - 0.50, ty0 - 0.04,
+                   tx1 + 0.02, ty0 + 0.30, 'B', port='B')
     cell.write(str(LAYOUT / f'{name}.mag'))
     print(f'wrote layout/{name}.mag  ({model} w={w} l={l})')
 
 
-def array_fet(model, w, l, n, name):
+def array_fet(model, w, l, n, name, ports=False):
     """Interdigitated MOSFET array: n fingers of width w, length l.
 
     Diff is one continuous strip; each gate is a poly stripe with its own
@@ -332,6 +341,16 @@ def array_fet(model, w, l, n, name):
     # gate port: via1 + metal2 pad on the rail (left end)
     c.rect('via1', xl - 0.13, hw + 0.77, xl + 0.13, hw + 0.97)
     c.rect('metal2', xl - 0.21, hw + 0.69, xl + 0.21, hw + 1.05)
+    if ports:
+        xc = (xl + xr) / 2.0
+        c.label('metal2', xl - 0.21, hw + 0.69, xl + 0.21, hw + 1.05,
+                'G', port='G')
+        c.label('metal3', xc - 0.8, ys + 0.05, xc + 0.8, ys + 0.45,
+                'S', port='S')
+        c.label('metal3', xc - 0.8, yd + 0.05, xc + 0.8, yd + 0.45,
+                'D', port='D')
+        c.label('metal1', xc - 0.8, hw + 1.36, xc + 0.8, hw + 1.88,
+                'B', port='B')
     c.write(str(LAYOUT / f'{name}.mag'))
     print(f'wrote layout/{name}.mag  ({model} w={w} l={l} n={n})')
 

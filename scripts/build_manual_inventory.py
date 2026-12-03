@@ -56,6 +56,32 @@ def param(params, key, default=None):
     return default
 
 
+def add_diff_res_ports(path, length_um):
+    """Add P/N/B ports to a copied straight nplus/pplus resistor cell.
+
+    The diffusion resistor gencells put the two terminal contacts at
+    y = +/- (L/2 + 0.45) um and the body/guard-ring metal at
+    y = +/- (L/2 + 1.26) um.  These coordinates are visible in the
+    checked-in cells and are stable for this width.
+    """
+    half = length_um / 2.0
+    yp = int(round((half + 0.45) * 200))
+    yb = int(round((half + 1.26) * 200))
+    text = Path(path).read_text()
+    labels = f'''<< labels >>
+flabel metal1 -40 {yp - 20} 40 {yp + 20} 0 FreeSans 700 0 0 0 P
+port 0 nsew
+flabel metal1 -40 {-yp - 20} 40 {-yp + 20} 0 FreeSans 700 0 0 0 N
+port 1 nsew
+flabel metal1 -40 {yb - 20} 40 {yb + 20} 0 FreeSans 700 0 0 0 B
+port 2 nsew
+<< properties >>'''
+    if '<< labels >>' in text:
+        return
+    text = text.replace('<< properties >>', labels, 1)
+    Path(path).write_text(text)
+
+
 def parse_netlist(path):
     text = path.read_text()
     names = set(re.findall(r'^\.subckt\s+(\S+)', text, re.M))
@@ -125,9 +151,9 @@ def generate_cells(subckts):
                     if m == 1:
                         bd.transistor_cell(model, w, l, name,
                                            'manual_' + safe(name),
-                                           'gf180mcu::' + model)
+                                           'gf180mcu::' + model, ports=True)
                     else:
-                        bd.array_fet(model, w, l, m, name)
+                        bd.array_fet(model, w, l, m, name, ports=True)
                     print('MOS  ', name)
                 item['cell'] = mos[key]
             elif model == 'cap_mim_2f0_m4m5_noshield':
@@ -159,12 +185,14 @@ def generate_cells(subckts):
                     # resistors keep their known-good straight layout cells.
                     if model == 'pplus_u' and abs(w - 0.5) < 1e-6 and abs(l - 863.541) < 1e-3:
                         shutil.copy(ROOT / 'layout/pplus_u_rbleed.mag', path)
+                        add_diff_res_ports(path, l)
                     elif model == 'nplus_u' and abs(w - 0.5) < 1e-6 and abs(l - 179.5) < 1e-3:
                         shutil.copy(ROOT / 'layout/nplus_u_rzb.mag', path)
+                        add_diff_res_ports(path, l)
                     elif model == 'ppolyf_u':
-                        magcanvas.resistor_cell(w, l, path)
+                        magcanvas.resistor_cell(w, l, path, ports=True)
                     elif model == 'ppolyf_u_1k':
-                        magcanvas.hres_resistor_cell(w, l, path)
+                        magcanvas.hres_resistor_cell(w, l, path, ports=True)
                     else:
                         raise ValueError(
                             f'{name}: no generator for {model} w={w} l={l}')
@@ -256,22 +284,28 @@ def build_blocks(subckts):
 def main():
     if not NETLIST.is_file():
         raise SystemExit(f'missing netlist: {NETLIST}')
-    if MANUAL.exists():
-        shutil.rmtree(MANUAL)
-    MANUAL.mkdir(parents=True)
+    MANUAL.mkdir(parents=True, exist_ok=True)
+    # Preserve hand-written documentation and the top-level placeholder
+    # cells; regenerate only the generated inventory cells.
+    preserve = {'slot17.mag', 'slot17_wrapper.mag'}
+    for old in MANUAL.glob('*.mag'):
+        if old.name not in preserve:
+            old.unlink()
     subckts = parse_netlist(NETLIST)
     generate_cells(subckts)
     build_blocks(subckts)
-    (MANUAL / 'README.md').write_text(
-        '# Manual-layout device inventory\n\n'
-        'Generated from `.amp/xs_bulk/ldo_tb.spice` with the GF180MCU-D\n'
-        'Magic rcfile. Each block is a real Magic cell with child device/cap/\n'
-        'resistor instances and text net labels. There is **no wiring** and no\n'
-        'DRC/LVS claim yet; this is the starting hierarchy for manual placement\n'
-        'and routing.\n\n'
-        'Large `m` devices are real finger-grid cells. MIM capacitors are\n'
-        'generated as cap banks with `m` unit tiles. `ldo_top` instantiates the\n'
-        'block cells.\n')
+    readme = MANUAL / 'README.md'
+    if not readme.exists():
+        readme.write_text(
+            '# Manual-layout device inventory\n\n'
+            'Generated from `.amp/xs_bulk/ldo_tb.spice` with the GF180MCU-D\n'
+            'Magic rcfile. Each block is a real Magic cell with child device/cap/\n'
+            'resistor instances and text net labels. There is **no wiring** and no\n'
+            'DRC/LVS claim yet; this is the starting hierarchy for manual placement\n'
+            'and routing.\n\n'
+            'Large `m` devices are real finger-grid cells. MIM capacitors are\n'
+            'generated as cap banks with `m` unit tiles. `ldo_top` instantiates the\n'
+            'block cells.\n')
     print('wrote', MANUAL)
 
 
