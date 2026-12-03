@@ -59,6 +59,7 @@ rect -98 -1079 -87 -1033
 rect 87 -1079 98 -1033
 rect 267 -1127 313 -1070
 rect -313 -1173 313 -1127
+rect 70 987 175 1079
 << labels >>
 flabel metal1 -232 952 -72 1032 0 FreeSans 700 0 0 0 S
 port 0 nsew

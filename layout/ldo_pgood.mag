@@ -2,7 +2,7 @@ magic
 tech gf180mcuD
 magscale 1 10
 timestamp 1796323820
-use dev_nfet_03v3_w2_l2_m1  XMNBIAS
+use dev_nfet_03v3_w2_l2_m1_dg  XMNBIAS
 timestamp 1796320757
 transform 1 0 9150 0 1 410
 box -450 -410 450 410
@@ -38,7 +38,7 @@ use dev_pfet_03v3_w8_l0p5_m1  XMPEN
 timestamp 1796320759
 transform 1 0 300 0 1 1090
 box -300 -1090 300 1090
-use dev_pfet_03v3_w4_l2_m1  XMPMIR
+use dev_pfet_03v3_w4_l2_m1_dg  XMPMIR
 timestamp 1796320758
 transform 1 0 13650 0 1 610
 box -450 -610 450 610

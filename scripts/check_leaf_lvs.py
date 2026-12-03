@@ -34,15 +34,21 @@ def num(text):
 
 
 def ref_for(cell, pins):
-    base = cell[:-3] if cell.endswith('_sb') else cell
+    # _sb = source/bulk tied, _dg = drain/gate tied, _sb_dg = both.
+    base = re.sub(r'_(sb_)?dg$|_sb$', '', cell)
     m = re.match(r'^(dev|arr)_(.+)_w(\d+p?\d*)_l(\d+p?\d*)_m(\d+)$', base)
     if m:
         kind, model, w, l, count = m.groups()
         w, l, count = num(w), num(l), int(count)
         p = {name.upper(): name for name in pins}
-        # S/B-tied leaves lose the B port; the bulk is the source.
-        d, g, s = p['D'], p['G'], p['S']
+        # Tied leaves lose the merged port(s); infer the device nodes from
+        # whichever pins survive extraction.
+        s = p['S']
+        g = p.get('G', p.get('D'))
+        d = p.get('D', p.get('G'))
         b = p.get('B', s)
+        if d is None or g is None:
+            raise ValueError(f'{cell}: cannot infer D/G from {pins}')
         lines = [f'.subckt {cell} ' + ' '.join(pins)]
         if kind == 'dev':
             lines.append(f'X0 {d} {g} {s} {b} {model} w={w:g}u l={l:g}u')

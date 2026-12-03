@@ -22,7 +22,7 @@ use dev_nfet_03v3_w40_l0p5_m1  XMNFB
 timestamp 1796320757
 transform 1 0 83540 0 1 4290
 box -300 -4290 300 4290
-use arr_nfet_03v3_w40_l1_m2  XMNMIRDRV
+use arr_nfet_03v3_w40_l1_m2_dg  XMNMIRDRV
 timestamp 1796320757
 transform 1 0 102674 0 1 4968
 box -350 -4968 878 4440
