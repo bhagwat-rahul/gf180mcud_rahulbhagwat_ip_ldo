@@ -377,7 +377,7 @@ gencell {gencell_proc} T1 w {w} l {l} nf 1''',
     cell.rect('metal2', -0.26, land_b + 0.20, 0.26, land_b + 0.62)
     for rect in cell.rects.get(sdc, []):
         bx0, by0, bx1, by1 = um(rect)
-        cell.rect('metal1', bx0, -0.20, bx1, chw + 0.76)
+        cell.rect('metal1', bx0, -chw - 0.10, bx1, chw + 0.76)
         if bx0 >= 0:
             cell.rect('metal1', bx0, chw + 0.76, bx1 + 2.0, chw + 1.02)
         else:
@@ -669,12 +669,15 @@ def generate_cells(subckts):
                     resistors[key] = name
                     path = LAYOUT / f'{name}.mag'
                     if model in ('pplus_u', 'nplus_u'):
-                        if not path.is_file():
-                            raise ValueError(
-                                f'{name}: fixed diffusion resistor cell is missing; '
-                                'keep the known-good cell in layout/')
+                        gen = gencell(
+                            'diff_' + safe(name),
+                            f'''load tgen
+box 0 0 400000 400000
+gencell gf180mcu::{model} R1 w {w} l {l}''',
+                            f'{model}_*.mag')
+                        path.write_text(gen.read_text())
                         add_diff_res_ports(path, l)
-                        print(f'  DIFF {name} (fixed)')
+                        print(f'  DIFF {name} (PDK gencell)')
                     elif model == 'ppolyf_u':
                         resistor_cell(w, l, path, ports=True)
                         print(f'  RES {name}')
@@ -733,11 +736,7 @@ def main():
     if not args.netlist.is_file():
         raise SystemExit(f'missing netlist: {args.netlist}')
     LAYOUT.mkdir(parents=True, exist_ok=True)
-    preserve = {
-        'slot17.mag', 'slot17_wrapper.mag',
-        'res_nplus_u_w0p5_l179p5.mag',
-        'res_pplus_u_w0p5_l863p541.mag',
-    }
+    preserve = {'slot17.mag', 'slot17_wrapper.mag'}
     for old in LAYOUT.glob('*.mag'):
         if old.name not in preserve:
             old.unlink()

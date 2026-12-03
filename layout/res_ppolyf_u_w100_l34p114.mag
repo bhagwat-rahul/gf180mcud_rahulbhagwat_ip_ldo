@@ -1,34 +1,35 @@
 magic
 tech gf180mcuD
-timestamp 1796301898
+magscale 1 10
+timestamp 1796303127
 << pwell >>
-rect -365 -1014 365 1014
+rect -3653 -10140 3653 10140
 << polysilicon >>
-rect -357 2 -341 1000
-rect -357 -2 -351 2
-rect -347 -2 -341 2
-rect -357 -1000 -341 -2
-rect 341 2 357 1000
-rect 341 -2 347 2
-rect 351 -2 357 2
-rect 341 -1000 357 -2
+rect -3571 23 -3411 10000
+rect -3571 -23 -3517 23
+rect -3471 -23 -3411 23
+rect -3571 -10000 -3411 -23
+rect 3411 23 3571 10000
+rect 3411 -23 3471 23
+rect 3517 -23 3571 23
+rect 3411 -10000 3571 -23
 << polycontact >>
-rect -351 -2 -347 2
-rect 347 -2 351 2
+rect -3517 -23 -3471 23
+rect 3471 -23 3517 23
 << ppolyres >>
-rect -341 -1000 341 1000
+rect -3411 -10000 3411 10000
 << metal1 >>
-rect -360 2 -340 1003
-rect -360 -2 -351 2
-rect -347 -2 -340 2
-rect -360 -1003 -340 -2
-rect 340 2 360 1003
-rect 340 -2 347 2
-rect 351 -2 360 2
-rect 340 -1003 360 -2
+rect -3601 23 -3401 10030
+rect -3601 -23 -3517 23
+rect -3471 -23 -3401 23
+rect -3601 -10030 -3401 -23
+rect 3401 23 3601 10030
+rect 3401 -23 3471 23
+rect 3517 -23 3601 23
+rect 3401 -10030 3601 -23
 << labels >>
-flabel metal1 341 -4 357 4 0 FreeSans 70 0 0 0 P
+flabel metal1 3411 -40 3571 40 0 FreeSans 700 0 0 0 P
 port 0 nsew
-flabel metal1 -357 -4 -341 4 0 FreeSans 70 0 0 0 N
+flabel metal1 -3571 -40 -3411 40 0 FreeSans 700 0 0 0 N
 port 1 nsew
 << end >>

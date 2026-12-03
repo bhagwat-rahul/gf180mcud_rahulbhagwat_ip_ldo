@@ -1,0 +1,33 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1796302849
+<< checkpaint >>
+rect 22148 4632 40964 18070
+rect -2000 3272 40964 4632
+rect -2000 -2000 45614 3272
+use cap_w70p713_l70p713_m1  cap_w70p713_l70p713_m1_1 layout
+timestamp 1796302845
+transform 1 0 31459 0 1 8035
+box -7311 -8035 7505 8035
+use dev_nfet_03v3_w2_l0p5_m1  dev_nfet_03v3_w2_l0p5_m1_2 layout
+timestamp 1796302845
+transform 1 0 43089 0 1 636
+box -525 -636 525 636
+use res_ppolyf_u_1k_w1_l496p878  res_ppolyf_u_1k_w1_l496p878_0 layout
+timestamp 1796302845
+transform 1 0 10274 0 1 436
+box -10274 -436 10274 2196
+<< labels >>
+flabel metal1 0 3032 20548 3432 0 FreeSans 700 0 0 0 XRSS ppolyf_u_1k | VREF_SS VREF VSS
+flabel metal1 24148 16470 38964 16870 0 FreeSans 700 0 0 0 XCSS cap_mim_2f0_m4m5_noshield | VREF_SS VSS
+flabel metal1 42564 1672 46564 2072 0 FreeSans 700 0 0 0 XMNRESET nfet_03v3 | VREF_SS ENB VSS VSS
+flabel metal1 0 18870 3600 19270 0 FreeSans 700 0 0 0 VSS
+port 0 nsew
+flabel metal1 4800 18870 8400 19270 0 FreeSans 700 0 0 0 ENB
+port 1 nsew
+flabel metal1 9600 18870 13200 19270 0 FreeSans 700 0 0 0 VREF
+port 2 nsew
+flabel metal1 14400 18870 18000 19270 0 FreeSans 700 0 0 0 VREF_SS
+port 3 nsew
+<< end >>

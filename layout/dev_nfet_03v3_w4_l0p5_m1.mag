@@ -1,81 +1,84 @@
 magic
 tech gf180mcuD
-timestamp 1796301903
+magscale 1 10
+timestamp 1796303132
 << pwell >>
-rect -9 61 9 83
-rect -30 -61 30 61
-rect -9 -83 9 -61
+rect -90 610 90 836
+rect -300 -610 300 610
+rect -90 -836 90 -610
 << nmos >>
-rect -5 -40 5 40
+rect -50 -400 50 400
 << ndiff >>
-rect -13 38 -5 40
-rect -13 -38 -12 38
-rect -7 -38 -5 38
-rect -13 -40 -5 -38
-rect 5 38 13 40
-rect 5 -38 7 38
-rect 12 -38 13 38
-rect 5 -40 13 -38
+rect -138 387 -50 400
+rect -138 -387 -125 387
+rect -79 -387 -50 387
+rect -138 -400 -50 -387
+rect 50 387 138 400
+rect 50 -387 79 387
+rect 125 -387 138 387
+rect 50 -400 138 -387
 << ndiffc >>
-rect -12 -38 -7 38
-rect 7 -38 12 38
+rect -125 -387 -79 387
+rect 79 -387 125 387
 << psubdiff >>
-rect -27 51 -9 58
-rect -27 47 -20 51
-rect -27 -47 -26 47
-rect -21 -47 -20 47
-rect 9 51 27 58
-rect 20 47 27 51
-rect -27 -51 -20 -47
-rect 20 -47 21 47
-rect 26 -47 27 47
-rect 20 -51 27 -47
-rect -27 -58 -9 -51
-rect 9 -58 27 -51
+rect -276 514 -90 586
+rect -276 470 -204 514
+rect -276 -470 -263 470
+rect -217 -470 -204 470
+rect 90 514 276 586
+rect 204 470 276 514
+rect -276 -514 -204 -470
+rect 204 -470 217 470
+rect 263 -470 276 470
+rect 204 -514 276 -470
+rect -276 -586 -90 -514
+rect 90 -586 276 -514
 << psubdiffcont >>
-rect -26 -47 -21 47
-rect 21 -47 26 47
+rect -263 -470 -217 470
+rect 217 -470 263 470
 << polysilicon >>
-rect -5 76 5 81
-rect -5 71 -2 76
-rect 2 71 5 76
-rect -5 66 5 71
-rect -5 40 5 66
-rect -5 -49 5 -40
+rect -56 762 56 810
+rect -56 710 -26 762
+rect 26 710 56 762
+rect -56 660 56 710
+rect -50 400 50 660
+rect -50 -492 50 -400
 << polycontact >>
-rect -2 71 2 76
+rect -26 710 26 762
 << metal1 >>
-rect -5 76 5 77
-rect -5 71 -2 76
-rect 2 71 5 76
-rect -5 69 5 71
-rect -52 55 -7 60
-rect -28 47 -19 48
-rect -28 -40 -26 47
-rect -38 -47 -26 -40
-rect -21 -47 -19 47
-rect -12 38 -7 55
-rect 7 55 52 60
-rect 7 38 12 55
-rect 19 47 28 48
-rect -38 -48 -19 -47
-rect 19 -47 21 47
-rect 26 -47 28 47
-rect 19 -48 28 -47
+rect -56 762 56 778
+rect -56 710 -26 762
+rect 26 710 56 762
+rect -56 694 56 710
+rect -525 552 -79 604
+rect -281 470 -199 488
+rect -281 -400 -263 470
+rect -383 -470 -263 -400
+rect -217 -470 -199 470
+rect -125 387 -79 552
+rect -125 -420 -79 -387
+rect 79 552 525 604
+rect 79 387 125 552
+rect 79 -420 125 -387
+rect 199 470 281 488
+rect -383 -488 -199 -470
+rect 199 -470 217 470
+rect 263 -470 281 470
+rect 199 -488 281 -470
 << via1 >>
-rect -2 71 2 76
+rect -26 710 26 762
 << metal2 >>
-rect -5 76 5 78
-rect -5 71 -2 76
-rect 2 71 5 76
-rect -5 70 5 71
+rect -52 762 52 784
+rect -52 710 -26 762
+rect 26 710 52 762
+rect -52 700 52 710
 << labels >>
-flabel metal2 -5 70 5 78 0 FreeSans 70 0 0 0 G
+flabel metal2 -52 700 52 784 0 FreeSans 700 0 0 0 G
 port 0 nsew
-flabel metal1 -36 55 -20 60 0 FreeSans 70 0 0 0 S
+flabel metal1 -360 552 -200 604 0 FreeSans 700 0 0 0 S
 port 1 nsew
-flabel metal1 20 55 36 60 0 FreeSans 70 0 0 0 D
+flabel metal1 200 552 360 604 0 FreeSans 700 0 0 0 D
 port 2 nsew
-flabel metal1 -36 -47 -21 -41 0 FreeSans 70 0 0 0 B
+flabel metal1 -363 -478 -213 -410 0 FreeSans 700 0 0 0 B
 port 3 nsew
 << end >>
