@@ -1,64 +1,64 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796319432
-use dev_pfet_03v3_w8_l0p5_m1 dev_pfet_03v3_w8_l0p5_m1_0
+timestamp 1796320760
+use dev_pfet_03v3_w8_l0p5_m1 XMPEN
 timestamp 0
 transform 1 0 300 0 1 1090
 box -300 -1090 300 1090
-use dev_pfet_03v3_w2_l2_m1 dev_pfet_03v3_w2_l2_m1_1
+use dev_pfet_03v3_w2_l2_m1 XMPBIAS
 timestamp 0
 transform 1 0 4650 0 1 410
 box -450 -410 450 410
-use dev_nfet_03v3_w2_l2_m1 dev_nfet_03v3_w2_l2_m1_2
+use dev_nfet_03v3_w2_l2_m1 XMNBIAS
 timestamp 0
 transform 1 0 9150 0 1 410
 box -450 -410 450 410
-use dev_pfet_03v3_w4_l2_m1 dev_pfet_03v3_w4_l2_m1_3
+use dev_pfet_03v3_w4_l2_m1 XMPMIR
 timestamp 0
 transform 1 0 13650 0 1 610
 box -450 -610 450 610
-use dev_pfet_03v3_w4_l2_m1 dev_pfet_03v3_w4_l2_m1_4
+use dev_pfet_03v3_w4_l2_m1 XMPOUT
 timestamp 0
 transform 1 0 18150 0 1 610
 box -450 -610 450 610
-use dev_nfet_03v3_w8_l1_m1 dev_nfet_03v3_w8_l1_m1_5
+use dev_nfet_03v3_w8_l1_m1 XMNREF
 timestamp 0
 transform 1 0 22550 0 1 1010
 box -350 -1010 350 1010
-use dev_nfet_03v3_w8_l1_m1 dev_nfet_03v3_w8_l1_m1_6
+use dev_nfet_03v3_w8_l1_m1 XMNFB
 timestamp 0
 transform 1 0 26850 0 1 1010
 box -350 -1010 350 1010
-use dev_nfet_03v3_w2_l2_m1 dev_nfet_03v3_w2_l2_m1_7
+use dev_nfet_03v3_w2_l2_m1 XMNTAIL
 timestamp 0
 transform 1 0 31250 0 1 410
 box -450 -410 450 410
-use dev_pfet_03v3_w2_l0p5_m1 dev_pfet_03v3_w2_l0p5_m1_8
+use dev_pfet_03v3_w2_l0p5_m1 XMPBUF
 timestamp 0
 transform 1 0 35600 0 1 490
 box -300 -490 300 490
-use dev_nfet_03v3_w1_l0p5_m1 dev_nfet_03v3_w1_l0p5_m1_9
+use dev_nfet_03v3_w1_l0p5_m1 XMNBUF
 timestamp 0
 transform 1 0 39800 0 1 390
 box -300 -390 300 390
-use dev_pfet_03v3_w2_l0p5_m1 dev_pfet_03v3_w2_l0p5_m1_10
+use dev_pfet_03v3_w2_l0p5_m1 XMPOFF
 timestamp 0
 transform 1 0 44000 0 1 490
 box -300 -490 300 490
-use res_ppolyf_u_1k_w1_l198p805 res_ppolyf_u_1k_w1_l198p805_11
+use res_ppolyf_u_1k_w1_l198p805 XRTH
 timestamp 0
 transform 1 0 58176 0 1 436
 box -10276 -436 10276 876
-use res_ppolyf_u_1k_w1_l1787p28 res_ppolyf_u_1k_w1_l1787p28_12
+use res_ppolyf_u_1k_w1_l1787p28 XRLOW
 timestamp 0
 transform 1 0 82317 0 1 436
 box -10265 -436 10265 7916
-use res_ppolyf_u_1k_w1_l3038p21 res_ppolyf_u_1k_w1_l3038p21_13
+use res_ppolyf_u_1k_w1_l3038p21 XRHYS
 timestamp 0
 transform 1 0 106319 0 1 436
 box -10137 -436 10137 13636
-use dev_nfet_03v3_w2_l0p5_m1 dev_nfet_03v3_w2_l0p5_m1_14
+use dev_nfet_03v3_w2_l0p5_m1 XMNHYS
 timestamp 0
 transform 1 0 120356 0 1 490
 box -300 -490 300 490

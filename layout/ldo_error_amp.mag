@@ -1,84 +1,84 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796319432
-use arr_pfet_03v3_w50_l0p5_m4 arr_pfet_03v3_w50_l0p5_m4_0
+timestamp 1796320760
+use arr_pfet_03v3_w50_l0p5_m4 XMPEN
 timestamp 0
 transform 1 0 350 0 1 5968
 box -350 -5968 1134 5440
-use dev_pfet_03v3_w2_l2_m1 dev_pfet_03v3_w2_l2_m1_1
+use dev_pfet_03v3_w2_l2_m1 XMPBIAS
 timestamp 0
 transform 1 0 5534 0 1 410
 box -450 -410 450 410
-use dev_nfet_03v3_w16_l2_m1 dev_nfet_03v3_w16_l2_m1_2
+use dev_nfet_03v3_w16_l2_m1 XMNBIAS
 timestamp 0
 transform 1 0 10034 0 1 1810
 box -450 -1810 450 1810
-use arr_pfet_03v3_w50_l2_m2 arr_pfet_03v3_w50_l2_m2_3
+use arr_pfet_03v3_w50_l2_m2 XMPBOOST
 timestamp 0
 transform 1 0 14434 0 1 5968
 box -350 -5968 1278 5440
-use dev_pfet_03v3_w40_l0p5_m1 dev_pfet_03v3_w40_l0p5_m1_4
+use dev_pfet_03v3_w40_l0p5_m1 XMPMODE
 timestamp 0
 transform 1 0 19612 0 1 4290
 box -300 -4290 300 4290
-use res_ppolyf_u_1k_w1_l496p878 res_ppolyf_u_1k_w1_l496p878_5
+use res_ppolyf_u_1k_w1_l496p878 XRMODE_D
 timestamp 0
 transform 1 0 33786 0 1 436
 box -10274 -436 10274 2196
-use cap_w49p932_l49p932_m1 cap_w49p932_l49p932_m1_6
+use cap_w49p932_l49p932_m1 XCMODE_D
 timestamp 0
 transform 1 0 52893 0 1 5957
 box -5233 -5957 5427 5957
-use dev_pfet_03v3_w20_l0p5_m1 dev_pfet_03v3_w20_l0p5_m1_7
+use dev_pfet_03v3_w20_l0p5_m1 XMPLA
 timestamp 0
 transform 1 0 62220 0 1 2290
 box -300 -2290 300 2290
-use dev_pfet_03v3_w20_l0p5_m1 dev_pfet_03v3_w20_l0p5_m1_8
+use dev_pfet_03v3_w20_l0p5_m1 XMPLB
 timestamp 0
 transform 1 0 66420 0 1 2290
 box -300 -2290 300 2290
-use res_ppolyf_u_w1_l222p66 res_ppolyf_u_w1_l222p66_9
+use res_ppolyf_u_w1_l222p66 XRA
 timestamp 0
 transform 1 0 70700 0 1 7654
 box -380 -7654 380 7654
-use res_ppolyf_u_w1_l222p66 res_ppolyf_u_w1_l222p66_10
+use res_ppolyf_u_w1_l222p66 XRB
 timestamp 0
 transform 1 0 75060 0 1 7654
 box -380 -7654 380 7654
-use dev_nfet_03v3_w40_l0p5_m1 dev_nfet_03v3_w40_l0p5_m1_11
+use dev_nfet_03v3_w40_l0p5_m1 XMNREF
 timestamp 0
 transform 1 0 79340 0 1 4290
 box -300 -4290 300 4290
-use dev_nfet_03v3_w40_l0p5_m1 dev_nfet_03v3_w40_l0p5_m1_12
+use dev_nfet_03v3_w40_l0p5_m1 XMNFB
 timestamp 0
 transform 1 0 83540 0 1 4290
 box -300 -4290 300 4290
-use arr_nfet_03v3_w32_l2_m2 arr_nfet_03v3_w32_l2_m2_13
+use arr_nfet_03v3_w32_l2_m2 XMNTAIL
 timestamp 0
 transform 1 0 87790 0 1 4168
 box -350 -4168 1278 3640
-use arr_pfet_03v3_w40_l1_m2 arr_pfet_03v3_w40_l1_m2_14
+use arr_pfet_03v3_w40_l1_m2 XMPMIRDRV
 timestamp 0
 transform 1 0 93018 0 1 4968
 box -350 -4968 878 4440
-use arr_pfet_03v3_w40_l1_m2 arr_pfet_03v3_w40_l1_m2_15
+use arr_pfet_03v3_w40_l1_m2 XMPDRV
 timestamp 0
 transform 1 0 97846 0 1 4968
 box -350 -4968 878 4440
-use arr_nfet_03v3_w40_l1_m2 arr_nfet_03v3_w40_l1_m2_16
+use arr_nfet_03v3_w40_l1_m2 XMNMIRDRV
 timestamp 0
 transform 1 0 102674 0 1 4968
 box -350 -4968 878 4440
-use arr_nfet_03v3_w40_l1_m2 arr_nfet_03v3_w40_l1_m2_17
+use arr_nfet_03v3_w40_l1_m2 XMNDRV
 timestamp 0
 transform 1 0 107502 0 1 4968
 box -350 -4968 878 4440
-use res_ppolyf_u_w5_l14p114 res_ppolyf_u_w5_l14p114_18
+use res_ppolyf_u_w5_l14p114 XRZA
 timestamp 0
 transform 1 0 114480 0 1 3411
 box -2500 -3411 2500 3411
-use cap_w70p713_l70p713_m1 cap_w70p713_l70p713_m1_19
+use cap_w70p713_l70p713_m1 XCM
 timestamp 0
 transform 1 0 127891 0 1 8035
 box -7311 -8035 7505 8035

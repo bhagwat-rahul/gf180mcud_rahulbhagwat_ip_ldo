@@ -1,20 +1,20 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796319432
-use arr_pfet_03v3_w50_l0p28_m400 arr_pfet_03v3_w50_l0p28_m400_0
+timestamp 1796320760
+use arr_pfet_03v3_w50_l0p28_m400 XMPASS
 timestamp 0
 transform 1 0 350 0 1 5968
 box -350 -5968 73822 5440
-use dev_pfet_03v3_w40_l0p5_m1 dev_pfet_03v3_w40_l0p5_m1_1
+use dev_pfet_03v3_w40_l0p5_m1 XMPOFF
 timestamp 0
 transform 1 0 78072 0 1 4290
 box -300 -4290 300 4290
-use res_ppolyf_u_w10_l14p114 res_ppolyf_u_w10_l14p114_2
+use res_ppolyf_u_w10_l14p114 XRDIS
 timestamp 0
 transform 1 0 84972 0 1 3411
 box -3000 -3411 3000 3411
-use dev_nfet_03v3_w20_l0p5_m1 dev_nfet_03v3_w20_l0p5_m1_3
+use dev_nfet_03v3_w20_l0p5_m1 XMNDIS
 timestamp 0
 transform 1 0 91872 0 1 2290
 box -300 -2290 300 2290

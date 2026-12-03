@@ -11,4 +11,5 @@ if {![info exists env(PDK_ROOT)]} {
     set env(PDK_ROOT) /foss/pdks
 }
 source /foss/pdks/gf180mcuD/libs.tech/magic/gf180mcuD.magicrc
+snap internal
 puts "layout/.magicrc: GF180MCU-D 5 nm startup loaded"

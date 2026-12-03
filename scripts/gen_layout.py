@@ -21,6 +21,7 @@ Usage (on the host, with the IIC-OSIC container running):
     python3 scripts/gen_layout.py --out .amp/layout-test
 """
 import argparse
+from fractions import Fraction
 import math
 import os
 import re
@@ -59,9 +60,81 @@ def u(v):
     return int(round(v * UNITS_PER_UM))
 
 
+def mag_scale_factor(path):
+    """Factor converting this file's raw coordinates to 5 nm units.
+
+    Magic writes a cell at the coarsest file scale that represents its
+    geometry.  magscale 1 10 is 5 nm/unit, 1 5 is 10 nm/unit, 1 1 or no
+    header is 50 nm/unit.  Emit a Fraction so the conversion is exact.
+    """
+    text = Path(path).read_text()
+    m = re.search(r'(?m)^magscale\s+(\d+)\s+(\d+)\s*$', text)
+    n, d = (int(m.group(1)), int(m.group(2))) if m else (1, 1)
+    return Fraction(10 * n, d)
+
+
+def scale_coord(value, factor):
+    result = int(value) * factor
+    if result.denominator != 1:
+        raise ValueError(f'coordinate {value} cannot be represented on a 5 nm grid')
+    return int(result)
+
+
+def normalize_mag_scale(path):
+    """Rewrite a .mag file on the 5 nm grid (magscale 1 10), preserving text.
+
+    Magic can normalize a cell to 10 nm or 50 nm file units.  Direct text
+    helpers (ppolyf pads, MIM tile fix) use 5 nm constants, so normalize the
+    file before touching it.  All coordinates are scaled; properties and
+    layer names are kept.
+    """
+    text = Path(path).read_text()
+    factor = mag_scale_factor(path)
+    if factor == 1 and re.search(r'(?m)^magscale 1 10$', text):
+        return
+    out = []
+    for line in text.splitlines():
+        if line.startswith('magscale '):
+            continue
+        m = re.match(r'^rect (-?\d+) (-?\d+) (-?\d+) (-?\d+)$', line)
+        if m:
+            vals = [scale_coord(v, factor) for v in m.groups()]
+            line = 'rect ' + ' '.join(map(str, vals))
+        else:
+            m = re.match(r'^box (-?\d+) (-?\d+) (-?\d+) (-?\d+)$', line)
+            if m:
+                vals = [scale_coord(v, factor) for v in m.groups()]
+                line = 'box ' + ' '.join(map(str, vals))
+            else:
+                m = re.match(r'^transform (\S+) (\S+) (-?\d+) (\S+) (\S+) (-?\d+)$', line)
+                if m:
+                    a, b, c, d, e, f = m.groups()
+                    line = f'transform {a} {b} {scale_coord(c, factor)} {d} {e} {scale_coord(f, factor)}'
+                else:
+                    m = re.match(r'^((?:f?r?)label\s+\S+\s+)(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)(.*)$',
+                                 line)
+                    if m:
+                        vals = [scale_coord(v, factor) for v in m.groups()[1:5]]
+                        line = m.group(1) + ' '.join(map(str, vals)) + m.group(6)
+                    else:
+                        m = re.match(r'^(string FIXED_BBOX\s+)(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)$',
+                                     line)
+                        if m:
+                            vals = [scale_coord(v, factor) for v in m.groups()[1:5]]
+                            line = m.group(1) + ' '.join(map(str, vals))
+        out.append(line)
+    text = '\n'.join(out) + '\n'
+    if not re.search(r'(?m)^magscale 1 10$', text):
+        text = re.sub(r'(?m)^(tech .+)$', r'\1\nmagscale 1 10', text, count=1)
+    Path(path).write_text(text)
+
+
 def parse_mag(path):
-    """Return (layers, uses, labels) for a .mag file."""
+    """Return (layers, uses, labels) for a .mag file, in 5 nm units."""
     layers, uses, labels = {}, [], []
+    factor = mag_scale_factor(path)
+    def sc(value):
+        return scale_coord(value, factor)
     layer = None
     pending_use = None
     for line in open(path):
@@ -73,7 +146,7 @@ def parse_mag(path):
             continue
         m = re.match(r'rect (-?\d+) (-?\d+) (-?\d+) (-?\d+)$', line)
         if m and layer:
-            layers[layer].append(tuple(int(x) for x in m.groups()))
+            layers[layer].append(tuple(sc(x) for x in m.groups()))
             continue
         m = re.match(r'use (\S+) (\S+)$', line)
         if m:
@@ -82,17 +155,20 @@ def parse_mag(path):
             continue
         m = re.match(r'transform (.*)$', line)
         if m and pending_use is not None:
-            pending_use[1] = tuple(int(v) for v in m.group(1).split())
+            vals = [int(v) for v in m.group(1).split()]
+            vals[2] = sc(vals[2])
+            vals[5] = sc(vals[5])
+            pending_use[1] = tuple(vals)
             continue
         m = re.match(r'box (-?\d+) (-?\d+) (-?\d+) (-?\d+)$', line)
         if m and pending_use is not None:
-            pending_use[2] = tuple(int(x) for x in m.groups())
+            pending_use[2] = tuple(sc(x) for x in m.groups())
             continue
         m = re.match(r'(?:f?r?)label (\S+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) \d+ \S+ \d+'
                      r' -?\d+ -?\d+ -?\d+ (.+)$', line)
         if m:
-            labels.append((m.group(1), int(m.group(2)), int(m.group(3)),
-                           int(m.group(4)), int(m.group(5)), m.group(6)))
+            labels.append((m.group(1), sc(m.group(2)), sc(m.group(3)),
+                           sc(m.group(4)), sc(m.group(5)), m.group(6)))
     return layers, uses, labels
 
 
@@ -135,7 +211,7 @@ class Canvas:
             a = -a
             d = -d
         bb = cell_bbox(self.library_dir / f'{cell}.mag')
-        self.uses.append((cell, (a, b, u(x), d, e, u(y)), bb))
+        self.uses.append((cell, name, (a, b, u(x), d, e, u(y)), bb))
         return self
 
     def flatten(self, cell, x=0.0, y=0.0, rot=0):
@@ -161,7 +237,7 @@ class Canvas:
             for x0, y0, x1, y1 in rects:
                 xs += [x0, x1]
                 ys += [y0, y1]
-        for _, (a, b, c, d, e, f), (bx0, by0, bx1, by1) in self.uses:
+        for _, _, (a, b, c, d, e, f), (bx0, by0, bx1, by1) in self.uses:
             for x, y in ((bx0, by0), (bx0, by1), (bx1, by0), (bx1, by1)):
                 xs.append(a * x + b * y + c)
                 ys.append(d * x + e * y + f)
@@ -174,8 +250,8 @@ class Canvas:
                 continue
             lines.append(f'<< {layer} >>')
             lines.extend(f'rect {x0} {y0} {x1} {y1}' for x0, y0, x1, y1 in rects)
-        for cell, (a, b, c, d, e, f), (bx0, by0, bx1, by1) in self.uses:
-            lines.append(f'use {cell} {cell}_{len([l for l in lines if l.startswith("use ")])}')
+        for cell, name, (a, b, c, d, e, f), (bx0, by0, bx1, by1) in self.uses:
+            lines.append(f'use {cell} {name}')
             lines.append('timestamp 0')
             lines.append(f'transform {a} {b} {c} {d} {e} {f}')
             lines.append(f'box {bx0} {by0} {bx1} {by1}')
@@ -218,6 +294,7 @@ def add_ppolyf_ports(path):
     poly contact, extending outward, gives both terminals a solid port without
     touching the resistor body.
     """
+    normalize_mag_scale(path)
     layers, _, _ = parse_mag(path)
     contacts = layers.get('polycontact', [])
     if len(contacts) < 2:
@@ -683,6 +760,7 @@ def tile(s):
 box 0 0 400000 400000
 gencell gf180mcu::cap_mim_2p0fF C1 w {s} l {s} nx 1 ny 1''',
                    'cap_mim_2p0fF_*.mag')
+    normalize_mag_scale(cell)
     out.write_text(_fix_mim_tile(cell.read_text()))
     _TILES[s] = name
     return name
