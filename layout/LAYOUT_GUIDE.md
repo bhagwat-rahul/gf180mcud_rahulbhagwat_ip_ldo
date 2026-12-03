@@ -1,13 +1,11 @@
 # Manual layout guide — 1 kΩ HRES LDO
 
-Source of truth: `schematics/` and `.amp/xs_bulk/ldo_tb.spice` at schematic
-commit `2dd0179`. This guide is for `manual-layout/`, the flat, hand-wireable
-hierarchy. The older `layout/` tree is the generated 3 kΩ flow and is **not**
-the 1 kΩ HRES layout; do not hand-edit it for this schematic.
+Source of truth: the current `schematics/` and `.amp/xs_bulk/ldo_tb.spice`.
+This guide is for `layout/`, the flat, hand-wireable 1 kΩ HRES hierarchy.
 
 ## What is here
 
-`manual-layout/` currently contains:
+`layout/` currently contains:
 
 - **7 block cells** — real Magic cells with labelled child devices but **no
   wiring**: `ldo_softstart`, `ldo_power_stage`, `ldo_bias`, `ldo_startup`,
@@ -19,10 +17,11 @@ the 1 kΩ HRES layout; do not hand-edit it for this schematic.
 - **2 top cells** — `slot17_wrapper` (harness frame) and `slot17`
   (wrapper + `ldo_top`).
 
-**Do not rerun `scripts/build_manual_inventory.py` after you start wiring.**
-That script deletes `manual-layout/` and regenerates the inventory. Once a
-block is wired, either stop regenerating it or keep the wired copy in a
-separate directory and merge the device cells deliberately.
+**Do not rerun `scripts/gen_layout.py` after you start wiring.**
+That script deletes the generated .mag cells and regenerates the inventory;
+it preserves `README.md`, `LAYOUT_GUIDE.md`, `slot17.mag`,
+`slot17_wrapper.mag` and the two fixed diffusion resistors. Once a block is
+wired, stop regenerating it or keep the wired copy separately.
 
 The blocks are inventory rows, not placed circuits. Every block label is a
 text label; the block pins are Magic ports. The generated leaves now carry
@@ -34,7 +33,7 @@ regenerate it and preserve the same port names.
 Open a cell with the repo rcfile, for example:
 
 ```sh
-magic -rcfile schematics/xschemrc manual-layout/ldo_bias.mag
+magic -rcfile schematics/xschemrc layout/ldo_bias.mag
 ```
 
 Run DRC/extract/LVS from the block cell, not from the leaf inventory rows.
@@ -52,7 +51,7 @@ placement is only a placeholder and is not slot-fit.
 
 The block tier is sorted by schematic item count, smallest first. The leaf
 cells are not hand-wired; they are regenerated from the netlist or from
-`scripts/regen_manual_resistors.py`.
+`scripts/gen_layout.py`.
 
 | Order | File | Kind | Items | Parent | Action |
 |---:|---|---|---:|---|---|
@@ -184,9 +183,8 @@ Layout notes:
   drop under the pass device.
 - Guard ring: nwell/nsubdiff ring to VIN around the PMOS array; pwell/psubdiff
   ring to VSS around the NMOS discharge. Bulk of MPASS is VIN.
-- This block is flattened into `ldo_top` in the old flow; in `manual-layout`
-  keep it a child cell and port it. Do not flatten unless you deliberately
-  want a single-level LVS.
+- Keep this block a child cell in `layout`; it is not flattened. Do not
+  flatten unless you deliberately want a single-level LVS.
 
 ## 3. `ldo_bias.mag`
 
@@ -521,9 +519,9 @@ PEX here. Do not edit the wrapper to fix an LDO DRC; fix the LDO cell.
 
 ## Appendix A — generated leaf cells
 
-These are **not** hand-wired. They are generated from the netlist or from
-`scripts/regen_manual_resistors.py`; edit them only when changing a device
-geometry. If you need hierarchical LVS, add ports with these terminal names.
+These are **not** hand-wired. They are generated from the netlist by
+`scripts/gen_layout.py`; edit them only when changing a device geometry.
+The terminal ports are already present.
 
 ### Single MOSFETs
 

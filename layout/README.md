@@ -1,4 +1,4 @@
-# Manual-layout device inventory
+# Layout device inventory
 
 Generated from `.amp/xs_bulk/ldo_tb.spice` with the GF180MCU-D
 Magic rcfile. Each block is a real Magic cell with child device/cap/
@@ -15,6 +15,10 @@ arrays, `P/N/B` on resistors, and `<CELL>_TOP`/`<CELL>_BOT` on MIM cells.
 The blocks still have no wiring; the ports are there so hierarchical LVS
 can work once you route them.
 
+Regenerate the inventory with `python3 scripts/gen_layout.py`. It preserves
+this README, `LAYOUT_GUIDE.md`, the two top cells and the two fixed diffusion
+resistors; it regenerates the other .mag cells.
+
 ## Resistor cells
 
 There are two folded poly resistor generators:
@@ -26,8 +30,8 @@ There are two folded poly resistor generators:
 Bodies longer than 100 um are split into equal series segments joined by
 metal1 straps; netgen's PDK series reduction merges them back into one
 resistor.  Both generators produce DRC-clean cells that LVS-match the
-schematic geometry.  After changing resistor W/L in xschem, refresh them
-with `python3 scripts/regen_manual_resistors.py`.
+schematic geometry.  After changing resistor W/L in xschem, refresh the whole inventory
+with `python3 scripts/gen_layout.py`.
 
 The former 3k resistors use the manufacturable 1k HRES device, not 3k:
 3k is not implemented in the gf180mcuD Magic/open_pdks technology.  They
@@ -37,8 +41,8 @@ old 3k design.  The low-value resistors (including the 100 um-wide power
 resistor) remain standard 350 ohm/sq `ppolyf_u`.  All resistor cells are
 DRC clean and LVS clean against the converted schematic.
 
-The two diffusion resistors (`nplus_u`, `pplus_u`) are the known-good
-straight cells from `layout/`.  Their terminals are the small metal1
+The two diffusion resistors (`nplus_u`, `pplus_u`) are kept as the known-good
+straight cells in `layout/`.  Their terminals are the small metal1
 contact pads at the body ends, not the guard-ring bars.  Existing
 `ldo_top` and block inventory placements were computed from the old
 resistor bboxes, so they must be re-placed before wiring.

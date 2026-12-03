@@ -1,6 +1,0 @@
-.subckt ldo_preload PRE PREG VOUT VSS STBY VIN
-XMPPRE PRE PREG VOUT VOUT pfet_03v3 L=0.5u W=50u nf=1 ad='int((nf+1)/2)*W/nf*0.18u' as='int((nf+2)/2)*W/nf*0.18u' pd='2*int((nf+1)/2)*(W/nf+0.18u)' ps='2*int((nf+2)/2)*(W/nf+0.18u)' nrd='0.18u/W' nrs='0.18u/W' sa=0 sb=0 sd=0 m=30
-XMPDIO PREG PREG STBY VIN pfet_03v3 L=1u W=10u nf=1 ad='int((nf+1)/2)*W/nf*0.18u' as='int((nf+2)/2)*W/nf*0.18u' pd='2*int((nf+1)/2)*(W/nf+0.18u)' ps='2*int((nf+2)/2)*(W/nf+0.18u)' nrd='0.18u/W' nrs='0.18u/W' sa=0 sb=0 sd=0 m=1
-XRPRE VSS PRE VSS ppolyf_u r_width=200u r_length=68.229u
-XRPRE_D VSS PREG VSS ppolyf_u r_width=0.8u r_length=257.311u
-.ends

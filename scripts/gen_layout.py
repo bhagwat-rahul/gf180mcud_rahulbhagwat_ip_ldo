@@ -1,0 +1,750 @@
+#!/usr/bin/env python3
+"""Generate the GF180MCU-D LDO layout pcells and block inventory.
+
+This is the single layout starting-point generator.  It reads the current
+xschem/SPICE netlist and creates:
+
+  * single MOSFETs and folded finger arrays with D/G/S/B ports,
+  * standard PRES, 1 kohm HRES and the two fixed diffusion resistors,
+  * MIM cap banks with <CELL>_TOP/_BOT ports,
+  * one labelled, unwired Magic cell per schematic block,
+  * ldo_top with the block instances and top-level passives.
+
+It does not route, floorplan, or sign off the layout.  It preserves
+README.md, LAYOUT_GUIDE.md, slot17.mag, slot17_wrapper.mag and the two
+known-good diffusion resistor cells; everything else in the target
+directory is regenerated.
+
+Usage (on the host, with the IIC-OSIC container running):
+    python3 scripts/gen_layout.py
+    python3 scripts/gen_layout.py --out .amp/layout-test
+"""
+import argparse
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LAYOUT = ROOT / 'layout'
+NETLIST = ROOT / '.amp/xs_bulk/ldo_tb.spice'
+RC = '/foss/pdks/gf180mcuD/libs.tech/magic/gf180mcuD.magicrc'
+CONTAINER = 'iic-osic-tools_xserver_uid_501'
+DEVICE_MODELS = {
+    'nfet_03v3', 'pfet_03v3', 'ppolyf_u', 'ppolyf_u_1k',
+    'pplus_u', 'nplus_u', 'cap_mim_2f0_m4m5_noshield',
+}
+BLOCK_ORDER = ['ldo_softstart', 'ldo_error_amp', 'ldo_power_stage',
+               'ldo_bias', 'ldo_pgood', 'ldo_startup', 'ldo_load', 'ldo_top']
+
+# ---------------------------------------------------------------------------
+# Magic .mag writer and resistor pcells
+# ---------------------------------------------------------------------------
+UNITS_PER_UM = 200
+TECH = 'gf180mcuD'
+ROT = {
+    0:   (1, 0, 0, 1),
+    90:  (0, -1, 1, 0),
+    180: (-1, 0, 0, -1),
+    270: (0, 1, -1, 0),
+}
+
+
+def u(v):
+    return int(round(v * UNITS_PER_UM))
+
+
+def parse_mag(path):
+    """Return (layers, uses, labels) for a .mag file."""
+    layers, uses, labels = {}, [], []
+    layer = None
+    pending_use = None
+    for line in open(path):
+        line = line.rstrip('\n')
+        m = re.match(r'<< (.+) >>', line)
+        if m:
+            layer = m.group(1)
+            layers.setdefault(layer, [])
+            continue
+        m = re.match(r'rect (-?\d+) (-?\d+) (-?\d+) (-?\d+)$', line)
+        if m and layer:
+            layers[layer].append(tuple(int(x) for x in m.groups()))
+            continue
+        m = re.match(r'use (\S+) (\S+)$', line)
+        if m:
+            pending_use = [m.group(1), None, None]
+            uses.append(pending_use)
+            continue
+        m = re.match(r'transform (.*)$', line)
+        if m and pending_use is not None:
+            pending_use[1] = tuple(int(v) for v in m.group(1).split())
+            continue
+        m = re.match(r'box (-?\d+) (-?\d+) (-?\d+) (-?\d+)$', line)
+        if m and pending_use is not None:
+            pending_use[2] = tuple(int(x) for x in m.groups())
+            continue
+        m = re.match(r'(?:f?r?)label (\S+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) \d+ \S+ \d+'
+                     r' -?\d+ -?\d+ -?\d+ (.+)$', line)
+        if m:
+            labels.append((m.group(1), int(m.group(2)), int(m.group(3)),
+                           int(m.group(4)), int(m.group(5)), m.group(6)))
+    return layers, uses, labels
+
+
+def cell_bbox(path, cache=None):
+    cache = cache if cache is not None else {}
+    if path in cache:
+        return cache[path]
+    layers, uses, _ = parse_mag(path)
+    xs, ys = [], []
+    for rects in layers.values():
+        for x0, y0, x1, y1 in rects:
+            xs += [x0, x1]
+            ys += [y0, y1]
+    for _, (a, b, c, d, e, f), (bx0, by0, bx1, by1) in uses:
+        for x, y in ((bx0, by0), (bx0, by1), (bx1, by0), (bx1, by1)):
+            xs.append(a * x + b * y + c)
+            ys.append(d * x + e * y + f)
+    result = (min(xs), min(ys), max(xs), max(ys)) if xs else (0, 0, 0, 0)
+    cache[path] = result
+    return result
+
+
+class Canvas:
+    def __init__(self, library_dir=None):
+        self.rects = {}
+        self.uses = []
+        self.labels = []
+        self.library_dir = Path(library_dir) if library_dir else LAYOUT
+
+    def rect(self, layer, x0, y0, x1, y1):
+        self.rects.setdefault(layer, []).append((u(x0), u(y0), u(x1), u(y1)))
+
+    def remove_rect(self, layer, x0, y0, x1, y1):
+        target = (u(x0), u(y0), u(x1), u(y1))
+        self.rects[layer] = [r for r in self.rects.get(layer, []) if r != target]
+
+    def use(self, cell, name, x, y, rot=0, mirror=False):
+        a, b, d, e = ROT[rot]
+        if mirror:
+            a = -a
+            d = -d
+        bb = cell_bbox(self.library_dir / f'{cell}.mag')
+        self.uses.append((cell, (a, b, u(x), d, e, u(y)), bb))
+        return self
+
+    def flatten(self, cell, x=0.0, y=0.0, rot=0):
+        layers, uses, _ = parse_mag(self.library_dir / f'{cell}.mag')
+        a, b, d, e = ROT[rot]
+        c, f = u(x), u(y)
+        for layer, rects in layers.items():
+            for x0, y0, x1, y1 in rects:
+                pts = [(a * px + b * py + c, d * px + e * py + f)
+                       for px, py in ((x0, y0), (x1, y1), (x0, y1), (x1, y0))]
+                xs = [pt[0] for pt in pts]
+                ys = [pt[1] for pt in pts]
+                self.rects.setdefault(layer, []).append(
+                    (min(xs), min(ys), max(xs), max(ys)))
+        return self
+
+    def label(self, layer, x0, y0, x1, y1, text, port=None, size=700):
+        self.labels.append((layer, u(x0), u(y0), u(x1), u(y1), text, port))
+
+    def bounds(self):
+        xs, ys = [], []
+        for rects in self.rects.values():
+            for x0, y0, x1, y1 in rects:
+                xs += [x0, x1]
+                ys += [y0, y1]
+        for _, (a, b, c, d, e, f), (bx0, by0, bx1, by1) in self.uses:
+            for x, y in ((bx0, by0), (bx0, by1), (bx1, by0), (bx1, by1)):
+                xs.append(a * x + b * y + c)
+                ys.append(d * x + e * y + f)
+        return (min(xs), min(ys), max(xs), max(ys)) if xs else (0, 0, 0, 0)
+
+    def write(self, path):
+        lines = [f'magic\ntech {TECH}\nmagscale 1 10\ntimestamp {int(time.time())}']
+        for layer, rects in self.rects.items():
+            if layer in ('properties', 'end') or not rects:
+                continue
+            lines.append(f'<< {layer} >>')
+            lines.extend(f'rect {x0} {y0} {x1} {y1}' for x0, y0, x1, y1 in rects)
+        for cell, (a, b, c, d, e, f), (bx0, by0, bx1, by1) in self.uses:
+            lines.append(f'use {cell} {cell}_{len([l for l in lines if l.startswith("use ")])}')
+            lines.append('timestamp 0')
+            lines.append(f'transform {a} {b} {c} {d} {e} {f}')
+            lines.append(f'box {bx0} {by0} {bx1} {by1}')
+        if self.labels:
+            lines.append('<< labels >>')
+            port = 0
+            for layer, x0, y0, x1, y1, text, port_name in self.labels:
+                lines.append(f'flabel {layer} {x0} {y0} {x1} {y1} 0 FreeSans 700 0 0 0 {text}')
+                if port_name is not None:
+                    lines.append(f'port {port} nsew')
+                    port += 1
+        lines += ['<< properties >>', '<< end >>']
+        with open(path, 'w') as stream:
+            stream.write('\n'.join(lines) + '\n')
+        return path
+
+
+def resistor_geometry(width_um, length_um, max_seg_um=100.0):
+    if width_um < 0.8:
+        raise ValueError('PPOLYRES minimum width is 0.8 um (PRES.1)')
+    if length_um <= 0.0:
+        raise ValueError('PPOLYRES length must be positive')
+    nseg = max(1, int(math.ceil(length_um / max_seg_um)))
+    seg = length_um / nseg
+    return nseg, seg, width_um / 2.0, seg / 2.0, width_um + 0.6
+
+
+def resistor_terminals(width_um, length_um, max_seg_um=100.0):
+    nseg, seg, hw, hl, pitch = resistor_geometry(width_um, length_um, max_seg_um)
+    last_side = -1 if (nseg - 2) % 2 == 0 else 1
+    free_side = -last_side
+    return ((hl + 0.4, 0.0), (free_side * (hl + 0.4), (nseg - 1) * pitch))
+
+
+def resistor_cell(width_um, length_um, path, max_seg_um=100.0, ports=False):
+    nseg, seg, hw, hl, pitch = resistor_geometry(width_um, length_um, max_seg_um)
+    c = Canvas()
+    top = (nseg - 1) * pitch
+    c.rect('pwell', -hl - 1.21, -hw - 0.7, hl + 1.21, top + hw + 0.7)
+    for i in range(nseg):
+        y = i * pitch
+        c.rect('ppolyres', -hl, y - hw, hl, y + hw)
+        for sign in (1, -1):
+            c.rect('polysilicon', min(sign * hl, sign * (hl + 0.60)), y - hw,
+                   max(sign * hl, sign * (hl + 0.60)), y + hw)
+            c.rect('polycontact', min(sign * (hl + 0.24), sign * (hl + 0.47)), y - 0.115,
+                   max(sign * (hl + 0.24), sign * (hl + 0.47)), y + 0.115)
+            c.rect('metal1', min(sign * (hl - 0.05), sign * (hl + 0.75)), y - hw - 0.15,
+                   max(sign * (hl - 0.05), sign * (hl + 0.75)), y + hw + 0.15)
+    for i in range(nseg - 1):
+        side = -1 if i % 2 == 0 else 1
+        c.rect('metal1', min(side * (hl + 0.60), side * (hl + 0.85)),
+               i * pitch - hw - 0.15,
+               max(side * (hl + 0.60), side * (hl + 0.85)),
+               (i + 1) * pitch + hw + 0.15)
+    if ports:
+        (xp, yp), (xn, yn) = resistor_terminals(width_um, length_um, max_seg_um)
+        c.label('metal1', xp - 0.4, yp - 0.2, xp + 0.4, yp + 0.2, 'P', port='P')
+        c.label('metal1', xn - 0.4, yn - 0.2, xn + 0.4, yn + 0.2, 'N', port='N')
+    c.write(path)
+    return path
+
+
+def hres_resistor_geometry(width_um, length_um, max_seg_um=100.0):
+    if width_um < 1.0:
+        raise ValueError('HRES minimum width is 1.0 um (HRES.3)')
+    if length_um <= 0.0:
+        raise ValueError('HRES length must be positive')
+    nseg = max(1, int(math.ceil(length_um / max_seg_um)))
+    seg = length_um / nseg
+    return nseg, seg, width_um / 2.0, seg / 2.0, width_um + 0.6
+
+
+def hres_resistor_terminals(width_um, length_um, max_seg_um=100.0):
+    nseg, seg, hw, hl, pitch = hres_resistor_geometry(width_um, length_um, max_seg_um)
+    last_side = -1 if (nseg - 2) % 2 == 0 else 1
+    free_side = -last_side
+    return ((hl + 0.5, 0.0), (free_side * (hl + 0.5), (nseg - 1) * pitch))
+
+
+def hres_resistor_cell(width_um, length_um, path, max_seg_um=100.0, ports=False):
+    nseg, seg, hw, hl, pitch = hres_resistor_geometry(width_um, length_um, max_seg_um)
+    top = (nseg - 1) * pitch
+    c = Canvas()
+    c.rect('pwell', -hl - 1.68, -hw - 1.68, hl + 1.68, top + hw + 1.68)
+    for sign in (1, -1):
+        c.rect('psubdiff', min(sign * (hl + 1.31), sign * (hl + 1.67)),
+               -hw - 1.56, max(sign * (hl + 1.31), sign * (hl + 1.67)),
+               top + hw + 1.56)
+        c.rect('metal1', min(sign * (hl + 1.29), sign * (hl + 1.62)),
+               -hw - 1.56, max(sign * (hl + 1.29), sign * (hl + 1.62)),
+               top + hw + 1.56)
+    c.rect('psubdiff', -hl - 1.67, -hw - 1.56, hl + 1.67, -hw - 1.2)
+    c.rect('psubdiff', -hl - 1.67, top + hw + 1.2, hl + 1.67, top + hw + 1.56)
+    c.rect('psubdiffcont', -hl - 1.56, -hw - 1.495, hl + 1.56, -hw - 1.265)
+    c.rect('psubdiffcont', -hl - 1.56, top + hw + 1.265, hl + 1.56, top + hw + 1.495)
+    c.rect('metal1', -hl - 1.62, -hw - 1.56, hl + 1.62, -hw - 1.18)
+    c.rect('metal1', -hl - 1.62, top + hw + 1.18, hl + 1.62, top + hw + 1.56)
+    for i in range(nseg):
+        y = i * pitch
+        c.rect('nhighres', -hl, y - hw, hl, y + hw)
+        for sign in (1, -1):
+            head = (min(sign * hl, sign * (hl + 0.315)), y - hw,
+                    max(sign * hl, sign * (hl + 0.315)), y + hw)
+            cap = (min(sign * (hl + 0.545), sign * (hl + 0.61)), y - hw,
+                   max(sign * (hl + 0.545), sign * (hl + 0.61)), y + hw)
+            c.rect('polysilicon', *head)
+            c.rect('polysilicon', *cap)
+            for sy in (1, -1):
+                y0, y1 = sorted((y + sy * (hw - 0.065), y + sy * hw))
+                c.rect('polysilicon', min(sign * (hl + 0.315), sign * (hl + 0.545)),
+                       y0, max(sign * (hl + 0.315), sign * (hl + 0.545)), y1)
+            c.rect('polycontact', min(sign * (hl + 0.315), sign * (hl + 0.545)),
+                   y - hw + 0.065, max(sign * (hl + 0.315), sign * (hl + 0.545)),
+                   y + hw - 0.065)
+            for sy in (1, -1):
+                y0, y1 = sorted((y + sy * (hw - 0.065), y + sy * (hw - 0.01)))
+                c.rect('metal1', min(sign * (hl + 0.315), sign * (hl + 0.545)),
+                       y0, max(sign * (hl + 0.315), sign * (hl + 0.545)), y1)
+            c.rect('metal1', min(sign * (hl + 0.20), sign * (hl + 0.80)),
+                   y - 0.55, max(sign * (hl + 0.20), sign * (hl + 0.80)), y + 0.55)
+    for i in range(nseg - 1):
+        side = -1 if i % 2 == 0 else 1
+        c.rect('metal1', min(side * (hl + 0.20), side * (hl + 0.80)),
+               i * pitch - 0.55, max(side * (hl + 0.20), side * (hl + 0.80)),
+               (i + 1) * pitch + 0.55)
+    if ports:
+        (xp, yp), (xn, yn) = hres_resistor_terminals(width_um, length_um, max_seg_um)
+        c.label('metal1', xp - 0.4, yp - 0.2, xp + 0.4, yp + 0.2, 'P', port='P')
+        c.label('metal1', xn - 0.4, yn - 0.2, xn + 0.4, yn + 0.2, 'N', port='N')
+        yb = top + hw + 1.37
+        c.label('metal1', -0.4, yb - 0.2, 0.4, yb + 0.2, 'B', port='B')
+    c.write(path)
+    return path
+
+# ---------------------------------------------------------------------------
+# MOSFET gencells and finger arrays
+# ---------------------------------------------------------------------------
+def _container_path(path):
+    return str(path).replace(str(ROOT),
+                             '/foss/designs/current-designs/chipalooza3/gf180mcud_rahulbhagwat_ip_ldo')
+
+
+def gencell(workdir, lines, pattern):
+    workdir = ROOT / 'checks' / 'gen' / workdir
+    workdir.mkdir(parents=True, exist_ok=True)
+    for stale in workdir.glob('*.mag'):
+        stale.unlink()
+    tcl = workdir / 'gen.tcl'
+    tcl.write_text(f'drc off\ncd {{{_container_path(workdir)}}}\n' + lines +
+                   '\nwriteall force\nquit -noprompt\n')
+    subprocess.run(['docker', 'exec', CONTAINER, 'bash', '-lc',
+                    f'magic -dnull -noconsole -rcfile {RC} {_container_path(tcl)}'],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    hits = [p for p in workdir.glob(pattern)]
+    if len(hits) != 1:
+        raise RuntimeError(f'expected one cell matching {pattern}, got {hits}')
+    return hits[0]
+
+
+def _strip(canvas, layer):
+    canvas.rects[layer] = []
+
+
+def transistor_cell(model, w, l, name, workdir, gencell_proc, ports=False):
+    gen = gencell(workdir, f'''load tgen
+box 0 0 200000 200000
+gencell {gencell_proc} T1 w {w} l {l} nf 1''',
+                  f'{model}_*.mag')
+    cell = Canvas(library_dir=str(LAYOUT))
+    layers, uses, _ = parse_mag(gen)
+    for layer, rects in layers.items():
+        cell.rects.setdefault(layer, []).extend(rects)
+    for layer in ('metal1', 'polysilicon', 'polycontact'):
+        _strip(cell, layer)
+    inv = 1 / 200.0
+    def um(rect):
+        return tuple(v * inv for v in rect)
+    hl, chw = l / 2.0, w / 2.0
+    pfet = model.startswith('pfet')
+    well = 'nwell' if pfet else 'pwell'
+    ringd = 'nsubdiff' if pfet else 'psubdiff'
+    ringc = 'nsubdiffcont' if pfet else 'psubdiffcont'
+    sdc = 'pdiffc' if pfet else 'ndiffc'
+    land_b, land_t = chw + 1.30, chw + 2.05
+    cell.rect(well, -0.45, chw, 0.45, land_t + 0.13)
+    cell.rect(well, -0.45, -land_t - 0.13, 0.45, -chw)
+    notch = hl + 0.20
+    for rect in list(cell.rects.get(ringd, [])):
+        X0, Y0, X1, Y1 = um(rect)
+        if X0 < -notch and X1 > notch and (Y0 > chw - 0.1 or Y1 < -chw + 0.1):
+            cell.rects[ringd].remove(rect)
+            cell.rect(ringd, X0, Y0, -notch, Y1)
+            cell.rect(ringd, notch, Y0, X1, Y1)
+    cell.rect('polysilicon', -hl, -chw - 0.46, hl, land_b + 0.05)
+    cell.rect('polysilicon', -0.28, land_b, 0.28, land_t)
+    cell.rect('polycontact', -0.13, land_b + 0.25, 0.13, land_b + 0.51)
+    cell.rect('metal1', -0.28, land_b + 0.17, 0.28, land_b + 0.59)
+    cell.rect('via1', -0.13, land_b + 0.25, 0.13, land_b + 0.51)
+    cell.rect('metal2', -0.26, land_b + 0.20, 0.26, land_b + 0.62)
+    for rect in cell.rects.get(sdc, []):
+        bx0, by0, bx1, by1 = um(rect)
+        cell.rect('metal1', bx0, -0.20, bx1, chw + 0.76)
+        if bx0 >= 0:
+            cell.rect('metal1', bx0, chw + 0.76, bx1 + 2.0, chw + 1.02)
+        else:
+            cell.rect('metal1', bx0 - 2.0, chw + 0.76, bx1, chw + 1.02)
+    taps = sorted((um(r) for r in cell.rects.get(ringc, [])), key=lambda r: r[0])
+    for tx0, ty0, tx1, ty1 in taps:
+        cell.rect('metal1', tx0 - 0.09, ty0 - 0.09, tx1 + 0.09, ty1 + 0.09)
+    tx0, ty0, tx1, ty1 = taps[0]
+    cell.rect('metal1', tx0 - 0.60, ty0 - 0.09, tx1 + 0.09, ty0 + 0.35)
+    if ports:
+        cell.label('metal2', -0.26, land_b + 0.20, 0.26, land_b + 0.62, 'G', port='G')
+        cell.label('metal1', -1.8, chw + 0.76, -1.0, chw + 1.02, 'S', port='S')
+        cell.label('metal1', 1.0, chw + 0.76, 1.8, chw + 1.02, 'D', port='D')
+        cell.label('metal1', tx0 - 0.50, ty0 - 0.04, tx1 + 0.02, ty0 + 0.30,
+                   'B', port='B')
+    cell.write(str(LAYOUT / f'{name}.mag'))
+    print(f'  MOS {name} {model} w={w} l={l}')
+
+
+def array_fet(model, w, l, n, name, ports=False):
+    pfet = model.startswith('pfet')
+    diff = 'pdiff' if pfet else 'ndiff'
+    diffc = 'pdiffc' if pfet else 'ndiffc'
+    marker = 'pmos' if pfet else 'nmos'
+    well = 'nwell' if pfet else 'pwell'
+    ring = 'nsubdiff' if pfet else 'psubdiff'
+    ringc = 'nsubdiffcont' if pfet else 'psubdiffcont'
+    P = l + 0.64
+    hw = w / 2.0
+    xl = -0.32 - 0.23
+    xr = (n - 1) * P + l + 0.32 + 0.23
+    c = Canvas(library_dir=str(LAYOUT))
+    c.rect(well, xl - 1.2, -hw - 2.2, xr + 1.2, hw + 2.2)
+    for x0, x1 in ((xl - 0.95, xl - 0.50), (xr + 0.50, xr + 0.95)):
+        c.rect(ring, x0, -hw - 1.9, x1, hw + 1.9)
+        c.rect(ringc, (x0 + x1) / 2.0 - 0.11, -hw - 1.4,
+               (x0 + x1) / 2.0 + 0.11, hw + 1.4)
+        c.rect('metal1', x0 - 0.06, -hw - 1.6, x1 + 0.06, hw + 1.6)
+    c.rect(ring, xl - 0.95, hw + 1.4, xr + 0.95, hw + 1.85)
+    c.rect(ringc, xl - 0.70, hw + 1.51, xr + 0.70, hw + 1.73)
+    c.rect('metal1', xl - 1.01, hw + 1.34, xr + 1.01, hw + 1.91)
+    c.rect(diff, xl, -hw, xr, hw)
+    for k in range(n + 1):
+        x0 = (k - 1) * P + l + 0.32
+        c.rect(diffc, x0 - 0.11, -hw + 0.30, x0 + 0.11, hw - 0.30)
+        c.rect('metal1', x0 - 0.17, -hw - 0.02, x0 + 0.17, hw - 0.24)
+        yend = -hw - (1.55 if k % 2 == 0 else 2.75)
+        c.rect('metal1', x0 - 0.17, yend, x0 + 0.17, -hw + 0.05)
+        c.rect('metal1', x0 - 0.18, yend - 0.02, x0 + 0.18, yend + 0.34)
+        c.rect('via1', x0 - 0.13, yend + 0.07, x0 + 0.13, yend + 0.27)
+        c.rect('metal2', x0 - 0.18, yend + 0.02, x0 + 0.18, yend + 0.32)
+    for i in range(n):
+        x0 = i * P
+        c.rect(marker, x0, -hw, x0 + l, hw)
+        c.rect('polysilicon', x0, -hw - 0.46, x0 + l, hw + 0.46)
+        cx = x0 + l / 2.0
+        c.rect('polycontact', cx - 0.11, hw + 0.16, cx + 0.11, hw + 0.38)
+        c.rect('metal1', cx - 0.17, hw + 0.05, cx + 0.17, hw + 0.65)
+    c.rect('metal1', xl - 0.2, hw + 0.65, xr + 0.2, hw + 1.05)
+    ys, yd = -hw - 3.6, -hw - 4.8
+    for k in range(n + 1):
+        x0 = (k - 1) * P + l + 0.32
+        yvia = -hw - (1.55 if k % 2 == 0 else 2.75)
+        ybus = ys if k % 2 == 0 else yd
+        c.rect('metal2', x0 - 0.18, min(ybus, yvia), x0 + 0.18,
+               max(ybus, yvia) + 0.32)
+        c.rect('via2', x0 - 0.15, ybus - 0.02, x0 + 0.15, ybus + 0.28)
+        c.rect('metal3', x0 - 0.18, ybus, x0 + 0.18, ybus + 0.36)
+    c.rect('metal3', xl - 0.4, ys, xr + 0.4, ys + 0.5)
+    c.rect('metal3', xl - 0.4, yd, xr + 0.4, yd + 0.5)
+    c.rect('via1', xl - 0.13, hw + 0.77, xl + 0.13, hw + 0.97)
+    c.rect('metal2', xl - 0.21, hw + 0.69, xl + 0.21, hw + 1.05)
+    if ports:
+        xc = (xl + xr) / 2.0
+        c.label('metal2', xl - 0.21, hw + 0.69, xl + 0.21, hw + 1.05, 'G', port='G')
+        c.label('metal3', xc - 0.8, ys + 0.05, xc + 0.8, ys + 0.45, 'S', port='S')
+        c.label('metal3', xc - 0.8, yd + 0.05, xc + 0.8, yd + 0.45, 'D', port='D')
+        c.label('metal1', xc - 0.8, hw + 1.36, xc + 0.8, hw + 1.88, 'B', port='B')
+    c.write(str(LAYOUT / f'{name}.mag'))
+    print(f'  ARR {name} {model} w={w} l={l} n={n}')
+
+# ---------------------------------------------------------------------------
+# MIM cap banks
+# ---------------------------------------------------------------------------
+COX = 1.99e-3
+CPER = 2.383e-4
+GAP = 1.2
+PAD = 0.3
+BUS = 5.9
+_TILES = {}
+
+
+def cap_pf(w, l):
+    return COX * w * l + CPER * 2.0 * (w + l)
+
+
+def solve_tile(target):
+    n = max(1, int(math.ceil(target / cap_pf(99.9, 99.9))))
+    a = COX * n
+    b = CPER * 4.0 * n
+    c = -target
+    s = (-b + math.sqrt(b * b - 4 * a * c)) / (2 * a)
+    s = min(s, 99.9)
+    assert cap_pf(s, s) * n <= target * 1.000001
+    return n, round(s, 3)
+
+
+def tile(s):
+    if s in _TILES:
+        return _TILES[s]
+    name = 'mim_tile_' + f'{s:.3f}'.replace('.', 'p')
+    out = LAYOUT / f'{name}.mag'
+    cell = gencell('mim_tile_' + name,
+                   f'''load capgen
+box 0 0 400000 400000
+gencell gf180mcu::cap_mim_2p0fF C1 w {s} l {s} nx 1 ny 1''',
+                   'cap_mim_2p0fF_*.mag')
+    out.write_text(cell.read_text())
+    _TILES[s] = name
+    return name
+
+
+def cap_bank(name, s, count, nx):
+    t = tile(s)
+    p = s + 2.4 + GAP + PAD
+    ny = (count + nx - 1) // nx
+    y_hi = (ny - 1) * p
+    c = Canvas(library_dir=str(LAYOUT))
+    for idx in range(count):
+        j, i = divmod(idx, nx)
+        c.flatten(t, i * p, j * p)
+    for i in range(nx):
+        cx = i * p
+        c.rect('metal5', cx - 0.3, -s / 2 + 0.4, cx + 0.3, y_hi + s / 2 + 5.0)
+        for j in range(ny):
+            cy = j * p
+            c.rect('metal5', cx - 8.0, cy - 4.0, cx + 8.0, cy + 4.0)
+    c.rect('metal5', -0.3, y_hi + s / 2 + 2.9, (nx - 1) * p + 6.0,
+           y_hi + s / 2 + 5.9)
+    for i in range(nx):
+        cx = i * p
+        c.rect('metal5', cx + s / 2 + 0.45, -s / 2 - 5.9,
+               cx + s / 2 + 0.89, y_hi + s / 2 + 1.9)
+    c.rect('metal5', s / 2 + 0.45, -s / 2 - 5.9,
+           (nx - 1) * p + s / 2 + 0.89, -s / 2 - 2.9)
+    c.rect('metal5', -8.0, y_hi + s / 2 + 3.4, -4.0, y_hi + s / 2 + 5.4)
+    c.rect('metal5', -8.0, y_hi + s / 2 + 4.1, -0.3, y_hi + s / 2 + 4.7)
+    xr = (nx - 1) * p + s / 2 + 0.67
+    c.rect('metal5', xr - 0.22, y_hi + s / 2 + 1.9, xr + 0.22,
+           y_hi + s / 2 + 8.4)
+    c.rect('metal5', xr - 2.0, y_hi + s / 2 + 6.4, xr + 2.0,
+           y_hi + s / 2 + 8.4)
+    tag = name.replace('cap_bank_', '').upper()
+    c.label('metal5', -6.2, y_hi + s / 2 + 4.2, -5.8, y_hi + s / 2 + 4.6,
+            tag + '_TOP', port=tag + '_TOP')
+    c.label('metal5', xr - 0.2, y_hi + s / 2 + 7.2, xr + 0.2,
+            y_hi + s / 2 + 7.6, tag + '_BOT', port=tag + '_BOT')
+    c.write(str(LAYOUT / f'{name}.mag'))
+    print(f'  CAP {name} {count} x {s:g} um')
+
+# ---------------------------------------------------------------------------
+# Netlist -> block inventory
+# ---------------------------------------------------------------------------
+def safe(value):
+    return re.sub(r'[^A-Za-z0-9_]', 'p', value)
+
+
+def um(value):
+    value = value.strip("'\"")
+    if value.endswith('u'):
+        return float(value[:-1])
+    if value.endswith('n'):
+        return float(value[:-1]) * 1e-3
+    if value.endswith('p'):
+        return float(value[:-1]) * 1e-6
+    return float(value)
+
+
+def param(params, key, default=None):
+    for token in params:
+        if token.startswith(key + '='):
+            return token.split('=', 1)[1].strip("'\"")
+    return default
+
+
+def add_diff_res_ports(path, length_um):
+    half = length_um / 2.0
+    yp = int(round((half + 0.45) * 200))
+    yb = int(round((half + 1.26) * 200))
+    text = Path(path).read_text()
+    if '<< labels >>' in text:
+        return
+    labels = f'''<< labels >>
+flabel metal1 -40 {yp - 20} 40 {yp + 20} 0 FreeSans 700 0 0 0 P
+port 0 nsew
+flabel metal1 -40 {-yp - 20} 40 {-yp + 20} 0 FreeSans 700 0 0 0 N
+port 1 nsew
+flabel metal1 -40 {yb - 20} 40 {yb + 20} 0 FreeSans 700 0 0 0 B
+port 2 nsew
+<< properties >>'''
+    Path(path).write_text(text.replace('<< properties >>', labels, 1))
+
+
+def parse_netlist(path):
+    text = path.read_text()
+    names = set(re.findall(r'^\.subckt\s+(\S+)', text, re.M))
+    lines = []
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if stripped.startswith('+') and lines:
+            lines[-1] += ' ' + stripped[1:].strip()
+        else:
+            lines.append(raw)
+    subckts = {}
+    current = None
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith('*'):
+            continue
+        if line.lower().startswith('.subckt'):
+            fields = line.split()
+            current = {'pins': fields[2:], 'items': []}
+            subckts[fields[1]] = current
+            continue
+        if line.lower().startswith('.ends'):
+            current = None
+            continue
+        if current is None or not line.startswith('X'):
+            continue
+        tokens = line.split()
+        model = None
+        model_index = None
+        for i, token in enumerate(tokens[1:], 1):
+            if token in DEVICE_MODELS or token in names:
+                model = token
+                model_index = i
+                break
+        if model is None:
+            raise ValueError(f'no model in: {line[:120]}')
+        current['items'].append({
+            'inst': tokens[0],
+            'nodes': tokens[1:model_index],
+            'model': model,
+            'params': tokens[model_index + 1:],
+            'raw': line,
+        })
+    return subckts
+
+
+def generate_cells(subckts):
+    mos, caps, resistors = {}, {}, {}
+    for block in subckts.values():
+        for item in block['items']:
+            model = item['model']
+            if model in subckts:
+                continue
+            params = item['params']
+            if model in ('nfet_03v3', 'pfet_03v3'):
+                w, l = um(param(params, 'W')), um(param(params, 'L'))
+                m = int(float(param(params, 'm', '1')))
+                key = (model, w, l, m)
+                if key not in mos:
+                    tag = f'{model}_w{w:g}_l{l:g}_m{m}'
+                    name = ('dev_' if m == 1 else 'arr_') + safe(tag)
+                    mos[key] = name
+                    if m == 1:
+                        transistor_cell(model, w, l, name, 'manual_' + safe(name),
+                                        'gf180mcu::' + model, ports=True)
+                    else:
+                        array_fet(model, w, l, m, name, ports=True)
+                item['cell'] = mos[key]
+            elif model == 'cap_mim_2f0_m4m5_noshield':
+                w, l = um(param(params, 'c_width')), um(param(params, 'c_length'))
+                m = int(float(param(params, 'm', '1')))
+                key = (w, l, m)
+                if key not in caps:
+                    target = cap_pf(w, l) * m
+                    n, s = solve_tile(target)
+                    name = 'cap_' + safe(f'w{w:g}_l{l:g}_m{m}')
+                    caps[key] = name
+                    cap_bank(name, s, n, min(n, 7))
+                item['cell'] = caps[key]
+            else:
+                w, l = um(param(params, 'r_width')), um(param(params, 'r_length'))
+                key = (model, w, l)
+                if key not in resistors:
+                    name = 'res_' + safe(f'{model}_w{w:g}_l{l:g}')
+                    resistors[key] = name
+                    path = LAYOUT / f'{name}.mag'
+                    if model in ('pplus_u', 'nplus_u'):
+                        if not path.is_file():
+                            raise ValueError(
+                                f'{name}: fixed diffusion resistor cell is missing; '
+                                'keep the known-good cell in layout/')
+                        add_diff_res_ports(path, l)
+                        print(f'  DIFF {name} (fixed)')
+                    elif model == 'ppolyf_u':
+                        resistor_cell(w, l, path, ports=True)
+                        print(f'  RES {name}')
+                    elif model == 'ppolyf_u_1k':
+                        hres_resistor_cell(w, l, path, ports=True)
+                        print(f'  HRES {name}')
+                    else:
+                        raise ValueError(f'{name}: no generator for {model} w={w} l={l}')
+                item['cell'] = resistors[key]
+
+
+def build_blocks(subckts):
+    for name in BLOCK_ORDER:
+        if name not in subckts:
+            continue
+        block = subckts[name]
+        c = Canvas(library_dir=str(LAYOUT))
+        x = y = 0.0
+        row_height = 0.0
+        for item in block['items']:
+            cell = item.get('cell')
+            if cell is None and item['model'] in subckts:
+                cell = item['model']
+            if cell is None:
+                raise ValueError(f'{name}/{item["inst"]}: no cell')
+            raw_bbox = cell_bbox(str(LAYOUT / f'{cell}.mag'))
+            x0, y0, x1, y1 = (v / 200.0 for v in raw_bbox)
+            w, h = x1 - x0, y1 - y0
+            if x > 0 and x + w > 1200:
+                x = 0.0
+                y += row_height + 18
+                row_height = 0.0
+            c.use(cell, item['inst'], x - x0, y - y0)
+            nets = ' '.join(item['nodes'])
+            text = f'{item["inst"]} {item["model"]} | {nets}'
+            c.label('metal1', x, y + h + 2, x + max(w, 20), y + h + 4, text)
+            x += w + 18
+            row_height = max(row_height, h)
+        top = y + row_height + 14
+        for i, pin in enumerate(block['pins']):
+            c.label('metal1', i * 24, top, i * 24 + 18, top + 2, pin, port=pin)
+        c.write(LAYOUT / f'{name}.mag')
+        print(f'BLOCK {name} {len(block["items"])} items')
+
+
+def main():
+    global LAYOUT
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--out', type=Path, default=LAYOUT,
+                   help='layout directory (default: layout/)')
+    p.add_argument('--netlist', type=Path, default=NETLIST,
+                   help='SPICE netlist (default: .amp/xs_bulk/ldo_tb.spice)')
+    args = p.parse_args()
+    LAYOUT = args.out.resolve()
+    if not args.netlist.is_file():
+        raise SystemExit(f'missing netlist: {args.netlist}')
+    LAYOUT.mkdir(parents=True, exist_ok=True)
+    preserve = {
+        'slot17.mag', 'slot17_wrapper.mag',
+        'res_nplus_u_w0p5_l179p5.mag',
+        'res_pplus_u_w0p5_l863p541.mag',
+    }
+    for old in LAYOUT.glob('*.mag'):
+        if old.name not in preserve:
+            old.unlink()
+    subckts = parse_netlist(args.netlist)
+    generate_cells(subckts)
+    build_blocks(subckts)
+    print(f'wrote {LAYOUT}')
+
+
+if __name__ == '__main__':
+    main()
