@@ -33,16 +33,22 @@ console, or `scripts/save_layout.sh` for a batch save. Never use a default
 
 The blocks are inventory rows, not placed circuits. Every block label is a
 text label; the block pins are Magic ports. The generated leaves now carry
-terminal ports: MOS and MOS arrays use `D/G/S/B`, resistors use `P/N/B`, and
-MIM cells use `<CELL>_TOP`/`<CELL>_BOT`. Verify the port classes and the
+terminal ports: MOS and MOS arrays use `D/G/S/B`; HRES and diffusion
+resistors use `P/N/B`; PRES resistors use `P/N`; MIM cells use
+`<CELL>_TOP`/`<CELL>_BOT`. Verify the port classes and the
 parent net labels before hierarchical LVS. If you change a device geometry,
 regenerate it and preserve the same port names.
 
-Open a cell with the repo rcfile, for example:
+Start Magic **from `layout/`** so it reads the local `.magicrc`, then open
+the cell:
 
 ```sh
-magic -rcfile schematics/xschemrc layout/ldo_bias.mag
+cd layout
+magic ldo_bias.mag
 ```
+
+`schematics/xschemrc` is an Xschem rcfile, not a Magic one; do not pass it
+to `magic`.
 
 Run DRC/extract/LVS from the block cell once it is wired. The leaf cells
 were checked with `scripts/check_leaf_drc.py` and
@@ -604,15 +610,13 @@ The port names are `<CELL>_TOP` and `<CELL>_BOT` (for example
 | `cap_w92p498_l92p498_m1` | ≈17.1 pF | TOP, BOT |
 | `cap_w97p817_l97p817_m21` | ≈402 pF | TOP, BOT |
 
-The `mim_tile_*` files are reference tiles, not instantiated in the current
-manual hierarchy. They can be ignored unless you are rebuilding a cap bank.
-
 Cap banks use the PDK two-terminal strap: a wide m5 strap down each tile
 column centre directly over `mimcapcontact` for the top plate, and a wide
 m5 strap over the right-side via4 pad for the bottom plate. The two straps
 are laterally offset, and the top/bottom straps join separate m5 buses. The
-generator uses 1.5 um straps and 3.0 um buses; `generated_cap.mag` is the
-402 pF reference cell.
+generator flattens the unit tiles into the cap banks and **removes the
+temporary `mim_tile_*` files**; the cap banks are the leaves. The 402 pF
+bank is `cap_w97p817_l97p817_m21`.
 
 ### Resistors
 
