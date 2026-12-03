@@ -1,35 +1,34 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796307321
-<< pwell >>
-rect -3099 -640 3099 640
+timestamp 1796310159
+<< checkpaint >>
+rect -2500 -4857 2500 4857
 << polysilicon >>
-rect -3017 23 -2857 500
-rect -3017 -23 -2963 23
-rect -2917 -23 -2857 23
-rect -3017 -500 -2857 -23
-rect 2857 23 3017 500
-rect 2857 -23 2917 23
-rect 2963 -23 3017 23
-rect 2857 -500 3017 -23
+rect -500 2946 500 2959
+rect -500 2900 -487 2946
+rect 487 2900 500 2946
+rect -500 2857 500 2900
+rect -500 -2900 500 -2857
+rect -500 -2946 -487 -2900
+rect 487 -2946 500 -2900
+rect -500 -2959 500 -2946
 << polycontact >>
-rect -2963 -23 -2917 23
-rect 2917 -23 2963 23
+rect -487 2900 487 2946
+rect -487 -2946 487 -2900
 << ppolyres >>
-rect -2857 -500 2857 500
+rect -500 -2857 500 2857
 << metal1 >>
-rect -3047 23 -2847 530
-rect -3047 -23 -2963 23
-rect -2917 -23 -2847 23
-rect -3047 -530 -2847 -23
-rect 2847 23 3047 530
-rect 2847 -23 2917 23
-rect 2963 -23 3047 23
-rect 2847 -530 3047 -23
+rect -498 2900 -487 2946
+rect 487 2900 498 2946
+rect -498 -2946 -487 -2900
+rect 487 -2946 498 -2900
 << labels >>
-flabel metal1 2857 -40 3017 40 0 FreeSans 700 0 0 0 P
+flabel metal1 -497 2901 -488 2945 0 FreeSans 700 0 0 0 P
+flabel metal1 -497 -2945 -488 -2901 0 FreeSans 700 0 0 0 N
 port 0 nsew
-flabel metal1 -3017 -40 -2857 40 0 FreeSans 700 0 0 0 N
-port 1 nsew
+<< properties >>
+string gencell ppolyf_u
+string library gf180mcu
+string parameters w 5.0 l 28.571 m 1 nx 1 wmin 0.80 lmin 1.00 class resistor rho 315 val 1.82k dummy 0 dw 0.057 term 0.0 sterm 0.0 caplen 0.4 snake 0 guard 0 guard_type pwell glc 1 grc 1 gtc 0 gbc 0 roverlap 0 endcov 100 full_metal 1
 << end >>

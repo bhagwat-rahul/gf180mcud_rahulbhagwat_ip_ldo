@@ -209,6 +209,28 @@ def resistor_terminals(width_um, length_um, max_seg_um=100.0):
     return ((hl + 0.4, 0.0), (free_side * (hl + 0.4), (nseg - 1) * pitch))
 
 
+def add_ppolyf_ports(path):
+    """Label the two terminal metal1 tabs of a PDK ppolyf_u gencell."""
+    layers, _, _ = parse_mag(path)
+    metal = layers.get('metal1', [])
+    strips = [r for r in metal
+              if 7 <= (r[2] - r[0]) <= 15 and 35 <= (r[3] - r[1]) <= 60]
+    top = [r for r in strips if r[1] > 0 and r[0] < 0]
+    bot = [r for r in strips if r[3] < 0 and r[0] < 0]
+    if not top or not bot:
+        raise ValueError(f'{path}: cannot find ppolyf_u terminals')
+    t = min(top, key=lambda r: r[1])
+    b = max(bot, key=lambda r: r[3])
+    text = path.read_text()
+    labels = []
+    for tag, r in (('P', t), ('N', b)):
+        labels.append(f'flabel metal1 {r[0]+1} {r[1]+1} {r[2]-1} {r[3]-1} '
+                      f'0 FreeSans 700 0 0 0 {tag}')
+    block = '<< labels >>\n' + '\n'.join(labels) + '\nport 0 nsew\nport 1 nsew\n'
+    text = text.replace('<< properties >>', block + '<< properties >>')
+    path.write_text(text)
+
+
 def resistor_cell(width_um, length_um, path, max_seg_um=100.0, ports=False):
     nseg, seg, hw, hl, pitch = resistor_geometry(width_um, length_um, max_seg_um)
     c = Canvas()
@@ -498,11 +520,11 @@ def array_fet(model, w, l, n, name, ports=False):
     c.rect(well, xl - 1.2, -hw - 2.2, xr + 1.2, hw + 2.2)
     for x0, x1 in ((xl - 0.95, xl - 0.50), (xr + 0.50, xr + 0.95)):
         c.rect(ring, x0, -hw - 1.9, x1, hw + 1.9)
-        c.rect(ringc, (x0 + x1) / 2.0 - 0.11, -hw - 1.4,
-               (x0 + x1) / 2.0 + 0.11, hw + 1.4)
-        c.rect('metal1', x0 - 0.06, -hw - 1.6, x1 + 0.06, hw + 1.6)
+        c.rect(ringc, (x0 + x1) / 2.0 - 0.115, -hw - 1.4,
+               (x0 + x1) / 2.0 + 0.115, hw + 1.73)
+        c.rect('metal1', x0 - 0.06, -hw - 1.6, x1 + 0.06, hw + 1.80)
     c.rect(ring, xl - 0.95, hw + 1.4, xr + 0.95, hw + 1.85)
-    c.rect(ringc, xl - 0.70, hw + 1.51, xr + 0.70, hw + 1.73)
+    c.rect(ringc, xl - 0.70, hw + 1.50, xr + 0.70, hw + 1.73)
     c.rect('metal1', xl - 1.01, hw + 1.34, xr + 1.01, hw + 1.91)
     c.rect(diff, xl, -hw, xr, hw)
     for k in range(n + 1):
@@ -511,15 +533,18 @@ def array_fet(model, w, l, n, name, ports=False):
         c.rect('metal1', x0 - 0.20, -hw - 0.02, x0 + 0.20, hw - 0.24)
         yend = -hw - (1.55 if k % 2 == 0 else 2.75)
         c.rect('metal1', x0 - 0.17, yend, x0 + 0.17, -hw + 0.05)
-        c.rect('metal1', x0 - 0.20, yend - 0.02, x0 + 0.20, yend + 0.34)
-        c.rect('via1', x0 - 0.13, yend + 0.07, x0 + 0.13, yend + 0.27)
-        c.rect('metal2', x0 - 0.20, yend + 0.02, x0 + 0.20, yend + 0.32)
+        c.rect('metal1', x0 - 0.20, yend - 0.06, x0 + 0.20, yend + 0.36)
+        c.rect('via1', x0 - 0.13, yend + 0.03, x0 + 0.13, yend + 0.29)
+        c.rect('metal2', x0 - 0.20, yend - 0.06, x0 + 0.20, yend + 0.36)
     for i in range(n):
         x0 = i * P
         c.rect(marker, x0, -hw, x0 + l, hw)
         c.rect('polysilicon', x0, -hw - 0.46, x0 + l, hw + 0.46)
         cx = x0 + l / 2.0
-        c.rect('polycontact', cx - 0.11, hw + 0.16, cx + 0.11, hw + 0.38)
+        if l < 0.36:
+            c.rect('polysilicon', cx - 0.18, hw + 0.10,
+                   cx + 0.18, hw + 0.46)
+        c.rect('polycontact', cx - 0.115, hw + 0.165, cx + 0.115, hw + 0.395)
         c.rect('metal1', cx - 0.17, hw + 0.05, cx + 0.17, hw + 0.65)
     c.rect('metal1', xl - 0.2, hw + 0.65, xr + 0.2, hw + 1.05)
     ys, yd = -hw - 3.6, -hw - 4.8
@@ -527,14 +552,14 @@ def array_fet(model, w, l, n, name, ports=False):
         x0 = (k - 1) * P + l + 0.32
         yvia = -hw - (1.55 if k % 2 == 0 else 2.75)
         ybus = ys if k % 2 == 0 else yd
-        c.rect('metal2', x0 - 0.19, min(ybus, yvia) - 0.04, x0 + 0.19,
+        c.rect('metal2', x0 - 0.21, min(ybus, yvia) - 0.04, x0 + 0.21,
                max(ybus, yvia) + 0.32)
-        c.rect('via2', x0 - 0.15, ybus + 0.02, x0 + 0.15, ybus + 0.28)
-        c.rect('metal3', x0 - 0.19, ybus, x0 + 0.19, ybus + 0.36)
+        c.rect('via2', x0 - 0.15, ybus + 0.01, x0 + 0.15, ybus + 0.29)
+        c.rect('metal3', x0 - 0.21, ybus, x0 + 0.21, ybus + 0.38)
     c.rect('metal3', xl - 0.4, ys, xr + 0.4, ys + 0.5)
     c.rect('metal3', xl - 0.4, yd, xr + 0.4, yd + 0.5)
-    c.rect('via1', xl - 0.13, hw + 0.77, xl + 0.13, hw + 0.97)
-    c.rect('metal2', xl - 0.21, hw + 0.69, xl + 0.21, hw + 1.05)
+    c.rect('via1', xl - 0.13, hw + 0.72, xl + 0.13, hw + 0.98)
+    c.rect('metal2', xl - 0.21, hw + 0.65, xl + 0.21, hw + 1.05)
     if ports:
         xc = (xl + xr) / 2.0
         c.label('metal2', xl - 0.21, hw + 0.69, xl + 0.21, hw + 1.05, 'G', port='G')
@@ -570,6 +595,58 @@ def solve_tile(target):
     return n, round(s, 3)
 
 
+def _fix_mim_tile(text):
+    """Enlarge the MIM bottom plate around the right-side via4 by 0.4um.
+
+    The PDK gencell leaves only ~0.31um, which Magic flags as MIMTM.2.
+    """
+    lines = text.splitlines()
+    via4 = None
+    in_via4 = False
+    for line in lines:
+        if line.startswith('<< via4 >>'):
+            in_via4 = True
+            continue
+        if in_via4:
+            if line.startswith('<<'):
+                break
+            m = re.match(r'rect (-?\d+) (-?\d+) (-?\d+) (-?\d+)', line)
+            if m:
+                via4 = tuple(map(int, m.groups()))
+                break
+    if not via4:
+        return text
+    vx0, vy0, vx1, vy1 = via4
+    out = []
+    in_m4 = False
+    for line in lines:
+        if line.startswith('<< metal4 >>'):
+            in_m4 = True
+            out.append(line)
+            continue
+        if in_m4 and line.startswith('<<'):
+            in_m4 = False
+            out.append(line)
+            continue
+        if in_m4:
+            m = re.match(r'rect (-?\d+) (-?\d+) (-?\d+) (-?\d+)', line)
+            if m:
+                x0, y0, x1, y1 = map(int, m.groups())
+                if x1 == vx1 + 62:
+                    x1 = vx1 + 80
+                if y1 == vy1 + 67:
+                    y1 = vy1 + 80
+                    if x1 >= vx1:
+                        x1 = max(x1, vx1 + 80)
+                if y0 == vy0 - 67:
+                    y0 = vy0 - 80
+                    if x1 >= vx1:
+                        x1 = max(x1, vx1 + 80)
+                line = f'rect {x0} {y0} {x1} {y1}'
+        out.append(line)
+    return '\n'.join(out) + ('\n' if text.endswith('\n') else '')
+
+
 def tile(s):
     if s in _TILES:
         return _TILES[s]
@@ -580,7 +657,7 @@ def tile(s):
 box 0 0 400000 400000
 gencell gf180mcu::cap_mim_2p0fF C1 w {s} l {s} nx 1 ny 1''',
                    'cap_mim_2p0fF_*.mag')
-    out.write_text(cell.read_text())
+    out.write_text(_fix_mim_tile(cell.read_text()))
     _TILES[s] = name
     return name
 
@@ -764,8 +841,15 @@ gencell gf180mcu::{model} R1 w {w} l {l}''',
                         add_diff_res_ports(path, l)
                         print(f'  DIFF {name} (PDK gencell)')
                     elif model == 'ppolyf_u':
-                        resistor_cell(w, l, path, ports=True)
-                        print(f'  RES {name}')
+                        gen = gencell(
+                            'ppoly_' + safe(name),
+                            f'''load tgen
+box 0 0 400000 400000
+gencell gf180mcu::ppolyf_u R1 w {w} l {l} guard 0''',
+                            'ppolyf_u_*.mag')
+                        path.write_text(gen.read_text())
+                        add_ppolyf_ports(path)
+                        print(f'  RES {name} (PDK gencell)')
                     elif model == 'ppolyf_u_1k':
                         hres_resistor_cell(w, l, path, ports=True)
                         print(f'  HRES {name}')
