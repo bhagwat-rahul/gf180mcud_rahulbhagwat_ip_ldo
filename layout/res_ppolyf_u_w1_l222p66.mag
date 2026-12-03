@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796310156
+timestamp 1796317301
 << checkpaint >>
 rect -2100 -24266 2100 24266
 << polysilicon >>
@@ -19,14 +19,17 @@ rect -87 -22355 87 -22309
 << ppolyres >>
 rect -100 -22266 100 22266
 << metal1 >>
+rect -30 22355 30 22405
 rect -98 22309 -87 22355
 rect 87 22309 98 22355
 rect -98 -22355 -87 -22309
 rect 87 -22355 98 -22309
+rect -30 -22405 30 -22355
 << labels >>
-flabel metal1 -97 22310 -88 22354 0 FreeSans 700 0 0 0 P
-flabel metal1 -97 -22354 -88 -22310 0 FreeSans 700 0 0 0 N
+flabel metal1 -10 22370 10 22380 0 FreeSans 700 0 0 0 P
 port 0 nsew
+flabel metal1 -10 -22380 10 -22370 0 FreeSans 700 0 0 0 N
+port 1 nsew
 << properties >>
 string gencell ppolyf_u
 string library gf180mcu

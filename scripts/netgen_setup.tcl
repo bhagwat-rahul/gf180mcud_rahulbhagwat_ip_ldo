@@ -9,7 +9,8 @@
 
 source /foss/pdks/gf180mcuD/libs.tech/netgen/gf180mcuD_setup.tcl
 
-foreach ckt {-circuit1 -circuit2} {
+foreach ckt {-circuit1 -circuit2} cells [list $cells1 $cells2] {
+    if {[lsearch -exact $cells cap_mim_2f0_m4m5_noshield] < 0} { continue }
     property "$ckt cap_mim_2f0_m4m5_noshield" parallel enable
     property "$ckt cap_mim_2f0_m4m5_noshield" parallel {c_width critical}
     property "$ckt cap_mim_2f0_m4m5_noshield" parallel {c_length critical}

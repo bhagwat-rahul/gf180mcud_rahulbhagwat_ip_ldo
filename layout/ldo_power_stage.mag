@@ -1,33 +1,33 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796307321
+timestamp 1796317305
 << checkpaint >>
-rect -2000 10420 76172 13408
-rect -2000 4280 80372 10420
-rect 86878 4280 91478 6420
-rect -2000 -2000 91478 4280
+rect -2000 10580 76172 13408
+rect -2000 8822 80372 10580
+rect -2000 6580 89972 8822
+rect -2000 -2000 94172 6580
 use arr_pfet_03v3_w50_l0p28_m400  arr_pfet_03v3_w50_l0p28_m400_0
-timestamp 1796309045
+timestamp 1796317301
 transform 1 0 350 0 1 5968
 box -350 -5968 73822 5440
 use dev_nfet_03v3_w20_l0p5_m1  dev_nfet_03v3_w20_l0p5_m1_3
-timestamp 1796308332
-transform 1 0 89178 0 1 2210
-box -300 -2210 300 2210
+timestamp 1796317302
+transform 1 0 91872 0 1 2290
+box -300 -2290 300 2290
 use dev_pfet_03v3_w40_l0p5_m1  dev_pfet_03v3_w40_l0p5_m1_1
-timestamp 1796308331
-transform 1 0 78072 0 1 4210
-box -300 -4210 300 4210
+timestamp 1796317300
+transform 1 0 78072 0 1 4290
+box -300 -4290 300 4290
 use res_ppolyf_u_w10_l14p114  res_ppolyf_u_w10_l14p114_2
-timestamp 1796310156
-transform 1 0 83625 0 1 1140
-box -1653 -1140 1653 1140
+timestamp 1796317302
+transform 1 0 84972 0 1 3411
+box -1000 -1550 1000 1550
 << labels >>
 flabel metal1 0 11808 74172 12208 0 FreeSans 700 0 0 0 XMPASS pfet_03v3 | VOUT GATE VIN VIN
-flabel metal1 77772 8820 81772 9220 0 FreeSans 700 0 0 0 XMPOFF pfet_03v3 | GATE EN VIN VIN
-flabel metal1 81972 2680 85972 3080 0 FreeSans 700 0 0 0 XRDIS ppolyf_u | DIS VOUT VSS
-flabel metal1 88878 4820 92878 5220 0 FreeSans 700 0 0 0 XMNDIS nfet_03v3 | DIS ENB VSS VSS
+flabel metal1 77772 8980 81772 9380 0 FreeSans 700 0 0 0 XMPOFF pfet_03v3 | GATE EN VIN VIN
+flabel metal1 81972 7222 87972 7622 0 FreeSans 700 0 0 0 XRDIS ppolyf_u | DIS VOUT VSS
+flabel metal1 91572 4980 95572 5380 0 FreeSans 700 0 0 0 XMNDIS nfet_03v3 | DIS ENB VSS VSS
 flabel metal1 0 14208 3600 14608 0 FreeSans 700 0 0 0 VIN
 port 0 nsew
 flabel metal1 4800 14208 8400 14608 0 FreeSans 700 0 0 0 VSS

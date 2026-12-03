@@ -1,60 +1,74 @@
 magic
 tech gf180mcuD
-magscale 1 10
-timestamp 1796307317
-<< checkpaint >>
-rect -2100 -19950 2100 19950
+timestamp 1796317298
 << pwell >>
-rect -286 -18262 286 18262
+rect -36 -1846 36 1846
 << ndiff >>
-rect -100 18063 100 18076
-rect -100 18017 -87 18063
-rect 87 18017 100 18063
-rect -100 17950 100 18017
-rect -100 -18017 100 -17950
-rect -100 -18063 -87 -18017
-rect 87 -18063 100 -18017
-rect -100 -18076 100 -18063
+rect -5 1806 5 1808
+rect -5 1800 -3 1806
+rect 3 1800 5 1806
+rect -5 1795 5 1800
+rect -5 -1800 5 -1795
+rect -5 -1806 -3 -1800
+rect 3 -1806 5 -1800
+rect -5 -1808 5 -1806
 << ndiffc >>
-rect -87 18017 87 18063
-rect -87 -18063 87 -18017
+rect -3 1800 3 1806
+rect -3 -1806 3 -1800
 << psubdiff >>
-rect -262 18166 262 18238
-rect -262 18122 -190 18166
-rect -262 -18122 -249 18122
-rect -203 -18122 -190 18122
-rect 190 18122 262 18166
-rect -262 -18166 -190 -18122
-rect 190 -18122 203 18122
-rect 249 -18122 262 18122
-rect 190 -18166 262 -18122
-rect -262 -18238 262 -18166
+rect -28 1836 28 1838
+rect -28 1830 -14 1836
+rect 14 1830 28 1836
+rect -28 1828 28 1830
+rect -28 1824 -18 1828
+rect -28 -1824 -26 1824
+rect -20 -1824 -18 1824
+rect 18 1824 28 1828
+rect -28 -1828 -18 -1824
+rect 18 -1824 20 1824
+rect 26 -1824 28 1824
+rect 18 -1828 28 -1824
+rect -28 -1830 28 -1828
+rect -28 -1836 -14 -1830
+rect 14 -1836 28 -1830
+rect -28 -1838 28 -1836
 << psubdiffcont >>
-rect -249 -18122 -203 18122
-rect 203 -18122 249 18122
+rect -14 1830 14 1836
+rect -26 -1824 -20 1824
+rect 20 -1824 26 1824
+rect -14 -1836 14 -1830
 << ndiffres >>
-rect -100 -17950 100 17950
+rect -5 -1795 5 1795
 << metal1 >>
-rect -249 18179 249 18225
-rect -249 18122 -203 18179
-rect 203 18122 249 18179
-rect -98 18017 -87 18063
-rect 87 18017 98 18063
-rect -98 -18063 -87 -18017
-rect 87 -18063 98 -18017
-rect -249 -18179 -203 -18122
-rect 203 -18179 249 -18122
-rect -249 -18225 249 -18179
+rect -28 1836 28 1838
+rect -28 1830 -14 1836
+rect 14 1830 28 1836
+rect -28 1828 28 1830
+rect -28 1824 -18 1828
+rect -28 -1824 -26 1824
+rect -20 -1824 -18 1824
+rect 18 1824 28 1828
+rect -6 1806 6 1809
+rect -6 1800 -3 1806
+rect 3 1800 6 1806
+rect -6 1797 6 1800
+rect -6 -1800 6 -1797
+rect -6 -1806 -3 -1800
+rect 3 -1806 6 -1800
+rect -6 -1809 6 -1806
+rect -28 -1828 -18 -1824
+rect 18 -1824 20 1824
+rect 26 -1824 28 1824
+rect 18 -1828 28 -1824
+rect -28 -1830 28 -1828
+rect -28 -1836 -14 -1830
+rect 14 -1836 28 -1830
+rect -28 -1838 28 -1836
 << labels >>
-flabel metal1 -40 18020 40 18060 0 FreeSans 700 0 0 0 P
+flabel metal1 -3 1801 3 1805 0 FreeSans 70 0 0 0 P
 port 0 nsew
-flabel metal1 -40 -18060 40 -18020 0 FreeSans 700 0 0 0 N
+flabel metal1 -3 -1805 3 -1801 0 FreeSans 70 0 0 0 N
 port 1 nsew
-flabel metal1 -40 18182 40 18222 0 FreeSans 700 0 0 0 B
+flabel metal1 -3 1831 3 1835 0 FreeSans 70 0 0 0 B
 port 2 nsew
-<< properties >>
-string FIXED_BBOX -226 -18202 226 18202
-string gencell nplus_u
-string library gf180mcu
-string parameters w 1.00 l 179.5 m 1 nx 1 wmin 1.00 lmin 1.00 class resistor rho 85 val 31.137k dummy 0 dw 0.01 term 0.0 sterm 0.0 caplen 0.4 snake 0 guard 1 glc 1 grc 1 gtc 0 gbc 0 roverlap 0 endcov 100 full_metal 1
 << end >>

@@ -1,68 +1,64 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1796307321
+timestamp 1796317305
 << checkpaint >>
-rect 3500 1410 10150 1610
-rect -1000 1246 10150 1410
-rect 12032 1310 14332 1410
-rect 12032 1246 16432 1310
-rect -1000 -1000 16432 1246
+rect 9950 -1000 12232 1326
 use dev_nfet_03v3_w1_l0p5_m1  dev_nfet_03v3_w1_l0p5_m1_7
-timestamp 1796308333
-transform 1 0 15282 0 1 155
-box -150 -155 150 155
+timestamp 1796317303
+transform 1 0 15282 0 1 195
+box -150 -195 150 195
 use dev_nfet_03v3_w2_l2_m1  dev_nfet_03v3_w2_l2_m1_0
-timestamp 1796308332
+timestamp 1796317302
 transform 1 0 225 0 1 205
 box -225 -205 225 205
 use dev_nfet_03v3_w2_l2_m1  dev_nfet_03v3_w2_l2_m1_1
-timestamp 1796308332
+timestamp 1796317302
 transform 1 0 2475 0 1 205
 box -225 -205 225 205
 use dev_pfet_03v3_w0p22_l0p28_m1  dev_pfet_03v3_w0p22_l0p28_m1_5
-timestamp 1796308332
-transform 1 0 11091 0 1 123
-box -141 -123 141 123
+timestamp 1796317302
+transform 1 0 11091 0 1 163
+box -141 -163 141 163
 use dev_pfet_03v3_w2_l0p5_m1  dev_pfet_03v3_w2_l0p5_m1_6
-timestamp 1796308333
-transform 1 0 13182 0 1 205
-box -150 -205 150 205
+timestamp 1796317303
+transform 1 0 13182 0 1 245
+box -150 -245 150 245
 use dev_pfet_03v3_w4_l0p5_m1  dev_pfet_03v3_w4_l0p5_m1_3
-timestamp 1796308332
-transform 1 0 6900 0 1 305
-box -150 -305 150 305
+timestamp 1796317302
+transform 1 0 6900 0 1 345
+box -150 -345 150 345
 use dev_pfet_03v3_w4_l0p5_m1  dev_pfet_03v3_w4_l0p5_m1_4
-timestamp 1796308332
-transform 1 0 9000 0 1 305
-box -150 -305 150 305
+timestamp 1796317302
+transform 1 0 9000 0 1 345
+box -150 -345 150 345
 use dev_pfet_03v3_w4_l2_m1  dev_pfet_03v3_w4_l2_m1_2
-timestamp 1796308332
+timestamp 1796317302
 transform 1 0 4725 0 1 305
 box -225 -305 225 305
 << labels >>
 flabel metal1 0 610 2000 810 0 FreeSans 350 0 0 0 XMNREF nfet_03v3 | IBIAS IBIAS VSS VSS
 flabel metal1 2250 610 4250 810 0 FreeSans 350 0 0 0 XMNCOPY nfet_03v3 | PB IBIAS VSS VSS
 flabel metal1 4500 810 6500 1010 0 FreeSans 350 0 0 0 XMPREF pfet_03v3 | PB PB VIN VIN
-flabel metal1 6750 810 8750 1010 0 FreeSans 350 0 0 0 XMPADEN pfet_03v3 | ADSUP ENB VIN VIN
-flabel metal1 8850 810 10850 1010 0 FreeSans 350 0 0 0 XMPADMODE pfet_03v3 | ADSOURCE STBY ADSUP VIN
-flabel metal1 10950 446 12950 646 0 FreeSans 350 0 0 0 XMPREPLICA pfet_03v3 | IBIAS GATE ADSOURCE VIN
-flabel metal1 13032 610 15032 810 0 FreeSans 350 0 0 0 XMPINV pfet_03v3 | ENB EN VIN VIN
-flabel metal1 15132 510 17132 710 0 FreeSans 350 0 0 0 XMNINV nfet_03v3 | ENB EN VSS VSS
-flabel metal1 0 2010 1800 2210 0 FreeSans 350 0 0 0 VIN
+flabel metal1 6750 890 8750 1090 0 FreeSans 350 0 0 0 XMPADEN pfet_03v3 | ADSUP ENB VIN VIN
+flabel metal1 8850 890 10850 1090 0 FreeSans 350 0 0 0 XMPADMODE pfet_03v3 | ADSOURCE STBY ADSUP VIN
+flabel metal1 10950 526 12950 726 0 FreeSans 350 0 0 0 XMPREPLICA pfet_03v3 | IBIAS GATE ADSOURCE VIN
+flabel metal1 13032 690 15032 890 0 FreeSans 350 0 0 0 XMPINV pfet_03v3 | ENB EN VIN VIN
+flabel metal1 15132 590 17132 790 0 FreeSans 350 0 0 0 XMNINV nfet_03v3 | ENB EN VSS VSS
+flabel metal1 0 2090 1800 2290 0 FreeSans 350 0 0 0 VIN
 port 0 nsew
-flabel metal1 2400 2010 4200 2210 0 FreeSans 350 0 0 0 VSS
+flabel metal1 2400 2090 4200 2290 0 FreeSans 350 0 0 0 VSS
 port 1 nsew
-flabel metal1 4800 2010 6600 2210 0 FreeSans 350 0 0 0 IBIAS
+flabel metal1 4800 2090 6600 2290 0 FreeSans 350 0 0 0 IBIAS
 port 2 nsew
-flabel metal1 7200 2010 9000 2210 0 FreeSans 350 0 0 0 EN
+flabel metal1 7200 2090 9000 2290 0 FreeSans 350 0 0 0 EN
 port 3 nsew
-flabel metal1 9600 2010 11400 2210 0 FreeSans 350 0 0 0 STBY
+flabel metal1 9600 2090 11400 2290 0 FreeSans 350 0 0 0 STBY
 port 4 nsew
-flabel metal1 12000 2010 13800 2210 0 FreeSans 350 0 0 0 GATE
+flabel metal1 12000 2090 13800 2290 0 FreeSans 350 0 0 0 GATE
 port 5 nsew
-flabel metal1 14400 2010 16200 2210 0 FreeSans 350 0 0 0 ENB
+flabel metal1 14400 2090 16200 2290 0 FreeSans 350 0 0 0 ENB
 port 6 nsew
-flabel metal1 16800 2010 18600 2210 0 FreeSans 350 0 0 0 PB
+flabel metal1 16800 2090 18600 2290 0 FreeSans 350 0 0 0 PB
 port 7 nsew
 << end >>

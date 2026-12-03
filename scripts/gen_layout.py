@@ -5,15 +5,16 @@ This is the single layout starting-point generator.  It reads the current
 xschem/SPICE netlist and creates:
 
   * single MOSFETs and folded finger arrays with D/G/S/B ports,
-  * standard PRES, 1 kohm HRES and the two fixed diffusion resistors,
+  * standard PRES, 1 kohm HRES and the diffusion resistors,
   * MIM cap banks with <CELL>_TOP/_BOT ports,
   * one labelled, unwired Magic cell per schematic block,
   * ldo_top with the block instances and top-level passives.
 
 It does not route, floorplan, or sign off the layout.  It preserves
-README.md, LAYOUT_GUIDE.md, slot17.mag, slot17_wrapper.mag and the two
-known-good diffusion resistor cells; everything else in the target
-directory is regenerated.
+slot17.mag and slot17_wrapper.mag; the other Magic cells in the target
+directory are regenerated.  Temporary MIM unit tiles are removed after the
+cap banks are flattened, so the layout directory contains only the block
+cells, the top cell and the 55 leaf cells.
 
 Usage (on the host, with the IIC-OSIC container running):
     python3 scripts/gen_layout.py
@@ -210,25 +211,50 @@ def resistor_terminals(width_um, length_um, max_seg_um=100.0):
 
 
 def add_ppolyf_ports(path):
-    """Label the two terminal metal1 tabs of a PDK ppolyf_u gencell."""
+    """Add real P/N pads and ports to a PDK ppolyf_u gencell.
+
+    The gencell's terminal metal is a one-unit line at the cell edge, and the
+    P label on it does not survive extraction.  A 0.30 um metal1 pad over each
+    poly contact, extending outward, gives both terminals a solid port without
+    touching the resistor body.
+    """
     layers, _, _ = parse_mag(path)
-    metal = layers.get('metal1', [])
-    strips = [r for r in metal
-              if 7 <= (r[2] - r[0]) <= 15 and 35 <= (r[3] - r[1]) <= 60]
-    top = [r for r in strips if r[1] > 0 and r[0] < 0]
-    bot = [r for r in strips if r[3] < 0 and r[0] < 0]
-    if not top or not bot:
-        raise ValueError(f'{path}: cannot find ppolyf_u terminals')
-    t = min(top, key=lambda r: r[1])
-    b = max(bot, key=lambda r: r[3])
-    text = path.read_text()
-    labels = []
-    for tag, r in (('P', t), ('N', b)):
-        labels.append(f'flabel metal1 {r[0]+1} {r[1]+1} {r[2]-1} {r[3]-1} '
+    contacts = layers.get('polycontact', [])
+    if len(contacts) < 2:
+        raise ValueError(f'{path}: cannot find ppolyf_u contacts')
+    order = sorted(contacts, key=lambda r: (r[1] + r[3]) / 2)
+    bottom, top = order[0], order[-1]
+    pads, labels = [], []
+    for tag, r, outward in (('P', top, 1), ('N', bottom, -1)):
+        cx = (r[0] + r[2]) // 2
+        if outward > 0:
+            y0, y1 = r[3] - 10, r[3] + 50
+        else:
+            y0, y1 = r[1] - 50, r[1] + 10
+        pads.append((cx - 30, y0, cx + 30, y1))
+        ly = (y0 + y1) // 2
+        labels.append(f'flabel metal1 {cx-10} {ly-5} {cx+10} {ly+5} '
                       f'0 FreeSans 700 0 0 0 {tag}')
-    block = '<< labels >>\n' + '\n'.join(labels) + '\nport 0 nsew\nport 1 nsew\n'
-    text = text.replace('<< properties >>', block + '<< properties >>')
-    path.write_text(text)
+    lines = path.read_text().splitlines()
+    out, in_metal, inserted = [], False, False
+    for line in lines:
+        if line.startswith('<< metal1 >>'):
+            in_metal = True
+            out.append(line)
+            continue
+        if in_metal and line.startswith('<<'):
+            if not inserted:
+                out.extend(f'rect {x0} {y0} {x1} {y1}' for x0, y0, x1, y1 in pads)
+                inserted = True
+            in_metal = False
+            out.append(line)
+            continue
+        out.append(line)
+    text = '\n'.join(out) + '\n'
+    text = re.sub(r'(?ms)^<< labels >>\n.*?(?=^<< )', '', text)
+    block = ('<< labels >>\n' + labels[0] + '\nport 0 nsew\n' +
+             labels[1] + '\nport 1 nsew\n')
+    path.write_text(text.replace('<< properties >>', block + '<< properties >>', 1))
 
 
 def resistor_cell(width_um, length_um, path, max_seg_um=100.0, ports=False):
@@ -744,6 +770,120 @@ port 2 nsew
     Path(path).write_text(text.replace('<< properties >>', labels, 1))
 
 
+def folded_pplus_cell(width_um, length_um, path):
+    """Straight unsalicided P+ stripes, series-connected in one tapped n-well.
+
+    Every edge is placed on a 50 nm grid.  A GUI "save all" on Magic's default
+    lambda grid then rounds nothing: the 0.23 um contacts used elsewhere would
+    collapse below CO.1/CO.4 and the cell would fail DRC.  The strip length is
+    therefore the nearest 50 nm multiple (863.55 um, 0.001% long).
+    """
+    if width_um < 0.5 or length_um < 0.42:
+        raise ValueError('folded pplus_u needs width >= 0.5 um for the 0.30 um contact')
+    grid = 0.05
+
+    def snap(value):
+        return round(value / grid) * grid
+
+    width_um = snap(width_um)
+    count = math.ceil(length_um / 100.0)
+    total_ticks = max(count, round(length_um / grid))
+    ticks, extra = divmod(total_ticks, count)
+    lengths = [(ticks + int(i < extra)) * grid for i in range(count)]
+    pitch = snap(width_um + 1.0)  # leaves room between the adjacent SAB edges
+    span = snap((count - 1) * pitch + width_um)
+    x0 = -snap(span / 2)
+    x1 = x0 + span
+    bottom = -snap(max(lengths) / 2)
+    top = bottom + max(lengths)
+    first_x = x0 + snap(width_um / 2)
+    c = Canvas()
+
+    # Four contacted n+ rails join in a closed n-well tap (B).  The 0.50 um
+    # rails give the 0.30 um contacts CO.4 margin on every side.
+    xl, xr = x0 - 1.30, x1 + 1.30
+    yb, yt = bottom - 1.90, top + 1.90
+    c.rect('nwell', xl - 0.50, yb - 0.50, xr + 0.50, yt + 0.50)
+    for x in (xl, xr):
+        c.rect('nsubdiff', x - 0.25, yb - 0.25, x + 0.25, yt + 0.25)
+        c.rect('nsubdiffcont', x - 0.15, yb + 0.45, x + 0.15, yt - 0.45)
+        c.rect('metal1', x - 0.25, yb - 0.25, x + 0.25, yt + 0.25)
+    for y in (yb, yt):
+        c.rect('nsubdiff', xl - 0.25, y - 0.25, xr + 0.25, y + 0.25)
+        c.rect('nsubdiffcont', xl + 0.45, y - 0.15, xr - 0.45, y + 0.15)
+        c.rect('metal1', xl - 0.25, y - 0.25, xr + 0.25, y + 0.25)
+
+    for i, length in enumerate(lengths):
+        x = x0 + i * pitch
+        cx = first_x + i * pitch
+        end = bottom + length
+        c.rect('pdiffres', x, bottom, x + width_um, end)
+        c.rect('pdiff', x, bottom - 0.65, x + width_um, bottom)
+        c.rect('pdiff', x, end, x + width_um, end + 0.65)
+        for y in (bottom - 0.40, end + 0.40):
+            c.rect('pdiffc', cx - 0.15, y - 0.15, cx + 0.15, y + 0.15)
+            c.rect('metal1', cx - 0.30, y - 0.30, cx + 0.30, y + 0.30)
+        # P at the first upper end; first bridge at the bottom, next at the top.
+        if i + 1 < count:
+            y = bottom - 0.40 if i % 2 == 0 else end + 0.40
+            c.rect('metal1', cx, y - 0.15, cx + pitch, y + 0.15)
+    last_x = first_x + (count - 1) * pitch
+    last_y = bottom - 0.40 if count % 2 else bottom + lengths[-1] + 0.40
+    for pin, x, y in (('P', first_x, bottom + lengths[0] + 0.40),
+                      ('N', last_x, last_y), ('B', (xl + xr) / 2, yt)):
+        c.label('metal1', x - 0.15, y - 0.10, x + 0.15, y + 0.10, pin, port=pin)
+    c.write(path)
+
+
+def straight_nplus_cell(width_um, length_um, path):
+    """Straight unsalicided N+ resistor in a contacted p-well guard.
+
+    The PDK gencell clamps W=0.5 to its 1.0 um minimum, so it does not match
+    the schematic.  This cell keeps the schematic width and puts every edge on
+    a 50 nm grid, including the 0.30 um contacts, so a default-grid save-all
+    cannot collapse it below CO.1/CO.4.
+    """
+    grid = 0.05
+
+    def snap(value):
+        return round(value / grid) * grid
+
+    width_um = snap(width_um)
+    length_um = snap(length_um)
+    if width_um < 0.30 or length_um < 0.42:
+        raise ValueError('nplus_u dimensions must be at least 0.30 x 0.42 um')
+    x0 = -snap(width_um / 2)
+    x1 = x0 + width_um
+    bottom = -snap(length_um / 2)
+    top = bottom + length_um
+    c = Canvas()
+
+    # P+ guard ring tied to VSS; the p-well is the resistor body.
+    xl, xr = x0 - 0.90, x1 + 0.90
+    yb, yt = bottom - 1.90, top + 1.90
+    c.rect('pwell', xl - 0.65, yb - 0.65, xr + 0.65, yt + 0.65)
+    for x in (xl, xr):
+        c.rect('psubdiff', x - 0.25, yb - 0.25, x + 0.25, yt + 0.25)
+        c.rect('psubdiffcont', x - 0.15, yb + 0.45, x + 0.15, yt - 0.45)
+        c.rect('metal1', x - 0.25, yb - 0.25, x + 0.25, yt + 0.25)
+    for y in (yb, yt):
+        c.rect('psubdiff', xl - 0.25, y - 0.25, xr + 0.25, y + 0.25)
+        c.rect('psubdiffcont', xl + 0.45, y - 0.15, xr - 0.45, y + 0.15)
+        c.rect('metal1', xl - 0.25, y - 0.25, xr + 0.25, y + 0.25)
+
+    cx = x0 + width_um / 2
+    c.rect('ndiffres', x0, bottom, x1, top)
+    c.rect('ndiff', x0, bottom - 0.65, x1, bottom)
+    c.rect('ndiff', x0, top, x1, top + 0.65)
+    for y in (bottom - 0.40, top + 0.40):
+        c.rect('ndiffc', cx - 0.15, y - 0.15, cx + 0.15, y + 0.15)
+        c.rect('metal1', cx - 0.30, y - 0.30, cx + 0.30, y + 0.30)
+    for pin, x, y in (('P', cx, top + 0.40), ('N', cx, bottom - 0.40),
+                      ('B', (xl + xr) / 2, yt)):
+        c.label('metal1', x - 0.15, y - 0.10, x + 0.15, y + 0.10, pin, port=pin)
+    c.write(path)
+
+
 def parse_netlist(path):
     text = path.read_text()
     names = set(re.findall(r'^\.subckt\s+(\S+)', text, re.M))
@@ -830,16 +970,12 @@ def generate_cells(subckts):
                     name = 'res_' + safe(f'{model}_w{w:g}_l{l:g}')
                     resistors[key] = name
                     path = LAYOUT / f'{name}.mag'
-                    if model in ('pplus_u', 'nplus_u'):
-                        gen = gencell(
-                            'diff_' + safe(name),
-                            f'''load tgen
-box 0 0 400000 400000
-gencell gf180mcu::{model} R1 w {w} l {l}''',
-                            f'{model}_*.mag')
-                        path.write_text(gen.read_text())
-                        add_diff_res_ports(path, l)
-                        print(f'  DIFF {name} (PDK gencell)')
+                    if model == 'pplus_u':
+                        folded_pplus_cell(w, l, path)
+                        print(f'  DIFF {name} (series folded)')
+                    elif model == 'nplus_u':
+                        straight_nplus_cell(w, l, path)
+                        print(f'  DIFF {name} (straight 50nm grid)')
                     elif model == 'ppolyf_u':
                         gen = gencell(
                             'ppoly_' + safe(name),
@@ -912,6 +1048,8 @@ def main():
     subckts = parse_netlist(args.netlist)
     generate_cells(subckts)
     build_blocks(subckts)
+    for tile in LAYOUT.glob('mim_tile_*.mag'):
+        tile.unlink()
     print(f'wrote {LAYOUT}')
 
 

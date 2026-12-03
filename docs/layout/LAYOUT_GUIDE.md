@@ -12,16 +12,23 @@ This guide is for `layout/`, the flat, hand-wireable 1 kΩ HRES hierarchy.
   `ldo_pgood`, `ldo_load`, `ldo_error_amp`.
 - **1 assembly cell** — `ldo_top`, which instantiates the seven blocks and
   the top-level passives.
-- **62 generated device cells** — single MOSFETs, MOSFET arrays, MIM banks,
-  poly/HRES resistors and the two diffusion resistors.
+- **55 generated leaf cells** — 19 single MOSFETs, 12 MOSFET arrays,
+  8 MIM banks, 7 HRES, 7 PRES and the 2 diffusion resistors.
 - **2 top cells** — `slot17_wrapper` (harness frame) and `slot17`
   (wrapper + `ldo_top`).
 
 **Do not rerun `scripts/gen_layout.py` after you start wiring.**
 That script deletes the generated .mag cells and regenerates the inventory;
-it preserves `README.md`, `LAYOUT_GUIDE.md`, `slot17.mag`,
-`slot17_wrapper.mag` and the two fixed diffusion resistors. Once a block is
-wired, stop regenerating it or keep the wired copy separately.
+only `slot17.mag` and `slot17_wrapper.mag` are preserved. To generate fresh
+cells without disturbing placement or wiring, use `--out` with a scratch
+directory. The layout folder contains only `.mag` files; these docs are in
+`docs/layout/`.
+
+**Save on the 5 nm grid:** in a live Magic GUI, run
+`source scripts/save_all.tcl` before quitting; for a batch save, run
+`scripts/save_layout.sh`. Never use a default 50 nm Magic "save all". The
+PDK design grid is 5 nm; a 50 nm save rounds 0.28 µm gates and 0.23 µm
+contacts.
 
 The blocks are inventory rows, not placed circuits. Every block label is a
 text label; the block pins are Magic ports. The generated leaves now carry
@@ -36,16 +43,19 @@ Open a cell with the repo rcfile, for example:
 magic -rcfile schematics/xschemrc layout/ldo_bias.mag
 ```
 
-Run DRC/extract/LVS from the block cell, not from the leaf inventory rows.
+Run DRC/extract/LVS from the block cell once it is wired. The leaf cells
+were checked with `scripts/check_leaf_drc.py` and
+`scripts/check_leaf_lvs.py`; both default to `--src layout`.
 
 ## Readiness check
 
-The starting point is ready for manual floorplanning. The leaf MOS, array,
-resistor and MIM cells have ports and extract to the expected devices; the
-blocks are unwired inventory rows; `ldo_top` instantiates the blocks and
-top-level passives. No further cell regeneration is required unless you
-change a device W/L/m or decide to re-tile a cap/resistor. The `slot17`
-placement is only a placeholder and is not slot-fit.
+The starting point is ready for manual floorplanning. All **55 leaves pass
+Magic full DRC and Netgen LVS individually**; a 5 nm save-all preserves
+55/55 DRC and 55/55 LVS, and `ldo_top` DRC is 0. The blocks are unwired
+inventory rows; `ldo_top` instantiates the blocks and top-level passives.
+No further cell regeneration is required unless you change a device W/L/m
+or decide to re-tile a cap/resistor. The `slot17` placement is only a
+placeholder and is not slot-fit.
 
 ## Edit order (leaf to top)
 
@@ -451,10 +461,10 @@ soft-start ramp; preserve it.
 |---|---|---|
 | `XRTOP` | `ppolyf_u_1k` W=1.0 µm L=595.923 µm | `+`=VFB, `-`=VOUT, `B`=VSS |
 | `XRBOT` | `ppolyf_u_1k` W=1.0 µm L=1191.602 µm | `+`=VSS, `-`=VFB, `B`=VSS |
-| `XRBLEED` | `pplus_u` W=0.5 µm L=863.541 µm | `+`=VSS, `-`=VOUT, `B`=VIN |
+| `XRBLEED` | `pplus_u` W=0.5 µm L=863.55 µm (folded) | `+`=VSS, `-`=VOUT, `B`=VIN |
 | `XCFF` | MIM 22.199 × 22.199 µm (≈1 pF) | `1`=VOUT, `2`=VFB |
 | `XRZERO` | `ppolyf_u` W=20 µm L=22.514 µm (≈394 Ω) | `+`=COMP, `-`=GATE, `B`=VSS |
-| `XRZB` | `nplus_u` W=0.5 µm L=179.5 µm (≈21.5 kΩ) | `+`=COMP2, `-`=COMP, `B`=VSS |
+| `XRZB` | `nplus_u` W=0.5 µm L=179.5 µm (straight) | `+`=COMP2, `-`=COMP, `B`=VSS |
 | `XMSWZ` | `pfet_03v3` W=50 µm L=0.5 µm, m=16 | `D`=COMP2, `G`=STBY, `S`=COMP, `B`=COMP |
 | `XMPPRE` | `pfet_03v3` W=50 µm L=0.5 µm, m=30 | `D`=PRE, `G`=PREG, `S`=VOUT, `B`=VOUT |
 | `XRPRE` | `ppolyf_u` W=100 µm L=34.114 µm (≈119 Ω) | `+`=VSS, `-`=PRE, `B`=VSS |
@@ -476,10 +486,16 @@ Layout notes:
   amp, tap `VOUT` at the Kelvin sense point, and keep `VFB` short and
   shielded. Use identical HRES unit segments and orientation for both; the
   ratio depends on matching, not only nominal length.
-- `RBLEED` is a pplus resistor with its **body/nwell tied to VIN**, not VSS.
-  This is unusual but required by the schematic; do not tie the well to VSS.
-  Keep the 863.5 µm body away from noisy rails and tie the guard ring
-  correctly.
+- `RBLEED` occupies **16.10 × 100.75 µm** including the n-well; rotate it if
+  the available space is horizontal. In the cell's native orientation, wire
+  the upper-left `P` pad to **VSS**, the lower-right `N` pad to **VOUT**, and
+  the contacted n-well ring `B` to **VIN**. The eight internal metal1 turns
+  are already connected. This cell is 50 nm-safe, but the hierarchy must
+  still be saved with `scripts/save_layout.sh` at 5 nm.
+- `RZB` occupies **3.60 × 184.60 µm** including its p-well guard; it is
+  straight, not folded, because it fits the slot. Wire `P` to COMP2, `N` to
+  COMP and the p+ ring `B` to VSS. The custom cell keeps the schematic
+  W=0.5 µm (the PDK gencell clamps to 1.0 µm).
 - `RZB` is nplus with body VSS. `RZERO` is standard poly. The `COMP`/
   `COMP2` nodes are high-impedance; keep the zero network next to the error
   amp, not across the chip.
@@ -600,13 +616,14 @@ generator uses 1.5 um straps and 3.0 um buses; `generated_cap.mag` is the
 ### Resistors
 
 PRES (`ppolyf_u`) cells have `P`/`N` ports only; their pwell is the process
-substrate and is tied to VSS globally. HRES and diffusion resistors have an
-explicit `B` port on their guard ring.
+substrate and is tied to VSS globally. The generator adds a 0.30 µm metal1
+pad over each poly contact so both ports extract. HRES and diffusion
+resistors have an explicit `B` port on their guard ring.
 
 | Cell | Device | Value | Terminals |
 |---|---|---|---|
-| `res_nplus_u_w0p5_l179p5` | nplus | ≈21.5 kΩ | +, -, B |
-| `res_pplus_u_w0p5_l863p541` | pplus | ≈319 kΩ | +, -, B |
+| `res_nplus_u_w0p5_l179p5` | nplus (straight) | W=0.5, L=179.5 µm | P, N, B |
+| `res_pplus_u_w0p5_l863p541` | folded `pplus_u` | ≈360 kΩ nominal (PDK model) | P, N, B |
 | `res_ppolyf_u_1k_w1_l124p594` | HRES 1k | ≈124.6 kΩ | +, -, B |
 | `res_ppolyf_u_1k_w1_l198p805` | HRES 1k | ≈198.8 kΩ | +, -, B |
 | `res_ppolyf_u_1k_w1_l496p878` | HRES 1k | ≈496.9 kΩ | +, -, B |
@@ -627,6 +644,10 @@ Their body/ring must be tied to VSS. Diffusion resistor bodies are the
 nwell (pplus) or pwell (nplus) under the body; `RBLEED` is the exception:
 its nwell body goes to **VIN**, not VSS.
 
+`RBLEED` and `RZB` are also 50 nm-safe, but the rest of the hierarchy uses
+0.28 µm gates and 0.23 µm contacts, which exist only on the 5 nm grid.
+Always finish with `scripts/save_layout.sh`.
+
 ## Appendix B — signoff checklist per block
 
 For each block cell, in this order:
@@ -635,6 +656,8 @@ For each block cell, in this order:
 2. Confirm every child terminal has its port (`D/G/S/B`, `P/N/B`, `_TOP/_BOT`).
 3. Route local nets on m1, m2 vertical, m3 horizontal. No m4/m5.
 4. Tie every well/guard ring: NMOS pwell→VSS, PMOS nwell→VIN. HRES pwell→VSS.
+5. Save with `source scripts/save_all.tcl` in the Magic console (or
+   `scripts/save_layout.sh` for a batch save); never a default 50 nm save-all.
 5. Run Magic DRC; fix all markers except documented exceptions.
 6. Extract and LVS against the subckt; include the block's port labels.
 7. Run antenna check; add a diode/bridge on long gate nets.
