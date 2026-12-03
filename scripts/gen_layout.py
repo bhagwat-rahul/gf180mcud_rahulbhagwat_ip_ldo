@@ -835,6 +835,29 @@ def folded_pplus_cell(width_um, length_um, path):
     c.write(path)
 
 
+def folded_ppolyf_cell(width_um, length_um, path):
+    """Fold a long PRES resistor with the PDK snake gencell.
+
+    The PDK's `snake` geometry keeps the SAB/contact rules; a hand-drawn
+    folded cell did not.  Odd finger counts put the two terminals on opposite
+    ends, which the P/N pad helper can label.  The 0.171 um/finger offset is
+    the measured snake-end contribution; it makes the extracted series total
+    match the schematic length (222.660 um for nx=3).
+    """
+    nx = max(3, math.ceil(length_um / 100.0))
+    if nx % 2 == 0:
+        nx += 1
+    finger = (length_um - 0.171 * (nx - 1)) / nx
+    gen = gencell(
+        'pres_snake_' + safe(path.stem) + f'_n{nx}',
+        f'''load tgen
+box 0 0 400000 400000
+gencell gf180mcu::ppolyf_u R1 w {width_um:g} l {finger:.3f} nx {nx} snake 1 guard 0''',
+        'ppolyf_u_*.mag')
+    path.write_text(gen.read_text())
+    add_ppolyf_ports(path)
+
+
 def straight_nplus_cell(width_um, length_um, path):
     """Straight unsalicided N+ resistor in a contacted p-well guard.
 
@@ -977,15 +1000,19 @@ def generate_cells(subckts):
                         straight_nplus_cell(w, l, path)
                         print(f'  DIFF {name} (straight 50nm grid)')
                     elif model == 'ppolyf_u':
-                        gen = gencell(
-                            'ppoly_' + safe(name),
-                            f'''load tgen
+                        if l > 100:
+                            folded_ppolyf_cell(w, l, path)
+                            print(f'  RES {name} (PDK snake fold)')
+                        else:
+                            gen = gencell(
+                                'ppoly_' + safe(name),
+                                f'''load tgen
 box 0 0 400000 400000
 gencell gf180mcu::ppolyf_u R1 w {w} l {l} guard 0''',
-                            'ppolyf_u_*.mag')
-                        path.write_text(gen.read_text())
-                        add_ppolyf_ports(path)
-                        print(f'  RES {name} (PDK gencell)')
+                                'ppolyf_u_*.mag')
+                            path.write_text(gen.read_text())
+                            add_ppolyf_ports(path)
+                            print(f'  RES {name} (PDK gencell)')
                     elif model == 'ppolyf_u_1k':
                         hres_resistor_cell(w, l, path, ports=True)
                         print(f'  HRES {name}')

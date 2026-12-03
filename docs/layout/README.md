@@ -7,8 +7,9 @@ this is the starting hierarchy for manual placement and routing.
 
 The **55 leaf cells** are individually verified: 55/55 pass Magic full DRC
 and 55/55 pass Netgen LVS against independent per-cell references. A
-5 nm save-all (`scripts/save_layout.sh`) preserves that result: 55/55 DRC
-and 55/55 LVS on the saved copy. `ldo_top` DRC is 0. See
+5 nm GUI save-all (`layout/.magicrc`; batch `scripts/save_layout.sh`)
+preserves that result: 55/55 DRC and 55/55 LVS on the saved copy.
+`ldo_top` DRC is 0. See
 [`VERIFICATION.md`](VERIFICATION.md) for the commands and the size table.
 
 Large `m` devices are real finger-grid cells. MIM capacitors are
@@ -21,41 +22,39 @@ arrays, `P/N/B` on HRES/diffusion resistors, `P/N` on PRES resistors
 
 Regenerate a separate inventory with `python3 scripts/gen_layout.py --out .amp/layout-test`.
 The default output is `layout/`, where all `.mag` files except `slot17.mag`
-and `slot17_wrapper.mag` are regenerated. The folder contains only `.mag`
-files; these docs live in `docs/layout/`.
+and `slot17_wrapper.mag` are regenerated. The folder contains the 65
+`.mag` files plus the hidden `.magicrc` startup; these docs live in
+`docs/layout/`.
 
 ## Saving
 
-**Use the 5 nm save guard, not a default Magic "save all":**
+**Start Magic from `layout/`.** Magic reads the system rc, then
+`~/.magicrc`, then `./.magicrc`. The container's `~/.magicrc` sources the
+GF180 PDK rc; `layout/.magicrc` re-sources it so a GUI save-all writes on
+the 5 nm grid with no manual step.
 
-- In a live Magic GUI, run this in the console before quitting. It saves
-  the **current edited cells** and does not reload from disk:
+Fallbacks if you launched from elsewhere:
 
-  ```tcl
-  source scripts/save_all.tcl
-  ```
+- In a live Magic console, `source scripts/save_all.tcl` saves the
+  **current edited cells** at 5 nm without reloading.
+- `scripts/save_layout.sh` batch-saves the on-disk hierarchy.
 
-- For a batch save of the on-disk hierarchy:
-
-  ```sh
-  scripts/save_layout.sh
-  ```
-
-Both set `scalegrid 1 10` and write every cell. A default 50 nm session
-rounds 0.28 µm gates to 0.30 µm and 0.23 µm contacts to 0.06 µm; that is
-why a 50 nm save-all produces DRC errors. The 5 nm grid is the PDK design
-grid. The custom `RBLEED`/`RZB` cells are also 50 nm-safe, but that does
-not make the rest of the hierarchy safe at 50 nm.
+A default 50 nm session rounds 0.28 µm gates to 0.30 µm and 0.23 µm
+contacts to 0.06 µm; that is why a 50 nm save-all produces DRC errors. The
+5 nm grid is the PDK design grid. The custom `RBLEED`/`RZB` cells are also
+50 nm-safe, but that does not make the rest of the hierarchy safe at 50 nm.
 
 ## Resistor cells
 
 - `res_ppolyf_u_1k*` — high-res HRES, 1000 ohm/sq. Bodies over 100 µm are
   split into equal straight series segments joined by metal1 straps;
   Netgen's PDK series reduction merges them back into one resistor.
-- `res_ppolyf_u*` — standard PRES, 350 ohm/sq. The PDK gencell is used
-  straight (the longest is 21 × 242.66 µm); a 0.30 µm metal1 pad is added
-  over each poly contact so both `P` and `N` survive extraction. The
-  p-well is the substrate and is tied to VSS globally.
+- `res_ppolyf_u*` — standard PRES, 350 ohm/sq. Bodies over 100 µm use the
+  PDK snake gencell; the 222.66 µm part is 3 fingers, **3.80 × 76.54 µm**,
+  and extracts as one 222.66 µm device. Short PRES cells stay straight. A
+  0.30 µm metal1 pad is added over each poly contact so both `P` and `N`
+  survive extraction. The p-well is the substrate and is tied to VSS
+  globally.
 - `res_pplus_u*` — `RBLEED`, folded as described below.
 - `res_nplus_u*` — `RZB`, straight custom N+ resistor.
 

@@ -1,37 +1,41 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796317301
-<< checkpaint >>
-rect -2100 -24266 2100 24266
+timestamp 1796318319
 << polysilicon >>
-rect -100 22355 100 22368
-rect -100 22309 -87 22355
-rect 87 22309 100 22355
-rect -100 22266 100 22309
-rect -100 -22309 100 -22266
-rect -100 -22355 -87 -22309
-rect 87 -22355 100 -22309
-rect -100 -22368 100 -22355
+rect 180 7604 380 7617
+rect 180 7558 193 7604
+rect 367 7558 380 7604
+rect 180 7515 380 7558
+rect -380 -7558 -180 -7515
+rect -380 -7604 -367 -7558
+rect -193 -7604 -180 -7558
+rect -380 -7617 -180 -7604
 << polycontact >>
-rect -87 22309 87 22355
-rect -87 -22355 87 -22309
+rect 193 7558 367 7604
+rect -367 -7604 -193 -7558
 << ppolyres >>
-rect -100 -22266 100 22266
+rect -380 7410 -180 7411
+rect -100 7410 100 7411
+rect -380 7210 100 7410
+rect -380 -7515 -180 7210
+rect -100 -7211 100 7210
+rect 180 -7211 380 7515
+rect -100 -7411 380 -7211
 << metal1 >>
-rect -30 22355 30 22405
-rect -98 22309 -87 22355
-rect 87 22309 98 22355
-rect -98 -22355 -87 -22309
-rect 87 -22355 98 -22309
-rect -30 -22405 30 -22355
+rect 182 7558 193 7604
+rect 367 7558 378 7604
+rect -378 -7604 -367 -7558
+rect -193 -7604 -182 -7558
+rect 250 7594 310 7654
+rect -310 -7654 -250 -7594
 << labels >>
-flabel metal1 -10 22370 10 22380 0 FreeSans 700 0 0 0 P
+flabel metal1 270 7619 290 7629 0 FreeSans 700 0 0 0 P
 port 0 nsew
-flabel metal1 -10 -22380 10 -22370 0 FreeSans 700 0 0 0 N
+flabel metal1 -290 -7629 -270 -7619 0 FreeSans 700 0 0 0 N
 port 1 nsew
 << properties >>
 string gencell ppolyf_u
 string library gf180mcu
-string parameters w 1.0 l 222.66 m 1 nx 1 wmin 0.80 lmin 1.00 class resistor rho 315 val 74.377k dummy 0 dw 0.057 term 0.0 sterm 0.0 caplen 0.4 snake 0 guard 0 guard_type pwell glc 1 grc 1 gtc 0 gbc 0 roverlap 0 endcov 100 full_metal 1
+string parameters w 1 l 74.106 m 1 nx 3 wmin 0.80 lmin 1.00 class resistor rho 315 val 75.16k dummy 0 dw 0.057 term 0.0 sterm 0.0 caplen 0.4 snake 1 guard 0 guard_type pwell glc 1 grc 1 gtc 0 gbc 0 roverlap 0 endcov 100 full_metal 1
 << end >>

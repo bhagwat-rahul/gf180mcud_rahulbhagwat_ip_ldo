@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796317299
+timestamp 1796318318
 << pwell >>
 rect -300 -490 300 490
 << nmos >>
@@ -20,13 +20,13 @@ rect -125 -187 -79 187
 rect 79 -187 125 187
 << psubdiff >>
 rect -276 394 276 466
-rect -276 350 -204 394
-rect -276 -270 -263 350
-rect -217 -270 -204 350
-rect 204 350 276 394
+rect -276 270 -204 394
+rect -276 -350 -263 350
+rect -217 -350 -204 350
+rect 204 270 276 394
 rect -276 -394 -204 -270
-rect 204 -270 217 350
-rect 263 -270 276 350
+rect 204 -350 217 350
+rect 263 -350 276 350
 rect 204 -394 276 -270
 rect -276 -466 276 -394
 << psubdiffcont >>
@@ -46,25 +46,21 @@ rect -37 233 37 279
 rect -37 -279 37 -233
 << metal1 >>
 rect -263 407 263 453
-rect -263 350 -217 407
-rect -100 279 100 359
-rect -100 249 -37 279
-rect -48 233 -37 249
-rect 37 249 100 279
-rect 217 350 263 407
-rect 37 233 48 249
+rect -263 270 -217 407
+rect -48 233 -37 279
+rect 37 233 48 279
+rect 217 270 263 407
 rect -125 187 -79 198
 rect -125 -198 -79 -187
 rect 79 187 125 198
 rect 79 -198 125 -187
-rect -48 -249 -37 -233
 rect -263 -407 -217 -270
-rect -100 -279 -37 -249
-rect 37 -249 48 -233
-rect 37 -279 100 -249
-rect -100 -359 100 -279
+rect -48 -279 -37 -233
+rect 37 -279 48 -233
 rect 217 -407 263 -270
 rect -263 -453 263 -407
+rect -100 249 100 359
+rect -100 -359 100 -249
 << labels >>
 flabel metal1 -182 152 -22 233 0 FreeSans 700 0 0 0 S
 port 0 nsew
@@ -74,4 +70,5 @@ flabel metal1 -16 240 16 272 0 FreeSans 700 0 0 0 G
 port 2 nsew
 flabel metal1 -184 416 -79 444 0 FreeSans 700 0 0 0 B
 port 3 nsew
+<< properties >>
 << end >>

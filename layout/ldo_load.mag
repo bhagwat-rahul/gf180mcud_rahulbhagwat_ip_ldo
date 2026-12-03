@@ -1,90 +1,79 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796317305
-<< checkpaint >>
-rect 6400 7966 12796 13408
-rect 26296 12420 99748 13408
-rect 21996 7966 99748 12420
-rect 6400 2980 99748 7966
-rect 103548 2980 126722 22428
-rect -2000 2780 2600 2980
-rect 6400 2780 130922 2980
-rect 134722 2780 139322 2980
-rect 143122 2780 168722 3380
-rect -2000 -2000 168722 2780
-use arr_nfet_03v3_w50_l0p5_m8  arr_nfet_03v3_w50_l0p5_m8_2
-timestamp 1796317304
-transform 1 0 8750 0 1 5968
-box -350 -5968 2046 5440
-use arr_nfet_03v3_w50_l1_m210  arr_nfet_03v3_w50_l1_m210_5
-timestamp 1796317305
-transform 1 0 28646 0 1 5968
-box -350 -5968 69102 5440
-use cap_w92p498_l92p498_m1  cap_w92p498_l92p498_m1_7
-timestamp 1796317304
-transform 1 0 115038 0 1 10214
-box -9490 -10214 9684 10214
-use dev_nfet_03v3_w1_l0p5_m1  dev_nfet_03v3_w1_l0p5_m1_1
-timestamp 1796317303
-transform 1 0 4500 0 1 390
-box -300 -390 300 390
-use dev_nfet_03v3_w1_l0p5_m1  dev_nfet_03v3_w1_l0p5_m1_9
-timestamp 1796317303
-transform 1 0 132822 0 1 390
-box -300 -390 300 390
-use dev_nfet_03v3_w1_l0p5_m1  dev_nfet_03v3_w1_l0p5_m1_11
-timestamp 1796317303
-transform 1 0 141222 0 1 390
-box -300 -390 300 390
-use dev_nfet_03v3_w2_l0p5_m1  dev_nfet_03v3_w2_l0p5_m1_6
-timestamp 1796317299
-transform 1 0 101648 0 1 490
-box -300 -490 300 490
-use dev_nfet_03v3_w4_l0p5_m1  dev_nfet_03v3_w4_l0p5_m1_15
-timestamp 1796317305
-transform 1 0 158022 0 1 690
-box -300 -690 300 690
-use dev_nfet_03v3_w4_l0p5_m1  dev_nfet_03v3_w4_l0p5_m1_16
-timestamp 1796317305
-transform 1 0 162222 0 1 690
-box -300 -690 300 690
-use dev_nfet_03v3_w4_l0p5_m1  dev_nfet_03v3_w4_l0p5_m1_17
-timestamp 1796317305
-transform 1 0 166422 0 1 690
-box -300 -690 300 690
-use dev_nfet_03v3_w50_l1_m1  dev_nfet_03v3_w50_l1_m1_4
-timestamp 1796317305
-transform 1 0 24346 0 1 5210
-box -350 -5210 350 5210
-use dev_pfet_03v3_w2_l0p5_m1  dev_pfet_03v3_w2_l0p5_m1_0
-timestamp 1796317303
+timestamp 1796318323
+use dev_pfet_03v3_w2_l0p5_m1 dev_pfet_03v3_w2_l0p5_m1_0
+timestamp 0
 transform 1 0 300 0 1 490
 box -300 -490 300 490
-use dev_pfet_03v3_w2_l0p5_m1  dev_pfet_03v3_w2_l0p5_m1_8
-timestamp 1796317303
+use dev_nfet_03v3_w1_l0p5_m1 dev_nfet_03v3_w1_l0p5_m1_1
+timestamp 0
+transform 1 0 4500 0 1 390
+box -300 -390 300 390
+use arr_nfet_03v3_w50_l0p5_m8 arr_nfet_03v3_w50_l0p5_m8_2
+timestamp 0
+transform 1 0 8750 0 1 5968
+box -350 -5968 2046 5440
+use res_ppolyf_u_w10_l9p829 res_ppolyf_u_w10_l9p829_3
+timestamp 0
+transform 1 0 17396 0 1 2983
+box -3000 -2983 3000 2983
+use dev_nfet_03v3_w50_l1_m1 dev_nfet_03v3_w50_l1_m1_4
+timestamp 0
+transform 1 0 24346 0 1 5210
+box -350 -5210 350 5210
+use arr_nfet_03v3_w50_l1_m210 arr_nfet_03v3_w50_l1_m210_5
+timestamp 0
+transform 1 0 28646 0 1 5968
+box -350 -5968 69102 5440
+use dev_nfet_03v3_w2_l0p5_m1 dev_nfet_03v3_w2_l0p5_m1_6
+timestamp 0
+transform 1 0 101648 0 1 490
+box -300 -490 300 490
+use cap_w92p498_l92p498_m1 cap_w92p498_l92p498_m1_7
+timestamp 0
+transform 1 0 115038 0 1 10214
+box -9490 -10214 9684 10214
+use dev_pfet_03v3_w2_l0p5_m1 dev_pfet_03v3_w2_l0p5_m1_8
+timestamp 0
 transform 1 0 128622 0 1 490
 box -300 -490 300 490
-use dev_pfet_03v3_w2_l0p5_m1  dev_pfet_03v3_w2_l0p5_m1_10
-timestamp 1796317303
+use dev_nfet_03v3_w1_l0p5_m1 dev_nfet_03v3_w1_l0p5_m1_9
+timestamp 0
+transform 1 0 132822 0 1 390
+box -300 -390 300 390
+use dev_pfet_03v3_w2_l0p5_m1 dev_pfet_03v3_w2_l0p5_m1_10
+timestamp 0
 transform 1 0 137022 0 1 490
 box -300 -490 300 490
-use dev_pfet_03v3_w4_l0p5_m1  dev_pfet_03v3_w4_l0p5_m1_12
-timestamp 1796317302
+use dev_nfet_03v3_w1_l0p5_m1 dev_nfet_03v3_w1_l0p5_m1_11
+timestamp 0
+transform 1 0 141222 0 1 390
+box -300 -390 300 390
+use dev_pfet_03v3_w4_l0p5_m1 dev_pfet_03v3_w4_l0p5_m1_12
+timestamp 0
 transform 1 0 145422 0 1 690
 box -300 -690 300 690
-use dev_pfet_03v3_w4_l0p5_m1  dev_pfet_03v3_w4_l0p5_m1_13
-timestamp 1796317302
+use dev_pfet_03v3_w4_l0p5_m1 dev_pfet_03v3_w4_l0p5_m1_13
+timestamp 0
 transform 1 0 149622 0 1 690
 box -300 -690 300 690
-use dev_pfet_03v3_w4_l0p5_m1  dev_pfet_03v3_w4_l0p5_m1_14
-timestamp 1796317302
+use dev_pfet_03v3_w4_l0p5_m1 dev_pfet_03v3_w4_l0p5_m1_14
+timestamp 0
 transform 1 0 153822 0 1 690
 box -300 -690 300 690
-use res_ppolyf_u_w10_l9p829  res_ppolyf_u_w10_l9p829_3
-timestamp 1796317304
-transform 1 0 17396 0 1 2983
-box -1000 -1122 1000 1122
+use dev_nfet_03v3_w4_l0p5_m1 dev_nfet_03v3_w4_l0p5_m1_15
+timestamp 0
+transform 1 0 158022 0 1 690
+box -300 -690 300 690
+use dev_nfet_03v3_w4_l0p5_m1 dev_nfet_03v3_w4_l0p5_m1_16
+timestamp 0
+transform 1 0 162222 0 1 690
+box -300 -690 300 690
+use dev_nfet_03v3_w4_l0p5_m1 dev_nfet_03v3_w4_l0p5_m1_17
+timestamp 0
+transform 1 0 166422 0 1 690
+box -300 -690 300 690
 << labels >>
 flabel metal1 0 1380 4000 1780 0 FreeSans 700 0 0 0 XMPINV pfet_03v3 | LDB LOAD_DIS VIN VIN
 flabel metal1 4200 1180 8200 1580 0 FreeSans 700 0 0 0 XMNINV nfet_03v3 | LDB LOAD_DIS VSS VSS
@@ -118,4 +107,5 @@ flabel metal1 24000 23228 27600 23628 0 FreeSans 700 0 0 0 STBY
 port 5 nsew
 flabel metal1 28800 23228 32400 23628 0 FreeSans 700 0 0 0 VOUT
 port 6 nsew
+<< properties >>
 << end >>

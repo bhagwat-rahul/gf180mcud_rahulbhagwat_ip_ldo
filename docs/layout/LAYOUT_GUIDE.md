@@ -21,14 +21,15 @@ This guide is for `layout/`, the flat, hand-wireable 1 kΩ HRES hierarchy.
 That script deletes the generated .mag cells and regenerates the inventory;
 only `slot17.mag` and `slot17_wrapper.mag` are preserved. To generate fresh
 cells without disturbing placement or wiring, use `--out` with a scratch
-directory. The layout folder contains only `.mag` files; these docs are in
-`docs/layout/`.
+directory. The layout folder contains 65 `.mag` files plus the hidden
+`.magicrc` startup; these docs are in `docs/layout/`.
 
-**Save on the 5 nm grid:** in a live Magic GUI, run
-`source scripts/save_all.tcl` before quitting; for a batch save, run
-`scripts/save_layout.sh`. Never use a default 50 nm Magic "save all". The
-PDK design grid is 5 nm; a 50 nm save rounds 0.28 µm gates and 0.23 µm
-contacts.
+**Save on the 5 nm grid:** start Magic from `layout/`; it reads
+`layout/.magicrc`, which re-sources the GF180 PDK startup, so the GUI
+save-all is 5 nm. Fallbacks: `source scripts/save_all.tcl` in a live
+console, or `scripts/save_layout.sh` for a batch save. Never use a default
+50 nm Magic "save all". The PDK design grid is 5 nm; a 50 nm save rounds
+0.28 µm gates and 0.23 µm contacts.
 
 The blocks are inventory rows, not placed circuits. Every block label is a
 text label; the block pins are Magic ports. The generated leaves now carry
@@ -491,7 +492,7 @@ Layout notes:
   the upper-left `P` pad to **VSS**, the lower-right `N` pad to **VOUT**, and
   the contacted n-well ring `B` to **VIN**. The eight internal metal1 turns
   are already connected. This cell is 50 nm-safe, but the hierarchy must
-  still be saved with `scripts/save_layout.sh` at 5 nm.
+  still be saved at 5 nm via `layout/.magicrc` (or the fallback scripts).
 - `RZB` occupies **3.60 × 184.60 µm** including its p-well guard; it is
   straight, not folded, because it fits the slot. Wire `P` to COMP2, `N` to
   COMP and the p+ ring `B` to VSS. The custom cell keeps the schematic
@@ -631,7 +632,7 @@ resistors have an explicit `B` port on their guard ring.
 | `res_ppolyf_u_1k_w1_l1191p6` | HRES 1k | ≈1.192 MΩ | +, -, B |
 | `res_ppolyf_u_1k_w1_l1787p28` | HRES 1k | ≈1.787 MΩ | +, -, B |
 | `res_ppolyf_u_1k_w1_l3038p21` | HRES 1k | ≈3.038 MΩ | +, -, B |
-| `res_ppolyf_u_w1_l222p66` | PRES | ≈78 kΩ | P, N |
+| `res_ppolyf_u_w1_l222p66` | PRES (3-finger snake) | ≈78 kΩ, 3.80 × 76.54 µm | P, N |
 | `res_ppolyf_u_w5_l14p114` | PRES | ≈1 kΩ | P, N |
 | `res_ppolyf_u_w5_l28p571` | PRES | ≈2 kΩ | P, N |
 | `res_ppolyf_u_w10_l9p829` | PRES | ≈344 Ω | P, N |
@@ -646,7 +647,8 @@ its nwell body goes to **VIN**, not VSS.
 
 `RBLEED` and `RZB` are also 50 nm-safe, but the rest of the hierarchy uses
 0.28 µm gates and 0.23 µm contacts, which exist only on the 5 nm grid.
-Always finish with `scripts/save_layout.sh`.
+Start Magic from `layout/` (or use the fallback save scripts) so the
+`layout/.magicrc` startup keeps the 5 nm grid.
 
 ## Appendix B — signoff checklist per block
 
@@ -656,8 +658,9 @@ For each block cell, in this order:
 2. Confirm every child terminal has its port (`D/G/S/B`, `P/N/B`, `_TOP/_BOT`).
 3. Route local nets on m1, m2 vertical, m3 horizontal. No m4/m5.
 4. Tie every well/guard ring: NMOS pwell→VSS, PMOS nwell→VIN. HRES pwell→VSS.
-5. Save with `source scripts/save_all.tcl` in the Magic console (or
-   `scripts/save_layout.sh` for a batch save); never a default 50 nm save-all.
+5. Save with `layout/.magicrc` active (start Magic from `layout/`), or the
+   fallback `source scripts/save_all.tcl` / `scripts/save_layout.sh`; never
+   a default 50 nm save-all.
 5. Run Magic DRC; fix all markers except documented exceptions.
 6. Extract and LVS against the subckt; include the block's port labels.
 7. Run antenna check; add a diode/bridge on long gate nets.

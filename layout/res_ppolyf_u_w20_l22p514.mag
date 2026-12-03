@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796317298
+timestamp 1796318317
 << checkpaint >>
 rect -4000 -4251 4000 4251
 << polysilicon >>
@@ -19,12 +19,12 @@ rect -1987 -2340 1987 -2294
 << ppolyres >>
 rect -2000 -2251 2000 2251
 << metal1 >>
-rect -30 2340 30 2390
 rect -1998 2294 -1987 2340
 rect 1987 2294 1998 2340
 rect -1998 -2340 -1987 -2294
 rect 1987 -2340 1998 -2294
-rect -30 -2390 30 -2340
+rect -30 2330 30 2390
+rect -30 -2390 30 -2330
 << labels >>
 flabel metal1 -10 2355 10 2365 0 FreeSans 700 0 0 0 P
 port 0 nsew

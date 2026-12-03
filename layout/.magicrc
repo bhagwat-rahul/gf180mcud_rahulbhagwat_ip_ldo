@@ -1,0 +1,12 @@
+# Magic reads this current-directory rc LAST, after the system rc and
+# ~/.magicrc.  The container's ~/.magicrc sources the GF180 PDK rc, which
+# loads the tech, devices, DRC setup and tool paths.  Re-source it here so a
+# GUI started from layout/ always has the GF180 5 nm startup, even if the
+# launching shell is missing PDK_ROOT/PDK/PDKPATH.  The PDK startup sets the
+# internal grid to the minimum manufacturing pitch; do not add a second
+# scalegrid here (Magic rejects a finer scale after the tech load).
+if {![info exists env(PDK_ROOT)]} {
+    set env(PDK_ROOT) /foss/pdks
+}
+source /foss/pdks/gf180mcuD/libs.tech/magic/gf180mcuD.magicrc
+puts "layout/.magicrc: GF180MCU-D 5 nm startup loaded"
