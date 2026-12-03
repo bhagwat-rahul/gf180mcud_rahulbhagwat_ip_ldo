@@ -4,21 +4,32 @@ magscale 1 10
 timestamp 1796295300
 << pwell >>
 rect -3099 -640 3099 640
+<< polysilicon >>
+rect -2977 23 -2857 500
+rect -2977 -23 -2951 23
+rect -2905 -23 -2857 23
+rect -2977 -500 -2857 -23
+rect 2857 23 2977 500
+rect 2857 -23 2905 23
+rect 2951 -23 2977 23
+rect 2857 -500 2977 -23
+<< polycontact >>
+rect -2951 -23 -2905 23
+rect 2905 -23 2951 23
 << ppolyres >>
 rect -2857 -500 2857 500
-<< polysilicon >>
-rect 2857 -500 2977 500
-rect -2977 -500 -2857 500
-<< polycontact >>
-rect 2905 -23 2951 23
-rect -2951 -23 -2905 23
 << metal1 >>
-rect 2847 -530 3007 530
-rect -3007 -530 -2847 530
+rect -3007 23 -2847 530
+rect -3007 -23 -2951 23
+rect -2905 -23 -2847 23
+rect -3007 -530 -2847 -23
+rect 2847 23 3007 530
+rect 2847 -23 2905 23
+rect 2951 -23 3007 23
+rect 2847 -530 3007 -23
 << labels >>
 flabel metal1 2857 -40 3017 40 0 FreeSans 700 0 0 0 P
 port 0 nsew
 flabel metal1 -3017 -40 -2857 40 0 FreeSans 700 0 0 0 N
 port 1 nsew
-<< properties >>
 << end >>

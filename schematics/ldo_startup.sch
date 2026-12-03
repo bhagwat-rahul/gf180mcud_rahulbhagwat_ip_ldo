@@ -7,8 +7,9 @@ F {}
 E {}
 T {Startup sequencing: CC/CGF soft-connect and switched minimum load} -470 -410 0 0 0.45 0.45 {}
 T {CC and CGF are disconnected while the pass-device gate falls.  After EN, the
-PMOS switches close slowly through the ENB-RC ramp, and the 5 kohm bleed holds
-VOUT at zero until PGOOD.  The bleed turns off at PGOOD.} -600 380 0 0 0.3 0.3 {}
+PMOS switches close slowly through the ENB-RC ramp, and the switched bleed
+holds VOUT at zero during the off/startup handoff.  The bleed turns off as
+SWGCC falls.} -600 380 0 0 0.3 0.3 {}
 N -280 60 -230 60 {lab=COMP2}
 N -170 60 -120 60 {lab=CCF}
 N -280 120 -230 120 {lab=GATE}
@@ -46,7 +47,6 @@ C {iopin.sym} -600 30 0 1 {name=p1 lab=VSS}
 C {iopin.sym} -600 60 0 1 {name=p2 lab=COMP2}
 C {iopin.sym} -600 90 0 1 {name=p3 lab=GATE}
 C {iopin.sym} 600 60 0 0 {name=p4 lab=VOUT}
-C {iopin.sym} 600 90 0 0 {name=p5 lab=PGOOD}
 C {iopin.sym} 600 120 0 0 {name=p6 lab=ENB}
 C {gf180mcu_fd_pr/cap_mim_analog.sym} -200 60 3 0 {name=CC W=97.817u L=97.817u model=cap_mim_2f0_m4m5_noshield spiceprefix=X m=21}
 C {lab_pin.sym} -280 60 0 0 {name=lp1 lab=COMP2}

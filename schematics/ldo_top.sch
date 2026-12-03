@@ -181,8 +181,6 @@ N 2450 590 2400 590 {lab=GATE}
 C {lab_pin.sym} 2400 590 0 0 {name=lxgate lab=GATE}
 N 2750 560 2800 560 {lab=VOUT}
 C {lab_pin.sym} 2800 560 0 1 {name=lxvout lab=VOUT}
-N 2750 590 2800 590 {lab=PGOOD}
-C {lab_pin.sym} 2800 590 0 1 {name=lxpgood lab=PGOOD}
 N 2750 620 2800 620 {lab=ENB}
 C {lab_pin.sym} 2800 620 0 1 {name=lxenb lab=ENB}
 C {iopin.sym} 1120 -90 0 0 {name=p8 lab=LDENB}

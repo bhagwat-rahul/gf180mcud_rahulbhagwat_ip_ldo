@@ -1,55 +1,55 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796295301
-use cap_w97p817_l97p817_m21 cap_w97p817_l97p817_m21_0
-timestamp 0
-transform 1 0 10022 0 1 10962
-box -10022 -10962 132376 52148
-use cap_w70p713_l70p713_m2 cap_w70p713_l70p713_m2_1
-timestamp 0
-transform 1 0 153309 0 1 8251
-box -7311 -8251 22528 8751
-use arr_pfet_03v3_w50_l0p28_m10 arr_pfet_03v3_w50_l0p28_m10_2
-timestamp 0
-transform 1 0 179787 0 1 5964
-box -350 -5964 2062 5440
-use arr_pfet_03v3_w50_l0p28_m4 arr_pfet_03v3_w50_l0p28_m4_3
-timestamp 0
+timestamp 1796296534
+use arr_pfet_03v3_w50_l0p28_m4  arr_pfet_03v3_w50_l0p28_m4_3
+timestamp 1796295300
 transform 1 0 185799 0 1 5964
 box -350 -5964 958 5440
-use res_ppolyf_u_1k_w1_l496p878 res_ppolyf_u_1k_w1_l496p878_4
-timestamp 0
-transform 1 0 200631 0 1 436
-box -10274 -436 10274 1716
-use cap_w88p096_l88p096_m1 cap_w88p096_l88p096_m1_5
-timestamp 0
+use arr_pfet_03v3_w50_l0p28_m10  arr_pfet_03v3_w50_l0p28_m10_2
+timestamp 1796295300
+transform 1 0 179787 0 1 5964
+box -350 -5964 2062 5440
+use cap_w70p713_l70p713_m2  cap_w70p713_l70p713_m2_1
+timestamp 1796295300
+transform 1 0 153309 0 1 8251
+box -7311 -8251 22528 8751
+use cap_w88p096_l88p096_m1  cap_w88p096_l88p096_m1_5
+timestamp 1796295300
 transform 1 0 223555 0 1 9990
 box -9050 -9990 9344 10490
-use res_ppolyf_u_1k_w1_l496p878 res_ppolyf_u_1k_w1_l496p878_6
-timestamp 0
-transform 1 0 10274 0 1 67146
-box -10274 -436 10274 1716
-use cap_w92p498_l92p498_m1 cap_w92p498_l92p498_m1_7
-timestamp 0
+use cap_w92p498_l92p498_m1  cap_w92p498_l92p498_m1_7
+timestamp 1796295300
 transform 1 0 33638 0 1 77140
 box -9490 -10430 9784 10930
-use res_ppolyf_u_w5_l28p571 res_ppolyf_u_w5_l28p571_8
-timestamp 0
-transform 1 0 50121 0 1 67350
-box -3099 -640 3099 640
-use dev_nfet_03v3_w10_l0p5_m1 dev_nfet_03v3_w10_l0p5_m1_9
-timestamp 0
+use cap_w97p817_l97p817_m21  cap_w97p817_l97p817_m21_0
+timestamp 1796295300
+transform 1 0 10022 0 1 10962
+box -10022 -10962 132376 52148
+use dev_nfet_03v3_w10_l0p5_m1  dev_nfet_03v3_w10_l0p5_m1_9
+timestamp 1796295301
 transform 1 0 57345 0 1 68146
 box -525 -1436 525 1436
-use res_ppolyf_u_1k_w1_l124p594 res_ppolyf_u_1k_w1_l124p594_10
-timestamp 0
+use res_ppolyf_u_1k_w1_l124p594  res_ppolyf_u_1k_w1_l124p594_10
+timestamp 1796295301
 transform 1 0 68036 0 1 67146
 box -6566 -436 6566 756
-use res_ppolyf_u_1k_w1_l496p878 res_ppolyf_u_1k_w1_l496p878_11
-timestamp 0
+use res_ppolyf_u_1k_w1_l496p878  res_ppolyf_u_1k_w1_l496p878_4
+timestamp 1796295297
+transform 1 0 200631 0 1 436
+box -10274 -436 10274 1716
+use res_ppolyf_u_1k_w1_l496p878  res_ppolyf_u_1k_w1_l496p878_6
+timestamp 1796295297
+transform 1 0 10274 0 1 67146
+box -10274 -436 10274 1716
+use res_ppolyf_u_1k_w1_l496p878  res_ppolyf_u_1k_w1_l496p878_11
+timestamp 1796295297
 transform 1 0 88476 0 1 67146
 box -10274 -436 10274 1716
+use res_ppolyf_u_w5_l28p571  res_ppolyf_u_w5_l28p571_8
+timestamp 1796295300
+transform 1 0 50121 0 1 67350
+box -3099 -640 3099 640
 << labels >>
 flabel metal1 0 63510 142398 63910 0 FreeSans 700 0 0 0 XCC cap_mim_2f0_m4m5_noshield | COMP2 CCF
 flabel metal1 145998 17402 175837 17802 0 FreeSans 700 0 0 0 XCGF cap_mim_2f0_m4m5_noshield | GATE CGFF
@@ -73,9 +73,6 @@ flabel metal1 14400 90870 18000 91270 0 FreeSans 700 0 0 0 GATE
 port 3 nsew
 flabel metal1 19200 90870 22800 91270 0 FreeSans 700 0 0 0 VOUT
 port 4 nsew
-flabel metal1 24000 90870 27600 91270 0 FreeSans 700 0 0 0 PGOOD
+flabel metal1 24000 90870 27600 91270 0 FreeSans 700 0 0 0 ENB
 port 5 nsew
-flabel metal1 28800 90870 32400 91270 0 FreeSans 700 0 0 0 ENB
-port 6 nsew
-<< properties >>
 << end >>

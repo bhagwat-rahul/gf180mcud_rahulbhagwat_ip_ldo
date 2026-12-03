@@ -1,23 +1,23 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796295301
-use arr_pfet_03v3_w50_l0p28_m400 arr_pfet_03v3_w50_l0p28_m400_0
-timestamp 0
+timestamp 1796296534
+use arr_pfet_03v3_w50_l0p28_m400  arr_pfet_03v3_w50_l0p28_m400_0
+timestamp 1796295298
 transform 1 0 350 0 1 5964
 box -350 -5964 73822 5440
-use dev_pfet_03v3_w40_l0p5_m1 dev_pfet_03v3_w40_l0p5_m1_1
-timestamp 0
-transform 1 0 78297 0 1 4436
-box -525 -4436 525 4436
-use res_ppolyf_u_w10_l14p114 res_ppolyf_u_w10_l14p114_2
-timestamp 0
-transform 1 0 84075 0 1 1140
-box -1653 -1140 1653 1140
-use dev_nfet_03v3_w20_l0p5_m1 dev_nfet_03v3_w20_l0p5_m1_3
-timestamp 0
+use dev_nfet_03v3_w20_l0p5_m1  dev_nfet_03v3_w20_l0p5_m1_3
+timestamp 1796295299
 transform 1 0 89853 0 1 2436
 box -525 -2436 525 2436
+use dev_pfet_03v3_w40_l0p5_m1  dev_pfet_03v3_w40_l0p5_m1_1
+timestamp 1796295298
+transform 1 0 78297 0 1 4436
+box -525 -4436 525 4436
+use res_ppolyf_u_w10_l14p114  res_ppolyf_u_w10_l14p114_2
+timestamp 1796295298
+transform 1 0 84075 0 1 1140
+box -1653 -1140 1653 1140
 << labels >>
 flabel metal1 0 11804 74172 12204 0 FreeSans 700 0 0 0 XMPASS pfet_03v3 | VOUT GATE VIN VIN
 flabel metal1 77772 9272 81772 9672 0 FreeSans 700 0 0 0 XMPOFF pfet_03v3 | GATE EN VIN VIN
@@ -35,5 +35,4 @@ flabel metal1 19200 14204 22800 14604 0 FreeSans 700 0 0 0 GATE
 port 4 nsew
 flabel metal1 24000 14204 27600 14604 0 FreeSans 700 0 0 0 VOUT
 port 5 nsew
-<< properties >>
 << end >>

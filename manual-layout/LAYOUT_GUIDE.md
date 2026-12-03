@@ -230,7 +230,7 @@ Layout notes:
 ## 4. `ldo_startup.mag`
 
 Source: `ldo_startup` subckt. Pins: `VIN`, `VSS`, `COMP2`, `GATE`, `VOUT`,
-`PGOOD`, `ENB`. Items: 12. This is the soft-connect/compensation startup and
+`ENB`. Items: 12. This is the soft-connect/compensation startup and
 bleed network.
 
 | Device | Type / size | Terminals → nets |
@@ -247,10 +247,6 @@ bleed network.
 | `XMNBLD` | `nfet_03v3` W=10 µm L=0.5 µm | `D`=BLD, `G`=BLED, `S`=VSS, `B`=VSS |
 | `XRBLEDPD1` | `ppolyf_u_1k` W=1.0 µm L=124.594 µm | `+`=BLED, `-`=SWGCC, `B`=VSS |
 | `XRBLEDPD2` | `ppolyf_u_1k` W=1.0 µm L=496.878 µm | `+`=VSS, `-`=BLED, `B`=VSS |
-
-The `PGOOD` pin is in the symbol but no device terminal uses it in this
-subckt. Treat it as an unused pass-through unless the schematic is changed;
-do not invent a connection.
 
 Layout notes:
 
@@ -273,10 +269,6 @@ Layout notes:
 - `XRBLD`/`XMNBLD`/`XRBLEDPD1`/`XRBLEDPD2` form the bleed. `BLED` is a
   high-impedance internal node; route it short. The bleed current is small,
   so use m1/m2, not wide power metal.
-- `PGOOD` has no internal device. If the top-level connection is only for
-  symbol symmetry, mark it as a no-connect in LVS; otherwise fix the
-  schematic before wiring.
-
 ## 5. `ldo_pgood.mag`
 
 Source: `ldo_pgood` subckt. Pins: `VIN`, `VSS`, `PB`, `EN`, `ENB`, `VREF`,
@@ -449,7 +441,7 @@ top-level passives. It is the floorplan/routing cell, not a leaf.
 | `XPWR` | `ldo_power_stage` | VIN→VIN, VSS→VSS, EN→EN, ENB→ENB, GATE→GATE, VOUT→VOUT |
 | `XBIAS` | `ldo_bias` | VIN→VIN, VSS→VSS, IBIAS→IBIAS, EN→EN, STBY→STBY, GATE→GATE, ENB→ENB, PB→PB |
 | `XPG` | `ldo_pgood` | VIN→VIN, VSS→VSS, PB→PB, EN→EN, ENB→ENB, VREF→VREF, VFB→VFB, PGOOD→PGOOD |
-| `XCS` | `ldo_startup` | VIN→VIN, VSS→VSS, COMP2→COMP2, GATE→GATE, VOUT→VOUT, PGOOD→PGOOD, ENB→ENB |
+| `XCS` | `ldo_startup` | VIN→VIN, VSS→VSS, COMP2→COMP2, GATE→GATE, VOUT→VOUT, ENB→ENB |
 | `XLOAD` | `ldo_load` | VIN→VIN, VSS→VSS, VREF→VREF, LDENB→LDENB, PGOOD→PGOOD, STBY→STBY, VOUT→VOUT |
 
 Note: `XEA.VREF` is tied to `VREF_SS`, not the external `VREF`. This is the

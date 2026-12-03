@@ -9,9 +9,13 @@ Evidence: fresh full-PVT run in `.amp/in/review-fresh`, summarized in
 ## Decision
 
 **Schematic freeze accepted for layout handoff, with the explicit waivers
-below.** No schematic change was made in this review; the freeze baseline is
-commit `2dd0179`. Any later schematic edit is an ECO and must rerun the
-affected DC/AC/load-step/startup benches.
+below.** The freeze baseline is commit `2dd0179`, plus the 2026-12-03 ECO
+that removes the unused `PGOOD` pin from `ldo_startup` and its `XCS`
+connection in `ldo_top`. That ECO is connectivity-neutral: no startup device
+terminal used `PGOOD`; `PGOOD` remains the top-level net from `ldo_pgood` to
+`ldo_load` and the top pin. A quick nominal DC/AC/transient/startup run passes
+after the ECO. The full-PVT results in this bundle remain the pre-ECO
+electrical baseline; rerun the full matrix before tapeout.
 
 The implemented proposal gates pass: DC accuracy, STANDBY IQ, phase margin,
 dropout, startup/OFF, PGOOD/modes, and the full 270-case exact load-step matrix.
