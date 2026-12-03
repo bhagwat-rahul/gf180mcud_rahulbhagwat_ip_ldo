@@ -218,12 +218,12 @@ def resistor_cell(width_um, length_um, path, max_seg_um=100.0, ports=False):
         y = i * pitch
         c.rect('ppolyres', -hl, y - hw, hl, y + hw)
         for sign in (1, -1):
-            c.rect('polysilicon', min(sign * hl, sign * (hl + 0.60)), y - hw,
-                   max(sign * hl, sign * (hl + 0.60)), y + hw)
-            c.rect('polycontact', min(sign * (hl + 0.24), sign * (hl + 0.47)), y - 0.115,
-                   max(sign * (hl + 0.24), sign * (hl + 0.47)), y + 0.115)
-            c.rect('metal1', min(sign * (hl - 0.05), sign * (hl + 0.75)), y - hw - 0.15,
-                   max(sign * (hl - 0.05), sign * (hl + 0.75)), y + hw + 0.15)
+            c.rect('polysilicon', min(sign * hl, sign * (hl + 0.80)), y - hw,
+                   max(sign * hl, sign * (hl + 0.80)), y + hw)
+            c.rect('polycontact', min(sign * (hl + 0.30), sign * (hl + 0.53)), y - 0.115,
+                   max(sign * (hl + 0.30), sign * (hl + 0.53)), y + 0.115)
+            c.rect('metal1', min(sign * (hl - 0.05), sign * (hl + 0.95)), y - hw - 0.15,
+                   max(sign * (hl - 0.05), sign * (hl + 0.95)), y + hw + 0.15)
     for i in range(nseg - 1):
         side = -1 if i % 2 == 0 else 1
         c.rect('metal1', min(side * (hl + 0.60), side * (hl + 0.85)),
@@ -245,7 +245,7 @@ def hres_resistor_geometry(width_um, length_um, max_seg_um=100.0):
         raise ValueError('HRES length must be positive')
     nseg = max(1, int(math.ceil(length_um / max_seg_um)))
     seg = length_um / nseg
-    return nseg, seg, width_um / 2.0, seg / 2.0, width_um + 0.6
+    return nseg, seg, width_um / 2.0, seg / 2.0, width_um + 1.2
 
 
 def hres_resistor_terminals(width_um, length_um, max_seg_um=100.0):
@@ -422,13 +422,13 @@ def array_fet(model, w, l, n, name, ports=False):
     c.rect(diff, xl, -hw, xr, hw)
     for k in range(n + 1):
         x0 = (k - 1) * P + l + 0.32
-        c.rect(diffc, x0 - 0.11, -hw + 0.30, x0 + 0.11, hw - 0.30)
-        c.rect('metal1', x0 - 0.17, -hw - 0.02, x0 + 0.17, hw - 0.24)
+        c.rect(diffc, x0 - 0.115, -hw + 0.30, x0 + 0.115, hw - 0.30)
+        c.rect('metal1', x0 - 0.20, -hw - 0.02, x0 + 0.20, hw - 0.24)
         yend = -hw - (1.55 if k % 2 == 0 else 2.75)
         c.rect('metal1', x0 - 0.17, yend, x0 + 0.17, -hw + 0.05)
-        c.rect('metal1', x0 - 0.18, yend - 0.02, x0 + 0.18, yend + 0.34)
+        c.rect('metal1', x0 - 0.20, yend - 0.02, x0 + 0.20, yend + 0.34)
         c.rect('via1', x0 - 0.13, yend + 0.07, x0 + 0.13, yend + 0.27)
-        c.rect('metal2', x0 - 0.18, yend + 0.02, x0 + 0.18, yend + 0.32)
+        c.rect('metal2', x0 - 0.20, yend + 0.02, x0 + 0.20, yend + 0.32)
     for i in range(n):
         x0 = i * P
         c.rect(marker, x0, -hw, x0 + l, hw)
@@ -442,10 +442,10 @@ def array_fet(model, w, l, n, name, ports=False):
         x0 = (k - 1) * P + l + 0.32
         yvia = -hw - (1.55 if k % 2 == 0 else 2.75)
         ybus = ys if k % 2 == 0 else yd
-        c.rect('metal2', x0 - 0.18, min(ybus, yvia), x0 + 0.18,
+        c.rect('metal2', x0 - 0.19, min(ybus, yvia) - 0.04, x0 + 0.19,
                max(ybus, yvia) + 0.32)
-        c.rect('via2', x0 - 0.15, ybus - 0.02, x0 + 0.15, ybus + 0.28)
-        c.rect('metal3', x0 - 0.18, ybus, x0 + 0.18, ybus + 0.36)
+        c.rect('via2', x0 - 0.15, ybus + 0.02, x0 + 0.15, ybus + 0.28)
+        c.rect('metal3', x0 - 0.19, ybus, x0 + 0.19, ybus + 0.36)
     c.rect('metal3', xl - 0.4, ys, xr + 0.4, ys + 0.5)
     c.rect('metal3', xl - 0.4, yd, xr + 0.4, yd + 0.5)
     c.rect('via1', xl - 0.13, hw + 0.77, xl + 0.13, hw + 0.97)
@@ -501,12 +501,13 @@ gencell gf180mcu::cap_mim_2p0fF C1 w {s} l {s} nx 1 ny 1''',
 
 
 def cap_bank(name, s, count, nx):
-    """Count tiles in nx columns; route each tile's TOP/BOT pads separately.
+    """Array MIM tiles with the PDK 2-terminal strap pattern.
 
-    The PDK MIM gencell puts both m5 pads at x = s/2 + 0.67 um, one at
-    y = +(s/2 + 0.32) and one at y = -(s/2 + 0.32).  Route the top pads to
-    the left and the bottom pads to the right so the two vertical trunks
-    never cross, then join each group on its own m5 bus.
+    Top plate: wide m5 strap down each column centre, directly over the
+    tile's mimcapcontact interior (no via4).  Bottom plate: wide m5 strap
+    over each column's right-side via4 pad.  The straps are laterally
+    offset so they never short.  Strap/bus widths are chosen for the
+    compensation-capacitor transient current, not the 100 mA load path.
     """
     t = tile(s)
     p = s + 2.4 + GAP + PAD
@@ -516,42 +517,25 @@ def cap_bank(name, s, count, nx):
     pad_y = s / 2.0 + 0.32
     top_y = y_hi + pad_y + 3.0
     bot_y = -pad_y - 3.0
+    strap = 0.75            # 1.5 um m5 strap
+    bus = 1.5               # 3.0 um m5 bus
     c = Canvas(library_dir=str(LAYOUT))
     for idx in range(count):
         j, i = divmod(idx, nx)
         c.flatten(t, i * p, j * p)
-    top_xs, bot_xs = [], []
     for i in range(nx):
-        top_x = i * p + pad_x - 1.2
-        bot_x = i * p + pad_x + 1.2
-        top_xs.append(top_x)
-        bot_xs.append(bot_x)
-        for j in range(ny):
-            idx = j * nx + i
-            if idx >= count:
-                break
-            px = i * p + pad_x
-            ty = j * p + pad_y
-            by = j * p - pad_y
-            # top pad -> left trunk -> top bus
-            c.rect('metal5', px - 0.30, ty - 0.25, px + 0.30, ty + 0.25)
-            c.rect('metal5', top_x - 0.30, ty - 0.25, px + 0.30, ty + 0.25)
-            c.rect('metal5', top_x - 0.30, ty, top_x + 0.30, top_y)
-            # bottom pad -> right trunk -> bottom bus
-            c.rect('metal5', px - 0.30, by - 0.25, px + 0.30, by + 0.25)
-            c.rect('metal5', px - 0.30, by - 0.25, bot_x + 0.30, by + 0.25)
-            c.rect('metal5', bot_x - 0.30, bot_y, bot_x + 0.30, by)
-    c.rect('metal5', min(top_xs) - 0.4, top_y - 0.3,
-           max(top_xs) + 0.4, top_y + 0.3)
-    c.rect('metal5', min(bot_xs) - 0.4, bot_y - 0.3,
-           max(bot_xs) + 0.4, bot_y + 0.3)
+        c.rect('metal5', i * p - strap, -s / 2.0, i * p + strap, top_y)
+        bx = i * p + pad_x
+        c.rect('metal5', bx - strap, bot_y, bx + strap, y_hi + pad_y)
+    c.rect('metal5', -bus, top_y - bus, (nx - 1) * p + bus, top_y + bus)
+    c.rect('metal5', -bus, bot_y - bus, (nx - 1) * p + pad_x + bus,
+           bot_y + bus)
     tag = name.replace('cap_bank_', '').upper()
-    c.label('metal5', min(top_xs) - 0.2, top_y + 0.8,
-            min(top_xs) + 0.2, top_y + 1.2, tag + '_TOP',
-            port=tag + '_TOP')
-    c.label('metal5', max(bot_xs) - 0.2, bot_y - 1.2,
-            max(bot_xs) + 0.2, bot_y - 0.8, tag + '_BOT',
-            port=tag + '_BOT')
+    c.label('metal5', -bus + 0.2, top_y - 0.2, -bus + 0.6, top_y + 0.2,
+            tag + '_TOP', port=tag + '_TOP')
+    c.label('metal5', (nx - 1) * p + pad_x - 0.2, bot_y - 0.2,
+            (nx - 1) * p + pad_x + 0.2, bot_y + 0.2,
+            tag + '_BOT', port=tag + '_BOT')
     c.write(str(LAYOUT / f'{name}.mag'))
     print(f'  CAP {name} {count} x {s:g} um')
 

@@ -5317,7 +5317,7 @@ box 0 -5 118531 174774
 use slot17_wrapper  slot17_wrapper_0
 timestamp 1795032415
 transform 1 0 0 0 1 0
-box 0 0 127425 41271
+box 0 0 127425 41270
 << labels >>
 flabel comment 40200 6500 84800 7300 0 FreeSans 350 0 0 0 ldo_power_stage
 flabel comment 40200 1200 84800 2000 0 FreeSans 350 0 0 0 450 x 65 um target, 21.7k um2 core

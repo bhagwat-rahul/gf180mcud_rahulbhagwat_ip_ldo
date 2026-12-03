@@ -1,0 +1,36 @@
+
+Circuit 1 cell cap_mim_2f0_m4m5_noshield and Circuit 2 cell cap_mim_2f0_m4m5_noshield are black boxes.
+Warning: Equate pins:  cell cap_mim_2f0_m4m5_noshield is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_mim_2f0_m4m5_noshield is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_mim_2f0_m4m5_noshield       |Circuit 2: cap_mim_2f0_m4m5_noshield       
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_mim_2f0_m4m5_noshield and cap_mim_2f0_m4m5_noshield are equivalent.
+
+Class cap_w97p817_l97p817_m21 (0):  Merged 20 parallel devices.
+Class cap_w97p817_l97p817_m21 (1):  Merged 20 parallel devices.
+Subcircuit summary:
+Circuit 1: cap_w97p817_l97p817_m21         |Circuit 2: cap_w97p817_l97p817_m21         
+-------------------------------------------|-------------------------------------------
+cap_mim_2f0_m4m5_noshield (21->1)          |cap_mim_2f0_m4m5_noshield (21->1)          
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 2                          |Number of nets: 2                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: cap_w97p817_l97p817_m21         |Circuit 2: cap_w97p817_l97p817_m21         
+-------------------------------------------|-------------------------------------------
+CAP_W97P817_L97P817_M21_TOP                |CAP_W97P817_L97P817_M21_TOP                
+CAP_W97P817_L97P817_M21_BOT                |CAP_W97P817_L97P817_M21_BOT                
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_w97p817_l97p817_m21 and cap_w97p817_l97p817_m21 are equivalent.
+
+Final result: Circuits match uniquely.
+.

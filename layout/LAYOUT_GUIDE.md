@@ -590,6 +590,13 @@ The port names are `<CELL>_TOP` and `<CELL>_BOT` (for example
 The `mim_tile_*` files are reference tiles, not instantiated in the current
 manual hierarchy. They can be ignored unless you are rebuilding a cap bank.
 
+Cap banks use the PDK two-terminal strap: a wide m5 strap down each tile
+column centre directly over `mimcapcontact` for the top plate, and a wide
+m5 strap over the right-side via4 pad for the bottom plate. The two straps
+are laterally offset, and the top/bottom straps join separate m5 buses. The
+generator uses 1.5 um straps and 3.0 um buses; `generated_cap.mag` is the
+402 pF reference cell.
+
 ### Resistors
 
 PRES (`ppolyf_u`) cells have `P`/`N` ports only; their pwell is the process
