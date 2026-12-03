@@ -30,8 +30,13 @@ and `slot17_wrapper.mag` are regenerated. The folder contains the 65
 
 **Start Magic from `layout/`.** Magic reads the system rc, then
 `~/.magicrc`, then `./.magicrc`. The container's `~/.magicrc` sources the
-GF180 PDK rc; `layout/.magicrc` re-sources it so a GUI save-all writes on
-the 5 nm grid with no manual step.
+GF180 PDK rc; `layout/.magicrc` re-sources it and sets the 5 nm grid.
+
+**Always make `ldo_top` the edit cell before saving.** Saving from
+`ldo_bias` (1:5) or `ldo_load` (1:10) makes Magic normalize their child
+leaves to the block's coarser file scale, which rounds 5 nm contacts and
+vias. `source scripts/save_all.tcl` loads the top first, then writes all
+cells at 5 nm.
 
 Fallbacks if you launched from elsewhere:
 

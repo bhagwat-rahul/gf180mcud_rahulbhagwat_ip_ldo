@@ -24,12 +24,12 @@ cells without disturbing placement or wiring, use `--out` with a scratch
 directory. The layout folder contains 65 `.mag` files plus the hidden
 `.magicrc` startup; these docs are in `docs/layout/`.
 
-**Save on the 5 nm grid:** start Magic from `layout/`; it reads
-`layout/.magicrc`, which re-sources the GF180 PDK startup, so the GUI
-save-all is 5 nm. Fallbacks: `source scripts/save_all.tcl` in a live
-console, or `scripts/save_layout.sh` for a batch save. Never use a default
-50 nm Magic "save all". The PDK design grid is 5 nm; a 50 nm save rounds
-0.28 µm gates and 0.23 µm contacts.
+**Save on the 5 nm grid, from `ldo_top`:** start Magic from `layout/`
+(its `.magicrc` sets 5 nm), and make `ldo_top` the edit cell before
+saving. Never save-all from `ldo_bias` (1:5) or `ldo_load` (1:10): those
+block saves normalize their child leaves to the block's coarser scale and
+round 5 nm contacts/vias. Use `source scripts/save_all.tcl` (it loads the
+top first) or `scripts/save_layout.sh` for a batch save.
 
 The blocks are inventory rows, not placed circuits. Every block label is a
 text label; the block pins are Magic ports. The generated leaves now carry
