@@ -1,11 +1,9 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796303129
+timestamp 1796308332
 << nwell >>
-rect -90 610 90 836
 rect -450 -610 450 610
-rect -90 -836 90 -610
 << pmos >>
 rect -200 -400 200 400
 << pdiff >>
@@ -21,64 +19,53 @@ rect 200 -400 288 -387
 rect -275 -387 -229 387
 rect 229 -387 275 387
 << nsubdiff >>
-rect -426 514 -240 586
+rect -426 514 426 586
 rect -426 470 -354 514
 rect -426 -470 -413 470
 rect -367 -470 -354 470
-rect 240 514 426 586
 rect 354 470 426 514
 rect -426 -514 -354 -470
 rect 354 -470 367 470
 rect 413 -470 426 470
 rect 354 -514 426 -470
-rect -426 -586 -240 -514
-rect 240 -586 426 -514
+rect -426 -586 426 -514
 << nsubdiffcont >>
 rect -413 -470 -367 470
 rect 367 -470 413 470
 << polysilicon >>
-rect -56 762 56 810
-rect -56 710 -26 762
-rect 26 710 56 762
-rect -56 670 56 710
-rect -200 400 200 670
-rect -200 -492 200 -400
+rect -200 479 200 492
+rect -200 433 -187 479
+rect 187 433 200 479
+rect -200 400 200 433
+rect -200 -433 200 -400
+rect -200 -479 -187 -433
+rect 187 -479 200 -433
+rect -200 -492 200 -479
 << polycontact >>
-rect -26 710 26 762
+rect -187 433 187 479
+rect -187 -479 187 -433
 << metal1 >>
-rect -56 762 56 778
-rect -56 710 -26 762
-rect 26 710 56 762
-rect -56 694 56 710
-rect -675 552 -229 604
-rect -431 470 -349 488
-rect -431 -400 -413 470
-rect -533 -470 -413 -400
-rect -367 -470 -349 470
-rect -275 387 -229 552
-rect -275 -420 -229 -387
-rect 229 552 675 604
-rect 229 387 275 552
-rect 229 -420 275 -387
-rect 349 470 431 488
-rect -533 -488 -349 -470
-rect 349 -470 367 470
-rect 413 -470 431 470
-rect 349 -488 431 -470
-<< via1 >>
-rect -26 710 26 762
-<< metal2 >>
-rect -52 762 52 784
-rect -52 710 -26 762
-rect 26 710 52 762
-rect -52 700 52 710
+rect -413 527 413 573
+rect -413 470 -367 527
+rect -198 433 -187 479
+rect 187 433 198 479
+rect 367 470 413 527
+rect -275 387 -229 398
+rect -275 -398 -229 -387
+rect 229 387 275 398
+rect 229 -398 275 -387
+rect -413 -527 -367 -470
+rect -198 -479 -187 -433
+rect 187 -479 198 -433
+rect 367 -527 413 -470
+rect -413 -573 413 -527
 << labels >>
-flabel metal2 -52 700 52 784 0 FreeSans 700 0 0 0 G
+flabel metal1 -332 352 -172 432 0 FreeSans 700 0 0 0 S
 port 0 nsew
-flabel metal1 -360 552 -200 604 0 FreeSans 700 0 0 0 S
+flabel metal1 172 352 332 432 0 FreeSans 700 0 0 0 D
 port 1 nsew
-flabel metal1 200 552 360 604 0 FreeSans 700 0 0 0 D
+flabel metal1 -16 440 16 472 0 FreeSans 700 0 0 0 G
 port 2 nsew
-flabel metal1 -513 -478 -363 -410 0 FreeSans 700 0 0 0 B
+flabel metal1 -289 536 -124 564 0 FreeSans 700 0 0 0 B
 port 3 nsew
 << end >>

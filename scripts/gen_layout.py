@@ -339,63 +339,148 @@ def _strip(canvas, layer):
     canvas.rects[layer] = []
 
 
+def _rect_center(r):
+    return ((r[0] + r[2]) / 2.0, (r[1] + r[3]) / 2.0)
+
+
+def _extend_well(rects, dy):
+    for i, r in enumerate(rects):
+        rects[i] = (r[0], r[1] - dy, r[2], r[3] + dy)
+
+
+def _raise_guard(rects, dy):
+    """Move the top/bottom guard rails outward by dy, keeping the ring closed."""
+    if not rects:
+        return
+    top = max(r[3] for r in rects)
+    bot = min(r[1] for r in rects)
+    for i, r in enumerate(rects):
+        if r[3] == top:
+            rects[i] = (r[0], r[1] + dy, r[2], r[3] + dy)
+    for i, r in enumerate(rects):
+        if top - 120 < r[3] < top and (r[0] < -100 or r[2] > 100):
+            rects[i] = (r[0], r[1], r[2], r[3] + dy)
+    for i, r in enumerate(rects):
+        if r[1] == bot:
+            rects[i] = (r[0], r[1] - dy, r[2], r[3] - dy)
+    for i, r in enumerate(rects):
+        if bot < r[1] < bot + 120 and (r[0] < -100 or r[2] > 100):
+            rects[i] = (r[0], r[1] - dy, r[2], r[3])
+
+
+def _vertical_sd(rects):
+    return [r for r in rects
+            if 7 <= (r[2] - r[0]) <= 15 and 35 <= (r[3] - r[1]) <= 60
+            and abs((r[1] + r[3]) / 2.0) < 50
+            and abs((r[0] + r[2]) / 2.0) > 40]
+
+
 def transistor_cell(model, w, l, name, workdir, gencell_proc, ports=False):
+    """Use the PDK gencell, add ports, and fix the L=0.5 gate-pad area."""
     gen = gencell(workdir, f'''load tgen
-box 0 0 200000 200000
+box 0 0 400000 400000
 gencell {gencell_proc} T1 w {w} l {l} nf 1''',
                   f'{model}_*.mag')
-    cell = Canvas(library_dir=str(LAYOUT))
-    layers, uses, _ = parse_mag(gen)
+    layers, _, _ = parse_mag(gen)
+    c = Canvas(library_dir=str(LAYOUT))
     for layer, rects in layers.items():
-        cell.rects.setdefault(layer, []).extend(rects)
-    for layer in ('metal1', 'polysilicon', 'polycontact'):
-        _strip(cell, layer)
-    inv = 1 / 200.0
-    def um(rect):
-        return tuple(v * inv for v in rect)
-    hl, chw = l / 2.0, w / 2.0
+        c.rects.setdefault(layer, []).extend(rects)
+    metal1 = c.rects.get('metal1', [])
     pfet = model.startswith('pfet')
-    well = 'nwell' if pfet else 'pwell'
-    ringd = 'nsubdiff' if pfet else 'psubdiff'
-    ringc = 'nsubdiffcont' if pfet else 'psubdiffcont'
-    sdc = 'pdiffc' if pfet else 'ndiffc'
-    land_b, land_t = chw + 1.30, chw + 2.05
-    cell.rect(well, -0.45, chw, 0.45, land_t + 0.13)
-    cell.rect(well, -0.45, -land_t - 0.13, 0.45, -chw)
-    notch = hl + 0.20
-    for rect in list(cell.rects.get(ringd, [])):
-        X0, Y0, X1, Y1 = um(rect)
-        if X0 < -notch and X1 > notch and (Y0 > chw - 0.1 or Y1 < -chw + 0.1):
-            cell.rects[ringd].remove(rect)
-            cell.rect(ringd, X0, Y0, -notch, Y1)
-            cell.rect(ringd, notch, Y0, X1, Y1)
-    cell.rect('polysilicon', -hl, -chw - 0.46, hl, land_b + 0.05)
-    cell.rect('polysilicon', -0.28, land_b, 0.28, land_t)
-    cell.rect('polycontact', -0.13, land_b + 0.25, 0.13, land_b + 0.51)
-    cell.rect('metal1', -0.28, land_b + 0.17, 0.28, land_b + 0.59)
-    cell.rect('via1', -0.13, land_b + 0.25, 0.13, land_b + 0.51)
-    cell.rect('metal2', -0.26, land_b + 0.20, 0.26, land_b + 0.62)
-    for rect in cell.rects.get(sdc, []):
-        bx0, by0, bx1, by1 = um(rect)
-        cell.rect('metal1', bx0, -chw - 0.10, bx1, chw + 0.76)
-        if bx0 >= 0:
-            cell.rect('metal1', bx0, chw + 0.76, bx1 + 2.0, chw + 1.02)
-        else:
-            cell.rect('metal1', bx0 - 2.0, chw + 0.76, bx1, chw + 1.02)
-    taps = sorted((um(r) for r in cell.rects.get(ringc, [])), key=lambda r: r[0])
-    for tx0, ty0, tx1, ty1 in taps:
-        cell.rect('metal1', tx0 - 0.09, ty0 - 0.09, tx1 + 0.09, ty1 + 0.09)
-    tx0, ty0, tx1, ty1 = taps[0]
-    cell.rect('metal1', tx0 - 0.60, ty0 - 0.09, tx1 + 0.09, ty0 + 0.35)
-    if ports:
-        cell.label('metal2', -0.26, land_b + 0.20, 0.26, land_b + 0.62, 'G', port='G')
-        cell.label('metal1', -1.8, chw + 0.76, -1.0, chw + 1.02, 'S', port='S')
-        cell.label('metal1', 1.0, chw + 0.76, 1.8, chw + 1.02, 'D', port='D')
-        cell.label('metal1', tx0 - 0.50, ty0 - 0.04, tx1 + 0.02, ty0 + 0.30,
-                   'B', port='B')
-    cell.write(str(LAYOUT / f'{name}.mag'))
-    print(f'  MOS {name} {model} w={w} l={l}')
 
+    # L=0.5 gencells have a gate pad just below the M1.3 minimum area.
+    # Grow the guard ring by 0.4um on both sides and add a gate landing
+    # bus; this keeps the pad inside the cell and connects to the gate.
+    if l <= 0.5 + 1e-9:
+        gate_pads = [r for r in metal1
+                     if 7 <= (r[2] - r[0]) <= 18 and 35 <= (r[3] - r[1]) <= 65]
+        tops = [r for r in gate_pads if (r[1] + r[3]) / 2.0 > 0]
+        bots = [r for r in gate_pads if (r[1] + r[3]) / 2.0 < 0]
+        sdc_v = _vertical_sd(metal1)
+        bus_half = 60 if sdc_v else 100
+        dy = 80
+        for layer in ('pwell', 'nwell'):
+            if layer in c.rects:
+                _extend_well(c.rects[layer], dy)
+        for layer in ('psubdiff', 'nsubdiff', 'psubdiffcont',
+                      'nsubdiffcont', 'metal1'):
+            if layer in c.rects:
+                _raise_guard(c.rects[layer], dy)
+        if tops:
+            pad_top = max(r[3] for r in tops)
+            guard_bot = min(r[1] for r in c.rects['metal1']
+                            if r[1] > pad_top and (r[2] - r[0]) > 400)
+            bus_bot, bus_top = pad_top - 30, guard_bot - 48
+            if bus_top - bus_bot >= 46:
+                c.rects['metal1'].append((-bus_half, bus_bot, bus_half, bus_top))
+        if bots:
+            pad_bot = min(r[1] for r in bots)
+            guard_top = max(r[3] for r in c.rects['metal1']
+                            if r[3] < pad_bot and (r[2] - r[0]) > 400)
+            bus_bot, bus_top = guard_top + 48, pad_bot + 30
+            if bus_top - bus_bot >= 46:
+                c.rects['metal1'].append((-bus_half, bus_bot, bus_half, bus_top))
+        if sdc_v and tops:
+            gate_bottom = min(r[1] for r in tops)
+            rails = [r for r in c.rects['metal1']
+                     if (r[3] - r[1]) > 100 and (r[0] > 100 or r[2] < -100)]
+            if rails:
+                guard_r = min(r[0] for r in rails if r[0] > 0)
+                guard_l = max(r[2] for r in rails if r[2] < 0)
+                right = [r for r in sdc_v if (r[0] + r[2]) / 2.0 > 0]
+                left = [r for r in sdc_v if (r[0] + r[2]) / 2.0 < 0]
+                if right:
+                    attach = max(r[0] for r in right)
+                    y0 = min(r[1] for r in right)
+                    x1 = guard_r - 46
+                    if x1 - attach >= 46:
+                        c.rects['metal1'].append((attach, y0, x1, gate_bottom))
+                if left:
+                    attach = min(r[2] for r in left)
+                    y0 = min(r[1] for r in left)
+                    x0 = guard_l + 46
+                    if attach - x0 >= 46:
+                        c.rects['metal1'].append((x0, y0, attach, gate_bottom))
+
+    if ports:
+        sdc = [r for r in metal1
+               if 35 <= (r[2] - r[0]) <= 60 and 7 <= (r[3] - r[1]) <= 15]
+        sdc_v = _vertical_sd(metal1)
+        if sdc_v:
+            left = min([r for r in sdc_v if (r[0] + r[2]) / 2.0 < 0],
+                       key=lambda r: r[0])
+            right = max([r for r in sdc_v if (r[0] + r[2]) / 2.0 > 0],
+                        key=lambda r: r[2])
+            for tag, r in (('S', left), ('D', right)):
+                c.label('metal1', (r[0] + 1) / 200.0, (r[1] + 1) / 200.0,
+                        (r[2] - 1) / 200.0, (r[3] - 1) / 200.0, tag, port=tag)
+        top = [r for r in sdc if (r[1] + r[3]) / 2.0 > 0]
+        if len(top) >= 2:
+            left = min(top, key=lambda r: r[0])
+            right = max(top, key=lambda r: r[0])
+            for tag, r in (('S', left), ('D', right)):
+                x, y = _rect_center(r)
+                c.label('metal1', x / 200.0 - 0.4, y / 200.0 - 0.2,
+                        x / 200.0 + 0.4, y / 200.0 + 0.2, tag, port=tag)
+        gate_pads = [r for r in metal1
+                     if 7 <= (r[2] - r[0]) <= 18 and 35 <= (r[3] - r[1]) <= 65]
+        top_gate = [r for r in gate_pads if (r[1] + r[3]) / 2.0 > 0]
+        if top_gate:
+            r = min(top_gate, key=lambda r: r[0])
+            y = (r[1] + r[3]) / 2.0 / 200.0
+            c.label('metal1', -0.08, y - 0.08, 0.08, y + 0.08, 'G', port='G')
+        bulk = [r for r in metal1
+                if (r[2] - r[0]) > 400 and (r[1] + r[3]) / 2.0 > 0]
+        if bulk:
+            r = min(bulk, key=lambda r: r[1])
+            x0 = r[0] + 0.15 * (r[2] - r[0])
+            x1 = r[0] + 0.35 * (r[2] - r[0])
+            y0 = r[1] + 0.20 * (r[3] - r[1])
+            y1 = r[1] + 0.80 * (r[3] - r[1])
+            c.label('metal1', x0 / 200.0, y0 / 200.0,
+                    x1 / 200.0, y1 / 200.0, 'B', port='B')
+    c.write(str(LAYOUT / f'{name}.mag'))
+    print(f'  MOS {name} {model} w={w} l={l}')
 
 def array_fet(model, w, l, n, name, ports=False):
     pfet = model.startswith('pfet')

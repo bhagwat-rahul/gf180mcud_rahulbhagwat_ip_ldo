@@ -1,34 +1,35 @@
 magic
 tech gf180mcuD
-timestamp 1796303127
+magscale 1 10
+timestamp 1796307317
 << pwell >>
-rect -249 -214 249 214
+rect -2493 -2140 2493 2140
 << polysilicon >>
-rect -241 2 -225 200
-rect -241 -2 -235 2
-rect -231 -2 -225 2
-rect -241 -200 -225 -2
-rect 225 2 241 200
-rect 225 -2 231 2
-rect 235 -2 241 2
-rect 225 -200 241 -2
+rect -2411 23 -2251 2000
+rect -2411 -23 -2357 23
+rect -2311 -23 -2251 23
+rect -2411 -2000 -2251 -23
+rect 2251 23 2411 2000
+rect 2251 -23 2311 23
+rect 2357 -23 2411 23
+rect 2251 -2000 2411 -23
 << polycontact >>
-rect -235 -2 -231 2
-rect 231 -2 235 2
+rect -2357 -23 -2311 23
+rect 2311 -23 2357 23
 << ppolyres >>
-rect -225 -200 225 200
+rect -2251 -2000 2251 2000
 << metal1 >>
-rect -244 2 -224 203
-rect -244 -2 -235 2
-rect -231 -2 -224 2
-rect -244 -203 -224 -2
-rect 224 2 244 203
-rect 224 -2 231 2
-rect 235 -2 244 2
-rect 224 -203 244 -2
+rect -2441 23 -2241 2030
+rect -2441 -23 -2357 23
+rect -2311 -23 -2241 23
+rect -2441 -2030 -2241 -23
+rect 2241 23 2441 2030
+rect 2241 -23 2311 23
+rect 2357 -23 2441 23
+rect 2241 -2030 2441 -23
 << labels >>
-flabel metal1 225 -4 241 4 0 FreeSans 70 0 0 0 P
+flabel metal1 2251 -40 2411 40 0 FreeSans 700 0 0 0 P
 port 0 nsew
-flabel metal1 -241 -4 -225 4 0 FreeSans 70 0 0 0 N
+flabel metal1 -2411 -40 -2251 40 0 FreeSans 700 0 0 0 N
 port 1 nsew
 << end >>

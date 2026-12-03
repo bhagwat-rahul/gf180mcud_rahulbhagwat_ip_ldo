@@ -1,121 +1,121 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796303132
+timestamp 1796307321
 << checkpaint >>
-rect -2000 322865 174422 346893
+rect -2000 322865 168572 346893
 rect -2000 229458 234599 322865
-rect -2000 219618 3150 219858
-rect 26898 219618 42516 229458
-rect -2000 212986 42516 219618
-rect -2000 39750 131006 53950
-rect 175924 43046 184124 213386
-rect 201024 48086 209224 76578
-rect 227656 48086 238962 56958
-rect 175924 42390 192838 43046
-rect 151792 40958 192838 42390
-rect 201024 40958 238962 48086
-rect 151792 39750 238962 40958
-rect -2000 32678 238962 39750
-rect -2000 26542 95328 32678
-rect -2000 21270 133392 26542
-rect -2000 -2000 215202 21270
+rect 22148 219618 37766 229458
+rect -2000 212986 37766 219618
+rect -2000 39750 126056 53950
+rect 170524 43046 178724 213386
+rect 195624 48086 203824 76578
+rect 222256 48086 233562 56958
+rect 170524 42390 187438 43046
+rect 146392 40958 187438 42390
+rect 195624 40958 233562 48086
+rect 146392 39750 233562 40958
+rect -2000 39098 233562 39750
+rect -2000 32678 237862 39098
+rect -2000 26090 94878 32678
+rect -2000 21270 132278 26090
+rect -2000 -2000 211602 21270
 use arr_pfet_03v3_w50_l0p5_m16  arr_pfet_03v3_w50_l0p5_m16_11
-timestamp 1796303127
-transform 1 0 211174 0 1 40646
+timestamp 1796307317
+transform 1 0 205774 0 1 40646
 box -350 -5968 3870 5440
 use arr_pfet_03v3_w50_l0p5_m30  arr_pfet_03v3_w50_l0p5_m30_12
-timestamp 1796303127
-transform 1 0 218994 0 1 40646
+timestamp 1796307317
+transform 1 0 213594 0 1 40646
 box -350 -5968 7062 5440
 use cap_w22p199_l22p199_m1  cap_w22p199_l22p199_m1_8
-timestamp 1796303127
-transform 1 0 188184 0 1 37862
+timestamp 1796307317
+transform 1 0 182784 0 1 37862
 box -2460 -3184 2654 3184
 use cap_w54p72_l54p72_m1  cap_w54p72_l54p72_m1_16
-timestamp 1796303127
-transform 1 0 34610 0 1 221422
+timestamp 1796307317
+transform 1 0 29860 0 1 221422
 box -5712 -6436 5906 6436
 use dev_pfet_03v3_w10_l1_m1  dev_pfet_03v3_w10_l1_m1_14
-timestamp 1796303127
-transform 1 0 575 0 1 216422
-box -575 -1436 575 1436
+timestamp 1796307317
+transform 1 0 235512 0 1 35888
+box -350 -1210 350 1210
 use ldo_bias  ldo_bias_3
-timestamp 1796303132
-transform 1 0 93978 0 1 19670
-box 0 0 37414 4872
+timestamp 1796307321
+transform 1 0 93078 0 1 19670
+box 0 0 37200 4420
 use ldo_error_amp  ldo_error_amp_1
-timestamp 1796303132
-transform 1 0 47214 0 1 0
-box 0 0 165988 19270
+timestamp 1796307321
+transform 1 0 46764 0 1 0
+box 0 0 162838 19270
 use ldo_load  ldo_load_18
-timestamp 1796303132
+timestamp 1796307321
 transform 1 0 0 0 1 321265
-box 0 0 172422 23628
+box 0 0 166572 23628
 use ldo_pgood  ldo_pgood_4
-timestamp 1796303132
+timestamp 1796307321
 transform 1 0 0 0 1 34678
-box 0 0 129006 17272
+box 0 0 124056 17272
 use ldo_power_stage  ldo_power_stage_2
-timestamp 1796303132
+timestamp 1796307321
 transform 1 0 0 0 1 19670
-box 0 0 93328 14608
+box 0 0 92878 14608
 use ldo_softstart  ldo_softstart_0
-timestamp 1796303132
+timestamp 1796307321
 transform 1 0 0 0 1 0
 box 0 0 46564 19270
 use ldo_startup  ldo_startup_17
-timestamp 1796303132
+timestamp 1796307321
 transform 1 0 0 0 1 231458
 box 0 0 232599 89407
 use res_nplus_u_w0p5_l179p5  res_nplus_u_w0p5_l179p5_10
-timestamp 1796303127
-transform 1 0 205124 0 1 54628
+timestamp 1796307317
+transform 1 0 199724 0 1 54628
 box -286 -18262 286 18262
 use res_pplus_u_w0p5_l863p541  res_pplus_u_w0p5_l863p541_7
-timestamp 1796303127
-transform 1 0 180024 0 1 123032
+timestamp 1796307316
+transform 1 0 174624 0 1 123032
 box -286 -86666 286 86666
 use res_ppolyf_u_1k_w1_l496p878  res_ppolyf_u_1k_w1_l496p878_15
-timestamp 1796303127
-transform 1 0 15024 0 1 215422
+timestamp 1796307317
+transform 1 0 10274 0 1 215422
 box -10274 -436 10274 2196
 use res_ppolyf_u_1k_w1_l595p923  res_ppolyf_u_1k_w1_l595p923_5
-timestamp 1796303126
-transform 1 0 139924 0 1 35114
+timestamp 1796307316
+transform 1 0 134524 0 1 35114
 box -10268 -436 10268 2636
 use res_ppolyf_u_1k_w1_l1191p6  res_ppolyf_u_1k_w1_l1191p6_6
-timestamp 1796303126
-transform 1 0 164058 0 1 35114
+timestamp 1796307316
+transform 1 0 158658 0 1 35114
 box -10266 -436 10266 5276
 use res_ppolyf_u_w20_l22p514  res_ppolyf_u_w20_l22p514_9
-timestamp 1796303127
-transform 1 0 196931 0 1 36818
+timestamp 1796307317
+transform 1 0 191531 0 1 36818
 box -2493 -2140 2493 2140
 use res_ppolyf_u_w100_l34p114  res_ppolyf_u_w100_l34p114_13
-timestamp 1796303127
-transform 1 0 233309 0 1 44818
+timestamp 1796307317
+transform 1 0 227909 0 1 44818
 box -3653 -10140 3653 10140
 << labels >>
-flabel metal1 0 16470 43614 16870 0 FreeSans 700 0 0 0 XSS ldo_softstart | VSS ENB VREF VREF_SS
-flabel metal1 47214 16470 213202 16870 0 FreeSans 700 0 0 0 XEA ldo_error_amp | VIN VSS PB ENB STBY VREF_SS VFB GATE
-flabel metal1 0 31478 90378 31878 0 FreeSans 700 0 0 0 XPWR ldo_power_stage | VIN VSS EN ENB GATE VOUT
-flabel metal1 93978 21742 128442 22142 0 FreeSans 700 0 0 0 XBIAS ldo_bias | VIN VSS IBIAS EN STBY GATE ENB PB
-flabel metal1 0 49150 126056 49550 0 FreeSans 700 0 0 0 XPG ldo_pgood | VIN VSS PB EN ENB VREF VFB PGOOD
-flabel metal1 129656 38150 150192 38550 0 FreeSans 700 0 0 0 XRTOP ppolyf_u_1k | VFB VOUT VSS
-flabel metal1 153792 40790 174324 41190 0 FreeSans 700 0 0 0 XRBOT ppolyf_u_1k | VSS VFB VSS
-flabel metal1 177924 211786 182124 212186 0 FreeSans 700 0 0 0 XRBLEED pplus_u | VSS VOUT VIN
-flabel metal1 185724 41446 190838 41846 0 FreeSans 700 0 0 0 XCFF cap_mim_2f0_m4m5_noshield | VOUT VFB
-flabel metal1 194438 39358 199424 39758 0 FreeSans 700 0 0 0 XRZERO ppolyf_u | COMP GATE VSS
-flabel metal1 203024 74978 207224 75378 0 FreeSans 700 0 0 0 XRZB nplus_u | COMP2 COMP VSS
-flabel metal1 210824 46486 215044 46886 0 FreeSans 700 0 0 0 XMSWZ pfet_03v3 | COMP2 STBY COMP COMP
-flabel metal1 218644 46486 226056 46886 0 FreeSans 700 0 0 0 XMPPRE pfet_03v3 | PRE PREG VOUT VOUT
-flabel metal1 229656 55358 236962 55758 0 FreeSans 700 0 0 0 XRPRE ppolyf_u | VSS PRE VSS
-flabel metal1 0 218258 4000 218658 0 FreeSans 700 0 0 0 XMPDIO pfet_03v3 | PREG PREG STBY VIN
-flabel metal1 4750 218018 25298 218418 0 FreeSans 700 0 0 0 XRPRE_D ppolyf_u_1k | VSS PREG VSS
-flabel metal1 28898 228258 40516 228658 0 FreeSans 700 0 0 0 XCPRE_D cap_mim_2f0_m4m5_noshield | PREG VSS
+flabel metal1 0 16470 43164 16870 0 FreeSans 700 0 0 0 XSS ldo_softstart | VSS ENB VREF VREF_SS
+flabel metal1 46764 16470 209602 16870 0 FreeSans 700 0 0 0 XEA ldo_error_amp | VIN VSS PB ENB STBY VREF_SS VFB GATE
+flabel metal1 0 31478 89478 31878 0 FreeSans 700 0 0 0 XPWR ldo_power_stage | VIN VSS EN ENB GATE VOUT
+flabel metal1 93078 21290 123942 21690 0 FreeSans 700 0 0 0 XBIAS ldo_bias | VIN VSS IBIAS EN STBY GATE ENB PB
+flabel metal1 0 49150 120656 49550 0 FreeSans 700 0 0 0 XPG ldo_pgood | VIN VSS PB EN ENB VREF VFB PGOOD
+flabel metal1 124256 38150 144792 38550 0 FreeSans 700 0 0 0 XRTOP ppolyf_u_1k | VFB VOUT VSS
+flabel metal1 148392 40790 168924 41190 0 FreeSans 700 0 0 0 XRBOT ppolyf_u_1k | VSS VFB VSS
+flabel metal1 172524 211786 176724 212186 0 FreeSans 700 0 0 0 XRBLEED pplus_u | VSS VOUT VIN
+flabel metal1 180324 41446 185438 41846 0 FreeSans 700 0 0 0 XCFF cap_mim_2f0_m4m5_noshield | VOUT VFB
+flabel metal1 189038 39358 194024 39758 0 FreeSans 700 0 0 0 XRZERO ppolyf_u | COMP GATE VSS
+flabel metal1 197624 74978 201824 75378 0 FreeSans 700 0 0 0 XRZB nplus_u | COMP2 COMP VSS
+flabel metal1 205424 46486 209644 46886 0 FreeSans 700 0 0 0 XMSWZ pfet_03v3 | COMP2 STBY COMP COMP
+flabel metal1 213244 46486 220656 46886 0 FreeSans 700 0 0 0 XMPPRE pfet_03v3 | PRE PREG VOUT VOUT
+flabel metal1 224256 55358 231562 55758 0 FreeSans 700 0 0 0 XRPRE ppolyf_u | VSS PRE VSS
+flabel metal1 235162 37498 239162 37898 0 FreeSans 700 0 0 0 XMPDIO pfet_03v3 | PREG PREG STBY VIN
+flabel metal1 0 218018 20548 218418 0 FreeSans 700 0 0 0 XRPRE_D ppolyf_u_1k | VSS PREG VSS
+flabel metal1 24148 228258 35766 228658 0 FreeSans 700 0 0 0 XCPRE_D cap_mim_2f0_m4m5_noshield | PREG VSS
 flabel metal1 0 318065 232599 318465 0 FreeSans 700 0 0 0 XCS ldo_startup | VIN VSS COMP2 GATE VOUT ENB
-flabel metal1 0 342093 169472 342493 0 FreeSans 700 0 0 0 XLOAD ldo_load | VIN VSS VREF LDENB PGOOD STBY VOUT
+flabel metal1 0 342093 163172 342493 0 FreeSans 700 0 0 0 XLOAD ldo_load | VIN VSS VREF LDENB PGOOD STBY VOUT
 flabel metal1 0 344493 3600 344893 0 FreeSans 700 0 0 0 VIN
 port 0 nsew
 flabel metal1 4800 344493 8400 344893 0 FreeSans 700 0 0 0 VSS
