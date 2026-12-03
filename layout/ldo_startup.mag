@@ -1,54 +1,54 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796320760
-use cap_w97p817_l97p817_m21 XCC
-timestamp 0
+timestamp 1796323820
+use cap_w97p817_l97p817_m21  XCC
+timestamp 1796320759
 transform 1 0 10022 0 1 10746
 box -10022 -10746 132276 51433
-use cap_w70p713_l70p713_m2 XCGF
-timestamp 0
+use cap_w70p713_l70p713_m2  XCGF
+timestamp 1796320759
 transform 1 0 153209 0 1 8035
 box -7311 -8035 22428 8035
-use arr_pfet_03v3_w50_l0p28_m10 XMPCC
-timestamp 0
-transform 1 0 179587 0 1 5968
-box -350 -5968 2062 5440
-use arr_pfet_03v3_w50_l0p28_m4 XMPCG
-timestamp 0
-transform 1 0 185599 0 1 5968
-box -350 -5968 958 5440
-use res_ppolyf_u_1k_w1_l496p878 XRSWGC
-timestamp 0
-transform 1 0 200431 0 1 436
-box -10274 -436 10274 2196
-use cap_w88p096_l88p096_m1 XCSWGC
-timestamp 0
-transform 1 0 223355 0 1 9774
-box -9050 -9774 9244 9774
-use res_ppolyf_u_1k_w1_l496p878 XRSWGCC
-timestamp 0
-transform 1 0 10274 0 1 66215
-box -10274 -436 10274 2196
-use cap_w92p498_l92p498_m1 XCSWGCC
-timestamp 0
+use cap_w92p498_l92p498_m1  XCSWGCC
+timestamp 1796320759
 transform 1 0 33638 0 1 75993
 box -9490 -10214 9684 10214
-use res_ppolyf_u_w5_l28p571 XRBLD
-timestamp 0
-transform 1 0 49422 0 1 70636
-box -2500 -4857 2500 4857
-use dev_nfet_03v3_w10_l0p5_m1 XMNBLD
-timestamp 0
+use cap_w88p096_l88p096_m1  XCSWGC
+timestamp 1796320759
+transform 1 0 223355 0 1 9774
+box -9050 -9774 9244 9774
+use dev_nfet_03v3_w10_l0p5_m1  XMNBLD
+timestamp 1796320760
 transform 1 0 55822 0 1 67069
 box -300 -1290 300 1290
-use res_ppolyf_u_1k_w1_l124p594 XRBLEDPD1
-timestamp 0
+use arr_pfet_03v3_w50_l0p28_m10  XMPCC
+timestamp 1796320759
+transform 1 0 179587 0 1 5968
+box -350 -5968 2062 5440
+use arr_pfet_03v3_w50_l0p28_m4  XMPCG
+timestamp 1796320759
+transform 1 0 185599 0 1 5968
+box -350 -5968 958 5440
+use res_ppolyf_u_w5_l28p571  XRBLD
+timestamp 1796320759
+transform 1 0 49422 0 1 70636
+box -500 -2996 500 2996
+use res_ppolyf_u_1k_w1_l124p594  XRBLEDPD1
+timestamp 1796320760
 transform 1 0 66288 0 1 66215
 box -6566 -436 6566 876
-use res_ppolyf_u_1k_w1_l496p878 XRBLEDPD2
-timestamp 0
+use res_ppolyf_u_1k_w1_l496p878  XRBLEDPD2
+timestamp 1796320755
 transform 1 0 86728 0 1 66215
+box -10274 -436 10274 2196
+use res_ppolyf_u_1k_w1_l496p878  XRSWGCC
+timestamp 1796320755
+transform 1 0 10274 0 1 66215
+box -10274 -436 10274 2196
+use res_ppolyf_u_1k_w1_l496p878  XRSWGC
+timestamp 1796320755
+transform 1 0 200431 0 1 436
 box -10274 -436 10274 2196
 << labels >>
 flabel metal1 0 62579 142298 62979 0 FreeSans 700 0 0 0 XCC cap_mim_2f0_m4m5_noshield | COMP2 CCF
@@ -75,5 +75,4 @@ flabel metal1 19200 89007 22800 89407 0 FreeSans 700 0 0 0 VOUT
 port 4 nsew
 flabel metal1 24000 89007 27600 89407 0 FreeSans 700 0 0 0 ENB
 port 5 nsew
-<< properties >>
 << end >>

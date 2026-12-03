@@ -1,83 +1,83 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796320760
-use ldo_softstart XSS
-timestamp 0
-transform 1 0 0 0 1 0
-box 0 0 43164 16070
-use ldo_error_amp XEA
-timestamp 0
-transform 1 0 46764 0 1 0
-box 0 0 135396 16070
-use ldo_power_stage XPWR
-timestamp 0
-transform 1 0 0 0 1 19670
-box 0 0 92172 11408
-use ldo_bias XBIAS
-timestamp 0
+timestamp 1796323820
+use ldo_bias  XBIAS
+timestamp 1796323820
 transform 1 0 95772 0 1 19670
-box 0 0 30864 1380
-use ldo_pgood XPG
-timestamp 0
-transform 1 0 0 0 1 34678
-box 0 0 120656 14072
-use res_ppolyf_u_1k_w1_l595p923 XRTOP
-timestamp 0
-transform 1 0 134524 0 1 35114
-box -10268 -436 10268 2636
-use res_ppolyf_u_1k_w1_l1191p6 XRBOT
-timestamp 0
-transform 1 0 158658 0 1 35114
-box -10266 -436 10266 5276
-use res_pplus_u_w0p5_l863p541 XRBLEED
-timestamp 0
-transform 1 0 174134 0 1 44758
-box -1610 -10080 1610 10070
-use cap_w22p199_l22p199_m1 XCFF
-timestamp 0
+box 0 0 37200 4580
+use cap_w22p199_l22p199_m1  XCFF
+timestamp 1796320754
 transform 1 0 181804 0 1 37862
 box -2460 -3184 2654 3184
-use res_ppolyf_u_w20_l22p514 XRZERO
-timestamp 0
-transform 1 0 192058 0 1 38929
-box -4000 -4251 4000 4251
-use res_nplus_u_w0p5_l179p5 XRZB
-timestamp 0
-transform 1 0 200018 0 1 53138
-box -360 -18460 360 18460
-use arr_pfet_03v3_w50_l0p5_m16 XMSWZ
-timestamp 0
-transform 1 0 204328 0 1 40646
-box -350 -5968 3870 5440
-use arr_pfet_03v3_w50_l0p5_m30 XMPPRE
-timestamp 0
-transform 1 0 212148 0 1 40646
-box -350 -5968 7062 5440
-use res_ppolyf_u_w100_l34p114 XRPRE
-timestamp 0
-transform 1 0 12000 0 1 80609
-box -12000 -5411 12000 5411
-use dev_pfet_03v3_w10_l1_m1 XMPDIO
-timestamp 0
-transform 1 0 27950 0 1 76408
-box -350 -1210 350 1210
-use res_ppolyf_u_1k_w1_l496p878 XRPRE_D
-timestamp 0
-transform 1 0 42174 0 1 75634
-box -10274 -436 10274 2196
-use cap_w54p72_l54p72_m1 XCPRE_D
-timestamp 0
+use cap_w54p72_l54p72_m1  XCPRE_D
+timestamp 1796320755
 transform 1 0 61760 0 1 81634
 box -5712 -6436 5906 6436
-use ldo_startup XCS
-timestamp 0
+use ldo_startup  XCS
+timestamp 1796323820
 transform 1 0 0 0 1 91670
-box 0 0 232599 86207
-use ldo_load XLOAD
-timestamp 0
+box 0 0 232599 89407
+use ldo_error_amp  XEA
+timestamp 1796323820
+transform 1 0 46764 0 1 0
+box 0 0 135396 19270
+use ldo_load  XLOAD
+timestamp 1796323820
 transform 1 0 0 0 1 181477
-box 0 0 166722 20428
+box 0 0 170122 23628
+use dev_pfet_03v3_w10_l1_m1  XMPDIO
+timestamp 1796320755
+transform 1 0 27950 0 1 76408
+box -350 -1210 350 1210
+use arr_pfet_03v3_w50_l0p5_m30  XMPPRE
+timestamp 1796320754
+transform 1 0 212148 0 1 40646
+box -350 -5968 7062 5440
+use arr_pfet_03v3_w50_l0p5_m16  XMSWZ
+timestamp 1796320754
+transform 1 0 204328 0 1 40646
+box -350 -5968 3870 5440
+use ldo_pgood  XPG
+timestamp 1796323820
+transform 1 0 0 0 1 34678
+box 0 0 124056 17272
+use ldo_power_stage  XPWR
+timestamp 1796323820
+transform 1 0 0 0 1 19670
+box 0 0 95572 14608
+use res_pplus_u_w0p5_l863p541  XRBLEED
+timestamp 1796320754
+transform 1 0 174134 0 1 44758
+box -1610 -10080 1610 10070
+use res_ppolyf_u_1k_w1_l1191p6  XRBOT
+timestamp 1796320754
+transform 1 0 158658 0 1 35114
+box -10266 -436 10266 5276
+use res_ppolyf_u_1k_w1_l496p878  XRPRE_D
+timestamp 1796320755
+transform 1 0 42174 0 1 75634
+box -10274 -436 10274 2196
+use res_ppolyf_u_w100_l34p114  XRPRE
+timestamp 1796320755
+transform 1 0 12000 0 1 80609
+box -10000 -3550 10000 3550
+use res_ppolyf_u_1k_w1_l595p923  XRTOP
+timestamp 1796320754
+transform 1 0 134524 0 1 35114
+box -10268 -436 10268 2636
+use res_nplus_u_w0p5_l179p5  XRZB
+timestamp 1796320754
+transform 1 0 200018 0 1 53138
+box -360 -18460 360 18460
+use res_ppolyf_u_w20_l22p514  XRZERO
+timestamp 1796320754
+transform 1 0 192058 0 1 38929
+box -2000 -2390 2000 2390
+use ldo_softstart  XSS
+timestamp 1796320760
+transform 1 0 0 0 1 0
+box 0 0 46564 19270
 << labels >>
 flabel metal1 0 16470 43164 16870 0 FreeSans 700 0 0 0 XSS ldo_softstart | VSS ENB VREF VREF_SS
 flabel metal1 46764 16470 182160 16870 0 FreeSans 700 0 0 0 XEA ldo_error_amp | VIN VSS PB ENB STBY VREF_SS VFB GATE
@@ -116,5 +116,4 @@ flabel metal1 33600 204705 37200 205105 0 FreeSans 700 0 0 0 VOUT
 port 7 nsew
 flabel metal1 38400 204705 42000 205105 0 FreeSans 700 0 0 0 PGOOD
 port 8 nsew
-<< properties >>
 << end >>

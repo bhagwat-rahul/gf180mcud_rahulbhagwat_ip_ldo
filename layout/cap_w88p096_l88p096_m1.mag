@@ -20,16 +20,17 @@ rect -9050 -8943 9068 -8863
 << via4 >>
 rect 8900 -8863 8988 8863
 << metal5 >>
-rect 8900 8863 8988 8873
-rect 8900 -8873 8988 -8863
-rect -150 -8810 150 9474
-rect 8794 -9474 9094 8874
 rect -300 9174 300 9774
+rect -150 8730 150 9174
+rect 8794 8863 9094 8874
+rect -150 -8810 150 -8730
+rect 8794 -8863 8900 8863
+rect 8988 -8863 9094 8863
+rect 8794 -9174 9094 -8863
 rect -300 -9774 9244 -9174
 << labels >>
 flabel metal5 -260 9434 -180 9514 0 FreeSans 700 0 0 0 CAP_W88P096_L88P096_M1_TOP
 port 0 nsew
 flabel metal5 8904 -9514 8984 -9434 0 FreeSans 700 0 0 0 CAP_W88P096_L88P096_M1_BOT
 port 1 nsew
-<< properties >>
 << end >>

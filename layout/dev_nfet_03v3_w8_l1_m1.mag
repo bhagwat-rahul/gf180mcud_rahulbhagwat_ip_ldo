@@ -68,5 +68,4 @@ flabel metal1 -16 840 16 872 0 FreeSans 700 0 0 0 G
 port 2 nsew
 flabel metal1 -219 936 -94 964 0 FreeSans 700 0 0 0 B
 port 3 nsew
-<< properties >>
 << end >>

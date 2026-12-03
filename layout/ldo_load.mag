@@ -1,79 +1,79 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1796320760
-use dev_pfet_03v3_w2_l0p5_m1 XMPINV
-timestamp 0
-transform 1 0 300 0 1 490
-box -300 -490 300 490
-use dev_nfet_03v3_w1_l0p5_m1 XMNINV
-timestamp 0
-transform 1 0 4500 0 1 390
-box -300 -390 300 390
-use arr_nfet_03v3_w50_l0p5_m8 XMNSW
-timestamp 0
-transform 1 0 8750 0 1 5968
-box -350 -5968 2046 5440
-use res_ppolyf_u_w10_l9p829 XRSET
-timestamp 0
-transform 1 0 17396 0 1 2983
-box -3000 -2983 3000 2983
-use dev_nfet_03v3_w50_l1_m1 XMREF
-timestamp 0
-transform 1 0 24346 0 1 5210
-box -350 -5210 350 5210
-use arr_nfet_03v3_w50_l1_m210 XMIR
-timestamp 0
-transform 1 0 28646 0 1 5968
-box -350 -5968 69102 5440
-use dev_nfet_03v3_w2_l0p5_m1 XMNCL
-timestamp 0
-transform 1 0 101648 0 1 490
-box -300 -490 300 490
-use cap_w92p498_l92p498_m1 XCIREF
-timestamp 0
+timestamp 1796323820
+use cap_w92p498_l92p498_m1  XCIREF
+timestamp 1796320759
 transform 1 0 115038 0 1 10214
 box -9490 -10214 9684 10214
-use dev_pfet_03v3_w2_l0p5_m1 XMPSTB
-timestamp 0
-transform 1 0 128622 0 1 490
-box -300 -490 300 490
-use dev_nfet_03v3_w1_l0p5_m1 XMNSTB
-timestamp 0
-transform 1 0 132822 0 1 390
-box -300 -390 300 390
-use dev_pfet_03v3_w2_l0p5_m1 XMPLDB
-timestamp 0
-transform 1 0 137022 0 1 490
-box -300 -490 300 490
-use dev_nfet_03v3_w1_l0p5_m1 XMNLDB
-timestamp 0
-transform 1 0 141222 0 1 390
-box -300 -390 300 390
-use dev_pfet_03v3_w4_l0p5_m1 XMP1
-timestamp 0
-transform 1 0 145422 0 1 690
-box -300 -690 300 690
-use dev_pfet_03v3_w4_l0p5_m1 XMP2
-timestamp 0
-transform 1 0 149622 0 1 690
-box -300 -690 300 690
-use dev_pfet_03v3_w4_l0p5_m1 XMP3
-timestamp 0
-transform 1 0 153822 0 1 690
-box -300 -690 300 690
-use dev_nfet_03v3_w4_l0p5_m1 XMN1
-timestamp 0
+use arr_nfet_03v3_w50_l1_m210  XMIR
+timestamp 1796320760
+transform 1 0 28646 0 1 5968
+box -350 -5968 69102 5440
+use dev_nfet_03v3_w4_l0p5_m1  XMN1
+timestamp 1796320760
 transform 1 0 158022 0 1 690
 box -300 -690 300 690
-use dev_nfet_03v3_w4_l0p5_m1 XMN2
-timestamp 0
+use dev_nfet_03v3_w4_l0p5_m1  XMN2
+timestamp 1796320760
 transform 1 0 162222 0 1 690
 box -300 -690 300 690
-use dev_nfet_03v3_w4_l0p5_m1 XMN3
-timestamp 0
+use dev_nfet_03v3_w4_l0p5_m1  XMN3
+timestamp 1796320760
 transform 1 0 166422 0 1 690
 box -300 -690 300 690
+use dev_nfet_03v3_w2_l0p5_m1  XMNCL
+timestamp 1796320755
+transform 1 0 101648 0 1 490
+box -300 -490 300 490
+use dev_nfet_03v3_w1_l0p5_m1  XMNINV
+timestamp 1796320758
+transform 1 0 4500 0 1 390
+box -300 -390 300 390
+use dev_nfet_03v3_w1_l0p5_m1  XMNLDB
+timestamp 1796320758
+transform 1 0 141222 0 1 390
+box -300 -390 300 390
+use dev_nfet_03v3_w1_l0p5_m1  XMNSTB
+timestamp 1796320758
+transform 1 0 132822 0 1 390
+box -300 -390 300 390
+use arr_nfet_03v3_w50_l0p5_m8  XMNSW
+timestamp 1796320760
+transform 1 0 8750 0 1 5968
+box -350 -5968 2046 5440
+use dev_pfet_03v3_w4_l0p5_m1  XMP1
+timestamp 1796320758
+transform 1 0 145422 0 1 690
+box -300 -690 300 690
+use dev_pfet_03v3_w4_l0p5_m1  XMP2
+timestamp 1796320758
+transform 1 0 149622 0 1 690
+box -300 -690 300 690
+use dev_pfet_03v3_w4_l0p5_m1  XMP3
+timestamp 1796320758
+transform 1 0 153822 0 1 690
+box -300 -690 300 690
+use dev_pfet_03v3_w2_l0p5_m1  XMPINV
+timestamp 1796320758
+transform 1 0 300 0 1 490
+box -300 -490 300 490
+use dev_pfet_03v3_w2_l0p5_m1  XMPLDB
+timestamp 1796320758
+transform 1 0 137022 0 1 490
+box -300 -490 300 490
+use dev_pfet_03v3_w2_l0p5_m1  XMPSTB
+timestamp 1796320758
+transform 1 0 128622 0 1 490
+box -300 -490 300 490
+use dev_nfet_03v3_w50_l1_m1  XMREF
+timestamp 1796320760
+transform 1 0 24346 0 1 5210
+box -350 -5210 350 5210
+use res_ppolyf_u_w10_l9p829  XRSET
+timestamp 1796320760
+transform 1 0 17396 0 1 2983
+box -1000 -1122 1000 1122
 << labels >>
 flabel metal1 0 1380 4000 1780 0 FreeSans 700 0 0 0 XMPINV pfet_03v3 | LDB LOAD_DIS VIN VIN
 flabel metal1 4200 1180 8200 1580 0 FreeSans 700 0 0 0 XMNINV nfet_03v3 | LDB LOAD_DIS VSS VSS
@@ -107,5 +107,4 @@ flabel metal1 24000 23228 27600 23628 0 FreeSans 700 0 0 0 STBY
 port 5 nsew
 flabel metal1 28800 23228 32400 23628 0 FreeSans 700 0 0 0 VOUT
 port 6 nsew
-<< properties >>
 << end >>

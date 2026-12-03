@@ -20,16 +20,17 @@ rect -5233 -5126 5251 -5046
 << via4 >>
 rect 5083 -5046 5171 5046
 << metal5 >>
-rect 5083 5046 5171 5056
-rect 5083 -5056 5171 -5046
-rect -150 -4993 150 5657
-rect 4977 -5657 5277 5057
 rect -300 5357 300 5957
+rect -150 4913 150 5357
+rect 4977 5046 5277 5057
+rect -150 -4993 150 -4913
+rect 4977 -5046 5083 5046
+rect 5171 -5046 5277 5046
+rect 4977 -5357 5277 -5046
 rect -300 -5957 5427 -5357
 << labels >>
 flabel metal5 -260 5617 -180 5697 0 FreeSans 700 0 0 0 CAP_W49P932_L49P932_M1_TOP
 port 0 nsew
 flabel metal5 5087 -5697 5167 -5617 0 FreeSans 700 0 0 0 CAP_W49P932_L49P932_M1_BOT
 port 1 nsew
-<< properties >>
 << end >>
