@@ -253,9 +253,7 @@ The line-step and load-step "failures" against the provisional gates are
 mostly a gate-definition problem: the design is in the same class as published
 capless 180 nm parts once the edge rate and step size are accounted for.
 
-The 10 mA and 1/10 µs edge spot checks were run separately from the committed
-full-PVT bundle; their JSON is under `.amp/in/research/`. The full-PVT bundle
-in `results/` remains the 0/1/100 mA and 100 ns data set.
+The 10 mA and 1/10 µs edge spot checks in this comparison were separate research measurements, not signoff tests.
 
 ## 6. Recommended bench additions
 

@@ -12,3 +12,4 @@ __pycache__/
 
 # Local PDK documentation snapshot (reproduce with scripts/fetch_pdk_docs.sh)
 docs/gf180mcu-pdk/
+/results/

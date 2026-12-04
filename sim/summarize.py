@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect sim/run_all.sh outputs into a small, committable results bundle.
+"""Collect sim/run_all.sh outputs into a local results bundle.
 
 Reads the JSON/CSV files written by run.py and the standalone checkers, then
 writes results/SUMMARY.md, results/manifest.json and copies only the small
@@ -184,7 +184,7 @@ def main():
         stability_ok = all(
             r.get('agreement_ok') and all(p.get('decayed') for p in r.get('pulses', []))
             for r in stability)
-    stability_label = ('ABORTED (known trap/LTE limit)'
+    stability_label = ('ABORTED'
                        if stability is None and stability_exit not in (None, 0)
                        else status(stability_ok))
     loopgain_ok = None if loopgain is None else (
@@ -251,10 +251,8 @@ def main():
     add(f'Mode: **{args.mode}**; exact load-step matrix: **{args.load_steps}**  ')
     add(f'PDK: `{manifest["pdk_root"]}` / `{manifest["pdk"]}`  ')
     add(f'Runner: `sim/run_all.sh --{args.mode} --load-steps {args.load_steps}`  ')
-    add(f'Regenerate from this run: `sim/run_all.sh --{args.mode} --reuse --load-steps {args.load_steps}`')
     add('')
-    add('This bundle contains only summary artifacts. Raw decks, logs and '
-        'per-case `.dat` files stay in `.amp/in/run-all/`.')
+    add(f'Raw decks, logs and per-case `.dat` files: `{os.path.relpath(work, ROOT)}`.')
     add('')
     add('## Verdict')
     add('')
@@ -483,13 +481,9 @@ def main():
     add('')
     if stability is None:
         if stability_exit not in (None, 0):
-            add('**ABORTED (known trap/LTE limit).** ngspice stopped with `Timestep too small` '
-                'on the nominal zero-load RUN pulse (`vstby#branch`). This is '
-                'the documented trap/LTE numerical limit in `sim/README.md`, '
-                'not an observed oscillation; the broad 1,080-case AC matrix '
-                'is clean. See `stability/ERROR.txt`.')
+            add('The stability checker exited without results. See `stability/ERROR.txt`.')
         else:
-            add('Not run (requires a completed `run/results.json`).')
+            add('No completed stability result available.')
     else:
         add('| Selected case | Refined PM | Probe reversal | Waveform agreement | Pulses decay |')
         add('|---|---|---|---|---|')
@@ -523,27 +517,19 @@ def main():
         'parasitics and package models are not included in these runs.')
     add('- The extracted-layout PEX netlist exists, but no post-layout '
         'AC/transient/dropout/startup simulations are included here.')
-    add('- Physical/layout sign-off is summarized in `layout/STATUS.md`: '
-        'KLayout geometry DRC 0, LVS 92/92 devices and 52/52 nets uniquely, '
-        'PEX 1829 R / 2368 C, Magic antenna 0. The integrated harness top adds '
-        'no new violations and has 0 antenna items; the standalone slot still '
-        'has 25 cell-local KLayout antenna markers on EN/VSS.')
+    add('- Physical checks are documented separately in `layout/STATUS.md`.')
     add('- PSRR, line-step and output-noise limits above are provisional; '
         'they are not part of the five-item proposal. The load\'s '
         'supply/noise sensitivity must set the final targets.')
     add('- The exact-step checker applies a 0↔100 mA external current ramp on '
-        'top of the RUN preload. The committed matrix is the full 270-case PVT '
-        'run; no load-step cases are omitted. The 1.62–1.98 V gate is not the '
+        'top of the RUN preload. The 1.62–1.98 V gate is not the '
         '±3% DC band.')
-    add('- The on-die NMOS load is disabled in the broad matrix (`LDENB=1`). '
-        'A nominal `LDENB=0` operating point draws about 97.8 mA, not 100 mA; '
-        'load-mirror PVT/mismatch coverage remains a pre-tapeout item.')
+    add('- The on-die NMOS load is disabled in the broad matrix (`LDENB=1`).')
     add('')
     add('## Artifacts')
     add('')
     for rel in sorted(copied):
         add(f'- `{rel}`')
-    add('- `review/` — design-review figure pack (see `review/README.md`)')
     add('')
     (out / 'SUMMARY.md').write_text('\n'.join(lines) + '\n')
 

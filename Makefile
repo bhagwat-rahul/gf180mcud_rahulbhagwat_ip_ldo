@@ -5,7 +5,7 @@ JOBS ?= 8
 sim: sim-full
 
 sim-full:
-	./sim/run_all.sh --full --jobs $(JOBS)
+	./sim/run_all.sh --full --load-steps full --jobs $(JOBS)
 
 sim-quick:
 	./sim/run_all.sh --quick --jobs $(JOBS)

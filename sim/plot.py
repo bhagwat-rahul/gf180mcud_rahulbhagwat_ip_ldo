@@ -48,7 +48,7 @@ def main():
     axes[1, 1].axhspan(1.746, 1.854, color='#47a877', alpha=.12, label='±3% DC target band')
     axes[1, 1].set(xlabel='External load (mA)', ylabel='VOUT (V)', title='DC sweep — all simulated PVT cases / both modes')
     axes[1, 1].legend(loc='lower right', fontsize=8)
-    fig.suptitle('GF180MCU-D schematic simulations — ideal reference, bias and passives\nTransient plots: typical / 27 °C / 3.3 V / 100 pF; load generator not implemented')
+    fig.suptitle('GF180MCU-D schematic simulations — ideal reference and bias\nTransient plots: typical / 27 °C / 3.3 V / 100 pF; external testbench load')
     fig.savefig(args.out / 'ldo_results.png', dpi=170)
     plt.close(fig)
 

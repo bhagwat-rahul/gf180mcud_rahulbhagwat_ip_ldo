@@ -33,7 +33,7 @@ Usage: $0 [--full|--quick] [--jobs N] [--out DIR] [--results DIR]
   --quick            typical / 27 C / 3.3 V only
   --jobs N           parallel ngspice jobs (default $JOBS)
   --out DIR          raw work directory (default .amp/in/run-all)
-  --results DIR      committed summary bundle (default results)
+  --results DIR      local summary bundle (default results)
   --load-steps MODE  nominal (default), full 270-case matrix, or skip
   --reuse            keep an existing run/results.json and rerun the rest
   --no-stability     skip check_stability.py
@@ -149,16 +149,15 @@ if [[ -f "$WORK/run/results.json" ]]; then
     run_step schematics python3 sim/render.py --out "$WORK/artifacts"
 fi
 
-# 6. Small committable bundle + manifest.
+# 6. Local measurements and manifest.
 run_step summarize python3 sim/summarize.py \
     --work "$WORK" --out "$RESULTS" --mode "$MODE" --load-steps "$LOAD_STEPS"
 
 # 7. Design-review figure pack from the same raw run.
-run_step review python3 sim/make_review_plots.py \
-    --work "$WORK" --results "$RESULTS" --out "$RESULTS/review"
+run_step review python3 sim/make_review_plots.py --results "$RESULTS"
 
 failed=0
-for name in loopgain run load-steps psrr line noise stability summarize review; do
+for name in loopgain run load-steps psrr line noise stability plots schematics summarize review; do
     [[ -f "$WORK/$name.exit" ]] || continue
     code="$(cat "$WORK/$name.exit")"
     if [[ "$code" != 0 ]]; then
