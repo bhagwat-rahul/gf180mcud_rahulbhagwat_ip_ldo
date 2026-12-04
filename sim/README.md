@@ -1,7 +1,7 @@
 # Schematic characterization
 
 Transistor-level characterization of the GF180MCU-D 3.3 V → 1.8 V, 100 mA
-LDO and its on-die NMOS load. All numbers below are schematic-level results
+LDO and its on-die NMOS load. Except where block RC extraction is noted, these are schematic-level results
 with real GF180 MOS, poly and MIM models. The 1.2 V reference and 1 µA bias
 are ideal; mismatch, layout parasitics and package models are not included.
 
@@ -9,7 +9,7 @@ The reviewed schematic is commit `2dd0179` (1 kΩ/sq HRES resistors). The
 committed result bundle is `results/`; the design-review disposition is
 `results/REVIEW.md`.
 
-## Current status
+## Reviewed schematic baseline (before the load reference ECO)
 
 | Check | Fresh full-PVT result | Status |
 |---|---|---|
@@ -51,9 +51,11 @@ point; it was not accepted as a product mode. Do not remove or disable the
 preload without re-running the full AC and exact-step matrices.
 
 The broad matrix keeps `LDENB=1`, so the on-die NMOS load is off and the
-regulator sees only the external sink plus the preload. A nominal `LDENB=0`
-operating point draws about 97.8 mA in the load, not 100 mA. The external
-100 mA benches characterize the regulator, not the load mirror.
+regulator sees only the external sink plus the preload. The external 100 mA
+benches characterize the regulator, not the load mirror. With extracted RC
+models for both `ldo_bias` and `ldo_load` in the otherwise schematic LDO,
+the enabled load draws 108.67 mA at TT, 27 °C, VIN=3.3 V and IBIAS=1 µA
+(VOUT=1.80055 V). A nominal LDENB toggle gives VOUT=1.714–1.867 V; PGOOD stays high.
 
 ## One-command characterization
 
@@ -79,17 +81,17 @@ manifest with the git SHA, model hashes and tool versions.
 
 | Sheet | Logical MOS | Function |
 | --- | ---: | --- |
-| `ldo_top.sch` | 0 additional | Feedback divider, compensation, RUN preload, hierarchy |
-| `ldo_bias.sch` | 8 | Sourced-current entry, EN inverter, replica-pass adaptation in RUN |
-| `ldo_error_amp.sch` | 11 | NMOS input pair, PMOS mirror, common-source gate driver, OFF clamp |
+| `ldo_top.sch` | 3 additional | Feedback divider, compensation, RUN preload, hierarchy |
+| `ldo_bias.sch` | 10 | Sourced-current entry, EN inverter, separate adaptive replica mirror in RUN |
+| `ldo_error_amp.sch` | 14 | NMOS input pair, PMOS mirror, common-source gate driver, OFF clamp |
 | `ldo_power_stage.sch` | 3 | 20,000 µm total-width PMOS pass device, gate OFF clamp, output discharge |
 | `ldo_softstart.sch` | 1 | 1 MΩ / 20 pF reference ramp and reset switch |
 | `ldo_pgood.sch` | 12 | Final-reference comparator, hysteresis, VIN-domain buffer, OFF masking |
 | `ldo_startup.sch` | 3 | CC/CGF soft-connect switches, 2 kΩ switched bleed, ENB-RC sequencing |
-| `load/ldo_load.sch` | 13 | On-die NMOS mirror load, 210:1 output, 100 pF gate cap, PGOOD/STBY sequencer |
+| `load/ldo_load.sch` | 19 | 16× NMOS and 32× PMOS reference mirrors, 210:1 NMOS output, 17.1 pF gate cap, PGOOD/STBY sequencer |
 
-Total: 51 logical MOS. The load output mirror alone is 210 unit fingers; the
-load block has 229 unit devices including the sequencer. Resistors are GF180
+Total: 65 logical MOS. The load output mirror alone is 210 unit fingers; the
+load block has 281 unit devices including the sequencer. Resistors are GF180
 poly devices and capacitors are MIM devices; only the external 1.2 V reference
 and sourced 1 µA bias remain ideal.
 
@@ -110,8 +112,8 @@ that. OFF is not zero supply current. Missing reference/bias, supply removal
 and externally driven VOUT are not safe operating modes established by these
 tests.
 
-The on-die load's `VLOAD` reference is tied to `VREF` inside `ldo_top`, so the
-external reference also supplies the load's reference current. The load is
+The on-die load senses the bias-entry diode voltage at `IBIAS`. VIN supplies
+the mirrored reference current; VREF no longer supplies it. The load is
 self-sequenced and forced off in STANDBY/OFF. With `LDENB=0` from t=0 it stays
 off until `PGOOD`, then enables.
 
@@ -203,17 +205,18 @@ not green.
 
 ## Known limitations
 
-- **No mismatch/Monte Carlo.** STANDBY IQ passes by only 0.74 µA (19.26 vs
+- **No mismatch/Monte Carlo.** STANDBY IQ passes by only 0.41 µA (19.59 vs
   20 µA). A few hundred statistical DC/IQ/PGOOD/load-current cases are still
   needed before tapeout.
-- **No post-layout simulation.** The PEX netlist exists (1,829 R / 2,368 C)
-  but has not been run through AC/transient/dropout/startup. HRES contact,
-  strap, pwell and guard-ring parasitics are not in these results.
-- **On-die load is nominal only.** The broad matrix disables it. The 97.8 mA
-  mirror current, its PVT/mismatch error, PGOOD-to-load delay and load turn-on
-  transient are pre-tapeout items.
+- **No full-chip post-layout simulation.** Only the dedicated load tests above
+  substitute extracted load and bias blocks. The broad matrix uses the schematic.
+- **The 100 mA floor is a corner result, not a yield guarantee.** The bias and load
+  RC models give 106.27–111.06 mA at 1 µA over five MOS corners, −40/27/125 °C
+  and VIN=3.0/3.3/3.6 V. Including 0.95 and 1.05 µA gives 101.19–116.29 mA
+  over 135 points. The minimum is SS, −40 °C, 3.0 V, 0.95 µA. This does not
+  include mismatch, inter-block wiring, package resistance or self-heating.
 - **Transient limit is provisional.** The 270 exact-step cases pass 1.62–1.98 V,
-  not ±3%. PSRR (114/405) and line-step (0/60) fail their provisional gates.
+  not ±3%. Post-ECO PSRR (119/405) and line-step (0/60) fail their provisional gates.
 - **Thin PGOOD/startup coverage.** PGOOD is nominal only; startup has seven
   selected cases and no mismatch/RC corners.
 - **No protection.** No current limit, UVLO, thermal shutdown, reverse-current

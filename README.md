@@ -72,9 +72,9 @@ freeze disposition is in `results/REVIEW.md`.
 | Startup and OFF discharge | `sim/run.py` startup/OFF: 7 cases, no load / 1.8 kΩ / 18 Ω | −7.4 mV to 1.80088 V; 90% discharge <10 µs at 100 pF | **PASS** |
 | PGOOD and RUN↔STANDBY↔RUN | `sim/run.py` comparator and mode ramps | PGOOD rising 1.6248 V, falling 1.5341 V; modes 1.7728–1.8419 V | **PASS** |
 | RUN 0↔100 mA, 100 ns edges | `sim/check_load_steps.py` exact step from a settled RUN point | 270/270 PVT cases; 1.6805–1.9596 V; recovery ≤0.034 µs | **PASS (provisional 1.62–1.98 V gate)** |
-| 0–100 mA on-die load | Internal NMOS mirror load | 97.8 mA at VREF=1.2 V; `LDENB` disables it | **PASS (nominal)**; 100 mA external benches |
+| ≥100 mA enabled on-die load | Extracted load and bias blocks, otherwise schematic LDO | 108.67 mA nominal; 101.19–116.29 mA over 135 PVT/bias points | **PASS (DC corners)**; mismatch not tested |
 
-All load currents above are **external testbench sink current**. In RUN the
+Except for the on-die load row, load currents above are **external testbench sink current**. In RUN the
 on-chip preload is also on: at 0 A external the 45 RUN rows draw
 11.64–17.66 mA and regulate to 1.80046–1.80099 V. The preload is the specified
 minimum load; true zero internal load is not a specified operating mode.
@@ -159,8 +159,9 @@ matrix. Raw decks/logs remain in ignored `.amp/in/run-all/`.
 - PSRR/line/noise are additional characterization; their provisional gates are
   not proposal requirements. The light-load PSRR and fast line-step results need
   a downstream supply/noise budget before they are treated as pass/fail.
-- The on-die load is characterized at nominal only (97.8 mA, not 100 mA); its
-  PVT/mismatch accuracy and turn-on transient remain pre-tapeout items.
+- The extracted load clears 100 mA by only 1.19 mA at SS, −40 °C, VIN=3.0 V
+  and IBIAS=0.95 µA. The nominal enable/disable transient holds PGOOD high;
+  mismatch, full-chip power routing and self-heating remain pre-tapeout items.
 - The harness top still contains its pre-existing frame/slot10 failures
   (8,721 violations); the slot itself adds none.
 - 100 mA on-die operation still needs harness supply/return, package and

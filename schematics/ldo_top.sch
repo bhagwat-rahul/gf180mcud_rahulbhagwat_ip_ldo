@@ -189,8 +189,8 @@ N 3050 500 3000 500 {lab=VIN}
 C {lab_pin.sym} 3000 500 0 0 {name=lxlvin lab=VIN}
 N 3050 530 3000 530 {lab=VSS}
 C {lab_pin.sym} 3000 530 0 0 {name=lxlvss lab=VSS}
-N 3050 560 3000 560 {lab=VREF}
-C {lab_pin.sym} 3000 560 0 0 {name=lxlvref lab=VREF}
+N 3050 560 3000 560 {lab=IBIAS}
+C {lab_pin.sym} 3000 560 0 0 {name=lxlibias lab=IBIAS}
 N 3050 590 3000 590 {lab=LDENB}
 C {lab_pin.sym} 3000 590 0 0 {name=lxldenb lab=LDENB}
 N 3050 620 3000 620 {lab=PGOOD}
