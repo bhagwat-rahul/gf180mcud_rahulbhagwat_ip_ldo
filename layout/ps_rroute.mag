@@ -1,0 +1,35 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1796379446
+<< polysilicon >>
+rect -200 937 200 950
+rect -200 891 -187 937
+rect 187 891 200 937
+rect -200 848 200 891
+rect -200 -891 200 -848
+rect -200 -937 -187 -891
+rect 187 -937 200 -891
+rect -200 -950 200 -937
+<< polycontact >>
+rect -187 891 187 937
+rect -187 -937 187 -891
+<< ppolyres >>
+rect -200 -848 200 848
+<< metal1 >>
+rect -198 891 -187 937
+rect 187 891 198 937
+rect -198 -937 -187 -891
+rect 187 -937 198 -891
+rect -30 927 30 987
+rect -30 -987 30 -927
+<< labels >>
+flabel metal1 -10 952 10 962 0 FreeSans 700 0 0 0 P
+port 0 nsew
+flabel metal1 -10 -962 10 -952 0 FreeSans 700 0 0 0 N
+port 1 nsew
+<< properties >>
+string gencell ppolyf_u
+string library gf180mcu
+string parameters w 2 l 8.475 m 1 nx 1 wmin 0.80 lmin 1.00 class resistor rho 315 val 1.373k dummy 0 dw 0.057 term 0.0 sterm 0.0 caplen 0.4 snake 0 guard 0 guard_type pwell glc 1 grc 1 gtc 0 gbc 0 roverlap 0 endcov 100 full_metal 1
+<< end >>

@@ -1,0 +1,67 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1796379376
+<< nwell >>
+rect -350 -1440 406 1440
+<< nsubdiff >>
+rect -300 -1380 -210 1380
+rect 266 -1380 356 1380
+rect -300 1280 356 1370
+<< nsubdiffcont >>
+rect -278 -1280 -232 1346
+rect 288 -1280 334 1346
+rect -250 1300 306 1346
+<< metal1 >>
+rect -312 -1320 -198 1360
+rect 254 -1320 368 1360
+rect -312 1268 368 1382
+rect -104 -1004 -24 952
+rect -98 -1310 -30 -990
+rect -104 -1322 -24 -1238
+rect 80 -1004 160 952
+rect 86 -1550 154 -990
+rect 80 -1562 160 -1478
+rect -6 1010 62 1130
+rect -150 1130 206 1210
+<< pdiff >>
+rect -110 -1000 166 1000
+<< pdiffc >>
+rect -87 -940 -41 940
+rect 97 -940 143 940
+<< via1 >>
+rect -90 -1304 -38 -1252
+rect 94 -1544 146 -1492
+rect -136 1144 -84 1196
+<< metal2 >>
+rect -104 -1322 -24 -1238
+rect 80 -1562 160 -1478
+rect -106 -1728 -22 -1246
+rect 78 -1968 162 -1486
+rect -152 1130 -68 1210
+<< pmos >>
+rect 0 -1000 56 1000
+<< polysilicon >>
+rect 0 -1092 56 1092
+rect -8 1020 64 1092
+<< polycontact >>
+rect 5 1033 51 1079
+<< via2 >>
+rect -94 -1718 -34 -1662
+rect 90 -1958 150 -1902
+<< metal3 >>
+rect -106 -1720 -22 -1644
+rect 78 -1960 162 -1884
+rect -190 -1720 246 -1620
+rect -190 -1960 246 -1860
+<< labels >>
+flabel metal2 -152 1138 -68 1210 0 FreeSans 700 0 0 0 G
+port 0 nsew
+flabel metal3 -132 -1710 188 -1630 0 FreeSans 700 0 0 0 S
+port 1 nsew
+flabel metal3 -132 -1950 188 -1870 0 FreeSans 700 0 0 0 D
+port 2 nsew
+flabel metal1 -132 1272 188 1376 0 FreeSans 700 0 0 0 B
+port 3 nsew
+<< properties >>
+<< end >>

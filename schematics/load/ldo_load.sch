@@ -7,11 +7,12 @@ E {}
 T {On-die 0-100 mA load - NMOS mirror, 210:1. NAND3(PGOOD,STBYB,LDENB_B) drives LOAD_DIS: on only in RUN after PGOOD with LDENB low.} 0 -170 0 0 0.45 0.45 {}
 C {iopin.sym} 0 -90 0 0 {name=p0 lab=VIN}
 C {iopin.sym} 140 -90 0 0 {name=p1 lab=VSS}
-C {iopin.sym} 280 -90 0 0 {name=p2 lab=VLOAD}
+C {iopin.sym} 280 -90 0 0 {name=p2 lab=IBIAS}
 C {iopin.sym} 420 -90 0 0 {name=p3 lab=LDENB}
 C {iopin.sym} 560 -90 0 0 {name=p4 lab=VOUT}
 C {iopin.sym} 700 -90 0 0 {name=p5 lab=PGOOD}
 C {iopin.sym} 840 -90 0 0 {name=p6 lab=STBY}
+C {opin.sym} 980 -90 0 0 {name=p7 lab=LOAD_DIS}
 C {gf180mcu_fd_pr/pfet_03v3.sym} 200 150 0 0 {name=MPINV model=pfet_03v3 spiceprefix=X W=2u L=0.5u nf=1 m=1 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
 N 220 120 220 150 {lab=VIN}
 C {lab_pin.sym} 220 120 0 0 {name=lp1 lab=VIN}
@@ -26,14 +27,16 @@ C {lab_pin.sym} 160 300 0 0 {name=lp4 lab=LOAD_DIS}
 N 220 330 220 360 {lab=VSS}
 C {lab_pin.sym} 220 360 0 0 {name=lp5 lab=VSS}
 C {gf180mcu_fd_pr/nfet_03v3.sym} 450 220 0 0 {name=MNSW model=nfet_03v3 spiceprefix=X W=50u L=0.5u nf=1 m=8 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
-N 470 160 470 190 {lab=VLOAD}
-C {lab_pin.sym} 470 160 0 0 {name=lp6 lab=VLOAD}
+N 470 160 470 190 {lab=VSS}
+C {lab_pin.sym} 470 160 0 0 {name=lp6 lab=VSS}
 N 430 220 410 220 {lab=LDB}
 C {lab_pin.sym} 410 220 0 0 {name=lp7 lab=LDB}
 N 470 250 470 280 {lab=ISET}
-N 470 280 520 280 {lab=ISET}
-C {lab_pin.sym} 490 280 0 0 {name=lp8 lab=ISET}
-C {gf180mcu_fd_pr/ppolyf_u.sym} 550 280 3 0 {name=RSET W=10u L=9.829u model=ppolyf_u spiceprefix=X m=1}
+N 470 280 450 280 {lab=ISET}
+N 520 280 520 250 {lab=PP}
+C {lab_pin.sym} 520 250 0 1 {name=lsetpp lab=PP}
+C {lab_pin.sym} 450 280 0 0 {name=lp8 lab=ISET}
+C {gf180mcu_fd_pr/ppolyf_u.sym} 550 280 3 0 {name=RSET W=10u L=7.5u model=ppolyf_u spiceprefix=X m=1}
 N 550 300 550 320 {lab=VSS}
 C {lab_pin.sym} 550 320 0 0 {name=lp9 lab=VSS}
 N 580 280 580 340 {lab=IREF}
@@ -61,12 +64,8 @@ N 580 520 550 520 {lab=LOAD_DIS}
 C {lab_pin.sym} 550 520 0 0 {name=lp14 lab=LOAD_DIS}
 N 620 550 620 580 {lab=VSS}
 C {lab_pin.sym} 620 580 0 0 {name=lp15 lab=VSS}
-T {VLOAD sets the reference current through RSET: IREF = (VLOAD - VGS)/350 ohm.
-VLOAD = 1.2 V gives ~0.47 mA reference and ~99.5 mA at VOUT.
-LDENB is active-high disable. When LDENB is high, the inverter turns off the
-series NMOS and MNCL clamps the mirror gate to VSS. When low, the series NMOS
-gate is at VIN, so the switch stays low-resistance down to VLOAD = 0.
-MIR is 210 x 50u/1u and adds about 6 pF of drain junction capacitance at VOUT.} 0 700 0 0 0.3 0.3 {}
+T {IBIAS drives a 16x NMOS copy and 32x PMOS mirror. RSET is in series with the output.
+LDB enables the reference branch; MNCL discharges IREF when disabled.} 0 700 0 0 0.3 0.3 {}
 N 220 300 220 330 {lab=VSS}
 N 470 220 500 220 {lab=VSS}
 C {lab_pin.sym} 500 220 0 0 {name=lmnswb lab=VSS}
@@ -144,3 +143,30 @@ N 2880 270 2840 270 {lab=LDENB_B}
 C {lab_pin.sym} 2840 270 0 0 {name=lsg3 lab=LDENB_B}
 N 2920 270 2920 330 {lab=VSS}
 C {lab_pin.sym} 2920 330 0 0 {name=lss3 lab=VSS}
+C {gf180mcu_fd_pr/nfet_03v3.sym} 450 -450 0 0 {name=MNECO model=nfet_03v3 spiceprefix=X W=2u L=2u nf=1 m=16 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
+N 430 -450 390 -450 {lab=IBIAS}
+C {lab_pin.sym} 390 -450 0 0 {name=lMNECOg lab=IBIAS}
+N 470 -450 530 -450 {lab=VSS}
+C {lab_pin.sym} 530 -450 0 1 {name=lMNECOb lab=VSS}
+N 470 -480 470 -520 {lab=PM}
+C {lab_pin.sym} 470 -520 0 0 {name=lMNECOup lab=PM}
+N 470 -420 470 -380 {lab=ISET}
+C {lab_pin.sym} 470 -380 0 0 {name=lMNECOlo lab=ISET}
+C {gf180mcu_fd_pr/pfet_03v3.sym} 700 -450 0 0 {name=MPEREF model=pfet_03v3 spiceprefix=X W=8u L=2u nf=1 m=1 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
+N 680 -450 640 -450 {lab=PM}
+C {lab_pin.sym} 640 -450 0 0 {name=lMPEREFg lab=PM}
+N 720 -450 780 -450 {lab=VIN}
+C {lab_pin.sym} 780 -450 0 1 {name=lMPEREFb lab=VIN}
+N 720 -480 720 -520 {lab=VIN}
+C {lab_pin.sym} 720 -520 0 0 {name=lMPEREFup lab=VIN}
+N 720 -420 720 -380 {lab=PM}
+C {lab_pin.sym} 720 -380 0 0 {name=lMPEREFlo lab=PM}
+C {gf180mcu_fd_pr/pfet_03v3.sym} 950 -450 0 0 {name=MPECOPY model=pfet_03v3 spiceprefix=X W=8u L=2u nf=1 m=32 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
+N 930 -450 890 -450 {lab=PM}
+C {lab_pin.sym} 890 -450 0 0 {name=lMPECOPYg lab=PM}
+N 970 -450 1030 -450 {lab=VIN}
+C {lab_pin.sym} 1030 -450 0 1 {name=lMPECOPYb lab=VIN}
+N 970 -480 970 -520 {lab=VIN}
+C {lab_pin.sym} 970 -520 0 0 {name=lMPECOPYup lab=VIN}
+N 970 -420 970 -380 {lab=PP}
+C {lab_pin.sym} 970 -380 0 0 {name=lMPECOPYlo lab=PP}

@@ -173,11 +173,11 @@ Layout notes:
 ## 2. `ldo_power_stage.mag`
 
 Source: `ldo_power_stage` subckt. Pins: `VIN`, `VSS`, `EN`, `ENB`, `GATE`,
-`VOUT`. Items: 4. This is the 20 mm pass device and output discharge.
+`VOUT`, `PB`, `STBY`, `PGOOD`. The error amp drives `GATE`; the local line-rejection driver drives the pass array's internal gate `PG`. Do not short `PG` to `GATE` at the top level.
 
 | Device | Type / size | Terminals → nets |
 |---|---|---|
-| `XMPASS` | `pfet_03v3` W=50 µm L=0.28 µm, m=400 | `D`=VOUT, `G`=GATE, `S`=VIN, `B`=VIN |
+| `XMPASS` | `pfet_03v3` W=50 µm L=0.28 µm, m=400 | `D`=VOUT, `G`=PG, `S`=VIN, `B`=VIN |
 | `XMPOFF` | `pfet_03v3` W=40 µm L=0.5 µm | `D`=GATE, `G`=EN, `S`=VIN, `B`=VIN |
 | `XRDIS` | `ppolyf_u` W=10 µm L=14.114 µm (≈500 Ω) | `+`=DIS, `-`=VOUT, `B`=VSS |
 | `XMNDIS` | `nfet_03v3` W=20 µm L=0.5 µm | `D`=DIS, `G`=ENB, `S`=VSS, `B`=VSS |
@@ -185,7 +185,7 @@ Source: `ldo_power_stage` subckt. Pins: `VIN`, `VSS`, `EN`, `ENB`, `GATE`,
 Layout notes:
 
 - `XMPASS` is the dominant block. Use the finger grid as generated; do not
-  reorder fingers. Source bus to VIN, drain bus to VOUT, gate rail to GATE.
+  reorder fingers. Source bus to VIN, drain bus to VOUT, gate rail to PG.
   Strap both ends of the gate rail and both source/drain buses; a single-end
   feed creates a gate-delay gradient across 400 fingers.
 - Size the VIN/VOUT m1/m2/m3 straps for 100 mA DC plus transient. Use via
@@ -207,7 +207,7 @@ Layout notes:
 ## 3. `ldo_bias.mag`
 
 Source: `ldo_bias` subckt. Pins: `VIN`, `VSS`, `IBIAS`, `EN`, `STBY`,
-`GATE`, `ENB`, `PB`. Items: 8. This is the 1 µA entry, PB bias and adaptive
+`GATE`, `ENB`, `PB`. Items: 10. This is the 1 µA entry, PB bias and adaptive
 replica.
 
 | Device | Type / size | Terminals → nets |
@@ -217,7 +217,8 @@ replica.
 | `XMPREF` | `pfet_03v3` W=4 µm L=2 µm | `D`=PB, `G`=PB, `S`=VIN, `B`=VIN |
 | `XMPADEN` | `pfet_03v3` W=4 µm L=0.5 µm | `D`=ADSUP, `G`=ENB, `S`=VIN, `B`=VIN |
 | `XMPADMODE` | `pfet_03v3` W=4 µm L=0.5 µm | `D`=ADSOURCE, `G`=STBY, `S`=ADSUP, `B`=VIN |
-| `XMPREPLICA` | `pfet_03v3` W=0.22 µm L=0.28 µm | `D`=IBIAS, `G`=GATE, `S`=ADSOURCE, `B`=VIN |
+| `XMPREPLICA` | `pfet_03v3` W=0.22 µm L=0.28 µm | `D`=AD, `G`=GATE, `S`=ADSOURCE, `B`=VIN |
+| `XMNADREF`, `XMNADCOPY` | `nfet_03v3` W=4 µm L=2 µm each | drains AD, PB respectively; gates AD; sources and bulks VSS |
 | `XMPINV` | `pfet_03v3` W=2 µm L=0.5 µm | `D`=ENB, `G`=EN, `S`=VIN, `B`=VIN |
 | `XMNINV` | `nfet_03v3` W=1 µm L=0.5 µm | `D`=ENB, `G`=EN, `S`=VSS, `B`=VSS |
 
@@ -335,15 +336,17 @@ Layout notes:
 
 ## 6. `ldo_load.mag`
 
-Source: `ldo_load` subckt. Pins: `VIN`, `VSS`, `VLOAD`, `LDENB`, `PGOOD`,
-`STBY`, `VOUT`. Items: 18. This is the 210:1 on-die NMOS load and sequencer.
+Source: `ldo_load` subckt. Pins: `VIN`, `VSS`, `IBIAS`, `LDENB`, `PGOOD`,
+`STBY`, `VOUT`. The sequencer enables a 16× NMOS and 32× PMOS reference copy for the 210:1 output mirror.
 
 | Device | Type / size | Terminals → nets |
 |---|---|---|
 | `XMPINV` | `pfet_03v3` W=2 µm L=0.5 µm | `D`=LDB, `G`=LOAD_DIS, `S`=VIN, `B`=VIN |
 | `XMNINV` | `nfet_03v3` W=1 µm L=0.5 µm | `D`=LDB, `G`=LOAD_DIS, `S`=VSS, `B`=VSS |
-| `XMNSW` | `nfet_03v3` W=50 µm L=0.5 µm, m=8 | `D`=VLOAD, `G`=LDB, `S`=ISET, `B`=VSS |
-| `XRSET` | `ppolyf_u` W=10 µm L=9.829 µm (≈344 Ω) | `+`=IREF, `-`=ISET, `B`=VSS |
+| `XMNSW` | `nfet_03v3` W=50 µm L=0.5 µm, m=8 | `D`=VSS, `G`=LDB, `S`=ISET, `B`=VSS |
+| `XMNECO` | `nfet_03v3` W=2 µm L=2 µm, m=16 | `D`=PM, `G`=IBIAS, `S`=ISET, `B`=VSS |
+| `XMPEREF`, `XMPECOPY` | `pfet_03v3` W=8 µm L=2 µm, m=1 and 32 | drains PM, PP respectively; gates PM; sources and bulks VIN |
+| `XRSET` | `ppolyf_u` W=10 µm L=7.5 µm | `+`=IREF, `-`=PP, `B`=VSS |
 | `XMREF` | `nfet_03v3` W=50 µm L=1 µm | `D`=IREF, `G`=IREF, `S`=VSS, `B`=VSS |
 | `XMIR` | `nfet_03v3` W=50 µm L=1 µm, m=210 | `D`=VOUT, `G`=IREF, `S`=VSS, `B`=VSS |
 | `XMNCL` | `nfet_03v3` W=2 µm L=0.5 µm | `D`=IREF, `G`=LOAD_DIS, `S`=VSS, `B`=VSS |
@@ -368,13 +371,11 @@ Layout notes:
 - `XMREF` is the 1× reference device. Match it to one unit of `XMIR`:
   same orientation, adjacent, common-centroid; `IREF` is the high-impedance
   mirror gate, so keep it short and guard it.
-- `XRSET` sets the reference current; place it next to `XMREF`/`XMNSW`.
-  `ISET` is a low-impedance source node but still keep the loop small.
+- `XRSET` is in series with the copied reference current. Keep the reference PMOS between its two 16-unit copy arrays; all three share the M5 VIN strap.
 - `XCIREF` is the mirror gate decoupling. Put it immediately next to
   `XMREF`/`XMIR`; bottom plate to VSS, top plate to `IREF`. Do not route
   `IREF` across the 210-finger array.
-- `XMNSW` is the 8-finger cascode/switch between `VLOAD` and `ISET`. Match
-  its fingers and keep the `VLOAD`/`ISET` current path short and wide.
+- `XMNSW` switches `ISET` to VSS. Keep its dedicated return to the VSS feed separate from the output fingers' current path.
 - The sequencer `XMP1/2/3`, `XMN1/2/3` is a NAND3 of `PGOOD`, `STBYB` and
   `LDENB_B`. `net1`/`net2` are internal; keep them short. The load must turn
   on only after `PGOOD` and must be off in STANDBY/OFF. Check glitch-free
@@ -454,11 +455,11 @@ top-level passives. It is the floorplan/routing cell, not a leaf.
 |---|---|---|
 | `XSS` | `ldo_softstart` | VSS→VSS, ENB→ENB, VREF→VREF, VREF_SS→VREF_SS |
 | `XEA` | `ldo_error_amp` | VIN→VIN, VSS→VSS, PB→PB, ENB→ENB, STBY→STBY, VREF→VREF_SS, VFB→VFB, GATE→GATE |
-| `XPWR` | `ldo_power_stage` | VIN→VIN, VSS→VSS, EN→EN, ENB→ENB, GATE→GATE, VOUT→VOUT |
+| `XPWR` | `ldo_power_stage` | VIN→VIN, VSS→VSS, EN→EN, ENB→ENB, GATE→GATE, VOUT→VOUT, PB→PB, STBY→STBY, PGOOD→PGOOD |
 | `XBIAS` | `ldo_bias` | VIN→VIN, VSS→VSS, IBIAS→IBIAS, EN→EN, STBY→STBY, GATE→GATE, ENB→ENB, PB→PB |
 | `XPG` | `ldo_pgood` | VIN→VIN, VSS→VSS, PB→PB, EN→EN, ENB→ENB, VREF→VREF, VFB→VFB, PGOOD→PGOOD |
 | `XCS` | `ldo_startup` | VIN→VIN, VSS→VSS, COMP2→COMP2, GATE→GATE, VOUT→VOUT, ENB→ENB |
-| `XLOAD` | `ldo_load` | VIN→VIN, VSS→VSS, VREF→VREF, LDENB→LDENB, PGOOD→PGOOD, STBY→STBY, VOUT→VOUT |
+| `XLOAD` | `ldo_load` | VIN→VIN, VSS→VSS, IBIAS→IBIAS, LDENB→LDENB, PGOOD→PGOOD, STBY→STBY, VOUT→VOUT |
 
 Note: `XEA.VREF` is tied to `VREF_SS`, not the external `VREF`. This is the
 soft-start ramp; preserve it.
@@ -640,7 +641,7 @@ resistors have an explicit `B` port on their guard ring.
 | `res_ppolyf_u_w1_l222p66` | PRES (3-finger snake) | ≈78 kΩ, 3.80 × 76.54 µm | P, N |
 | `res_ppolyf_u_w5_l14p114` | PRES | ≈1 kΩ | P, N |
 | `res_ppolyf_u_w5_l28p571` | PRES | ≈2 kΩ | P, N |
-| `res_ppolyf_u_w10_l9p829` | PRES | ≈344 Ω | P, N |
+| `res_ppolyf_u_w10_l7p5` | PRES | load reference, W=10 µm L=7.5 µm | P, N |
 | `res_ppolyf_u_w10_l14p114` | PRES | ≈494 Ω | P, N |
 | `res_ppolyf_u_w20_l22p514` | PRES | ≈394 Ω | P, N |
 | `res_ppolyf_u_w100_l34p114` | PRES | ≈119 Ω | P, N |
