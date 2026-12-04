@@ -2,13 +2,14 @@
 
 Open `slot_17.mag` in this directory with its `.magicrc`. The prefill GDS is
 `../gds/slot_17.gds`, the file used by the harness.
-SHA-256: `8a1b54040728f72d9e32659b78212e9a7f8292554a895153eef775a7c93b795b`.
+SHA-256: `dec67a3bd46259957bad256dddcb8a20ef05959041e0ffff3c22625609ac51a6`.
 The stream has 84 cells, one top (`slot_17`), 21 direct instances and a
 1274.270 × 412.710 µm bounding box. Only extraction/check copies were flattened.
 
-**Two electrical blockers:** east VSS exceeds its hot DC rating, and the
-loaded cold-SS outer loop misses 60° phase margin at 100 pF. The previous
-extracted slot also failed this stability check. See [full-slot results](pex/slot_17_rc.md).
+**Design-review candidate, not cleared for tapeout:** the capacitor change removes
+the loaded SS / −40 °C / 100 pF second unity crossing (97.84° PM, 2.22 dB GM).
+The hot FF VIN step still exceeds 20 mV, and the hot DC return limit is unchanged.
+See [full-slot results](pex/slot_17_rc.md) for the test conditions and coverage.
 
 ## Connections and checks
 
@@ -31,7 +32,7 @@ ground from the west return rather than through the preload branch.
 | Netgen vs editable schematic | Native and stock Magic readback of the delivered GDS: unique, 129 combined devices, 70 nets, nine matching pins |
 | GF180-D KLayout full slot deck, prefill | 23 markers: `DCF.1a` ×21, `DCF.1b` ×1, `PL.8` ×1; no other markers, including antenna |
 | Dummy fill and surrounding-harness crop | Not rerun on this ECO. Final fill is applied at die level. |
-| Native distributed PEX | 275 terminal nets, 91,972 interconnect resistors, 19,593 parasitic capacitors; collapsed-interconnect LVS matches uniquely |
+| Native distributed PEX | 275 terminal nets, 91,973 interconnect resistors, 19,595 parasitic capacitors; collapsed-interconnect LVS matches uniquely |
 
 To regenerate the hierarchical stream, open `slot_17.mag` from `layout/` in
 Magic and use `gds write /tmp/slot-raw.gds` **before any flatten command**.
@@ -44,7 +45,7 @@ from an empty writable directory with `repo` set to the repository root.
 
 ## The 125 °C supply interface is the limiting geometry
 
-Full-slot extracted DC, internal load enabled, external pad unloaded, ideal
+Pre-capacitor-ECO full-slot extracted DC, internal load enabled, external pad unloaded, ideal
 VIN, voltage reference and both external grounds; no package or switch:
 
 | Point | VOUT | Internal array | VIN drawn | East / west VSS return |
@@ -77,8 +78,13 @@ dependent estimates, not converged maxima. The mesh excludes package, harness
 switch, diffusion/contact resistance and self-heating. Both mesh resolutions
 independently flag the east return overload.
 
-The harness is fixed. At this loaded FF point, at least 41.96 mA must leave the
-east return by another qualified path to meet even its nominal DC limit. Verify
-the alternate path, including its boundary and downstream harness metal, before
-rebalancing the slot. Do not tie in the independent 5 V domain or assume a
-pulsed-current allowance.
+**Rebalancing to west cannot close hot DC EM.** From the west `vss3v3` landing,
+`vert_power_connect_11` drops to the VSS entrance of pad 72 (`pad_vss3v3_5`).
+In the bare harness stream, the stack has 336 cuts per level (60.48 mA/level).
+At die x = 375.900 µm the connected metal cross-section is M2 only: two 9.50 µm
+and four 10.25 µm fingers, 60.00 µm total. This limits west to **40.20 mA**
+before crowding. The pad and shared ring are downstream of this section. East
+plus west can carry **at most 85.20 mA** continuous at 125 °C; hot FF needs
+125.62 mA. This is an exclusion bound, not an approved operating current. Even
+perfect sharing cannot qualify a 100 mA DC load on those two returns. Do not
+tie in the independent 5 V domain or assume a pulsed-current allowance.

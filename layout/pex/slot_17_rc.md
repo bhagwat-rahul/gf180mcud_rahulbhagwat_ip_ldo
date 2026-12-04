@@ -1,6 +1,18 @@
-# Slot 17 preload handoff: extracted verification
+# Slot 17: extracted verification
 
-[`slot_17_rc.spice`](slot_17_rc.spice) is the full RC subcircuit, not the resistor-shorted LVS or capacitor-open DC test deck. Its pin order is `VIN VSS VREF IBIAS EN STBY LDENB VOUT PGOOD`. Include the GF180MCU-D device models separately. Magic extracted the same MAG hierarchy as the delivered GDS: top `slot_17.mag` SHA-256 `f6bd9f523d605df202a85acb514e0a1c2e879123e9b3292b076e6b266d409667`, child `preload_handoff.mag` SHA-256 `8a5f687719eda53e8ff6a5eb96c80f12d7a96a38a11eb569cd7d3f4331a1dd0f`. The full RC deck SHA-256 is `011536b25d1d89fab1fa3cc44405f96afe5616ba96437210dcb62e3ad91d986f`.
+[`slot_17_rc.spice`](slot_17_rc.spice) is the distributed RC subcircuit. Its pin order is `VIN VSS VREF IBIAS EN STBY LDENB VOUT PGOOD`. Include the GF180MCU-D device models separately. The capacitor ECO reduces the top-level VOUT–VFB MIM to 13.13 µm square and the matched BP/BM sensing capacitors to 25.24 µm square. The extracted layout contains 91,973 interconnect resistors and 19,595 parasitic capacitors across 275 resistance-extracted nets. The deck SHA-256 is `042a1723f731775c3e9fbf75d28d633e58c93b7b8984e6be2b19be538e6073f7`. Collapsed-deck and GDS-readback LVS each match the updated schematic.
+
+### What changed on the new full-slot RC
+
+* **Loaded stability, SS / −40 °C / 3.0 V / 0.95 µA / 100 pF:** two-source Tian gives a single downward crossing at 11.07 MHz, PM 97.84° (target 60°). The dense 0.25 MHz sweep resolves a −1.64 dB peak at 64 MHz, below unity, versus the baseline's second downward crossing with only 8.3° PM. Gain margin improved from 0.27 to 2.22 dB: the peak is still close to unity. This is one operating point, not a full stability regression.
+* **Same corner, 22 µs load handoff:** VOUT stayed in 1.649–1.914 V (limit 1.62–1.98 V); PGOOD stayed above 2.94 V. Excursions increased versus the previous 1.663–1.891 V at this point. The ECO transient used an 8 ns maximum step.
+* **VIN step, 1 mA external / 100 pF / array disabled:** 300 mV in 100 ns, both directions and both returns. TT / 27 °C improved from 28.34 to 19.28 mV worst excursion; FF / 125 °C worsened from 24.42 to 25.91 mV. The latter fails 20 mV, even though both recover to within 1 mV in less than 4 µs. These use full-slot distributed RC with ideal port sources and 1 µA IBIAS.
+
+A separate SS / −40 °C light-load spot check applied only the 3.3 → 3.6 V edge and resolved the first 1.5 µs with a 0.5 ns maximum step. VOUT dipped 22.50 mV on the resized layout. The late oscillation shrank to 0.04 mV peak-to-peak in the final 0.2 µs, but the initial excursion still fails 20 mV. This is not a four-edge cold sweep.
+
+## Baseline before resizing the capacitors
+
+The remaining measurements below are for the previous preload-handoff deck (SHA-256 `011536b25d1d89fab1fa3cc44405f96afe5616ba96437210dcb62e3ad91d986f`), not signoff for the capacitor ECO. A four-edge VIN replay at 1 mA / 100 pF across five MOS corners at 27 and 125 °C gave a worst excursion of 31.42 mV (SS, 27 °C, 3.0 → 3.3 V in 100 ns). This is a lower bound on the worst excursion, not an all-temperature limit.
 
 All 275 device-terminal nets were resistance-extracted. All 91,972 interconnect resistors match the extracted endpoints and values; the deck also includes 19,593 interconnect capacitors, 941 MOS devices, 235 physical resistor segments and 38 MIM capacitors. Netgen uniquely matched the interconnect-shorted netlist to `ldo_top` from the editable schematic: 129 combined devices, 70 nets, nine matching pins.
 
@@ -37,3 +49,16 @@ Two independent full-window replays resolved the first 1.99 µs after **each** e
 Two-source Tian AC from 1 Hz to 1 GHz tested the three corners and three capacitors with the internal array enabled and disabled (18 cases). The zero-DC probe preserves the 37.7656 Ω VFB branch feeding all four EA input gates; the divider, feedforward capacitor and PGOOD stay on the other side. The instrumented DC biases agree with the uninstrumented full-RC solve. A focused sweep at 0.5 MHz spacing resolves the loaded high-frequency peak that a coarse log sweep underestimates.
 
 At SS, 3.0 V, −40 °C, array enabled and 100 pF, the first downward crossing near 16 MHz has about 97° margin. Gain rises back above unity at 59.0 MHz and crosses downward again at **66.9 MHz with only 8.3° margin**. At −180° the gain margin is **0.27 dB**. The previous slot without the handoff also fails at this point (66.8 MHz, about 9.5° from −180°). The new handoff is not the origin of this resonance. At loaded TT/100 pF the peak stays just below unity; its gain margin is only 0.42 dB. Passing the time-domain window does not clear this stability failure.
+
+## Additional extracted benches on the same slot
+
+| Check | Conditions and result |
+|---|---|
+| DC regulation | 5 MOS corners × −40/27/125 °C × 3.0/3.3/3.6 V; IBIAS = 1 µA; 21 loads per mode per point, internal array disabled. RUN, 0–10 mA external: 1.78844–1.80240 V. STANDBY, 0–1 mA: 1.80201–1.82251 V. Both within 1.8 V ±3%; PGOOD high. |
+| Standby IQ | VIN current less external load, plus imported bias and reference. Worst 19.45 µA in that grid; 19.87 µA in a separate FF/125 °C/3.6 V sweep at 1.05 µA bias. Limit 20 µA; no mismatch included. |
+| Dropout operating point | Sweep VIN down to 2.1 V with the array enabled and EN tracking VIN. At 2.1 V: TT 1.79575 V / 104.37 mA array, FF 1.79520 V / 112.50 mA, SS 1.79640 V / only 95.79 mA. At SS with an additional 5 mA external, 1.79008 V / 100.82 mA total useful load. This meets the 2.1 V headroom test at these operating points, not EM approval. In contrast, a 100 mA external sink on the sense pad reads only 1.674–1.675 V and exceeds the pad's rating by 10×. |
+| Startup/OFF and mode switching | TT, 27 °C, 3.3 V, 100 pF, array disabled. With 1.8 kΩ external, startup ranged from −4.27 mV to 1.82688 V, settled to 1.80038 V, discharged below 0.18 V within 0.38 µs of the end of EN fall, ended at 52 µV with PGOOD low. At 1 mA constant external load, RUN→STANDBY→RUN stayed within 1.76306–1.84781 V, PGOOD high. |
+| VIN steps | TT, 1 mA external, 100 pF, array disabled; 3.3→3.6→3.3 V and 3.3→3.0→3.3 V, each edge 100 ns. Peak deviations **28.05 and 28.46 mV**, both over the provisional 20 mV limit. Return to within 1 mV of baseline in 3.95 and 4.28 µs respectively (20 µs limit). |
+| PSRR and noise | 1 mA external, 100 pF, array disabled. Three SS/TT/FF operating points: 66.18–70.67 dB at 1 kHz and 29.27–30.87 dB at 1 MHz (targets 40/20 dB). TT output noise: 29.20 µVrms from 10 Hz to 100 kHz and 14.36 nV/√Hz at 1 MHz (targets 100/100). |
+
+All results above are standalone slot simulations with ideal external supplies and references. The full 45-point DC matrix is not full transient, stability, noise or mismatch coverage. No filled-die, thermal, package or pulse qualification is implied.

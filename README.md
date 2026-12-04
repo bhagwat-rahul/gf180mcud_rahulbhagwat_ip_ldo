@@ -3,8 +3,8 @@
 Single-slot LDO for **Chipalooza Challenge #3** (wafer.space, GF180MCU-D).
 The harness reads [gds/slot_17.gds](gds/slot_17.gds). Its hierarchical top is `slot_17`,
 1274.27 × 412.71 µm. **Not cleared for tapeout:** the extracted preload handoff
-clears the hot VIN limit, but east VSS exceeds its rating and the cold loaded
-loop misses the phase-margin target at 100 pF. See the [full-slot measurements](layout/pex/slot_17_rc.md)
+clears the hot VIN limit, but east VSS exceeds its rating. The resized capacitors
+target the previous loaded 100 pF stability failure. See the [full-slot measurements](layout/pex/slot_17_rc.md)
 and [physical checks](layout/STATUS.md). Earlier schematic and block results below
 are not signoff for the assembled slot.
 

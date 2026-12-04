@@ -51,12 +51,12 @@ N -100 590 -100 555 {lab=PG}
 C {lab_pin.sym} -100 555 0 0 {name=lffCbm0 lab=PG}
 N -100 650 -100 685 {lab=BM}
 C {lab_pin.sym} -100 685 0 0 {name=lffCbm1 lab=BM}
-C {gf180mcu_fd_pr/cap_mim_analog.sym} 190 620 0 0 {name=ffCsp model=cap_mim_2f0_m4m5_noshield spiceprefix=X W=28.404u L=28.404u m=1}
+C {gf180mcu_fd_pr/cap_mim_analog.sym} 190 620 0 0 {name=ffCsp model=cap_mim_2f0_m4m5_noshield spiceprefix=X W=25.24u L=25.24u m=1}
 N 190 590 190 555 {lab=VIN}
 C {lab_pin.sym} 190 555 0 0 {name=lffCsp0 lab=VIN}
 N 190 650 190 685 {lab=BP}
 C {lab_pin.sym} 190 685 0 0 {name=lffCsp1 lab=BP}
-C {gf180mcu_fd_pr/cap_mim_analog.sym} 480 620 0 0 {name=ffCsm model=cap_mim_2f0_m4m5_noshield spiceprefix=X W=28.404u L=28.404u m=1}
+C {gf180mcu_fd_pr/cap_mim_analog.sym} 480 620 0 0 {name=ffCsm model=cap_mim_2f0_m4m5_noshield spiceprefix=X W=25.24u L=25.24u m=1}
 N 480 590 480 555 {lab=VSS}
 C {lab_pin.sym} 480 555 0 0 {name=lffCsm0 lab=VSS}
 N 480 650 480 685 {lab=BM}

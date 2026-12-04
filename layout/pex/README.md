@@ -31,7 +31,9 @@ occupies 54,121.68 µm². This is a placement trial, not an assembled or wired
 slot. Full-chip fill must use the actual assembly rather than the rectangular
 macro bounding box, which includes space occupied by the load.
 
-## Verification
+## Verification before resizing the two sensing capacitors
+
+The current stage extraction (`711a9b0f1a32d19815aa694771e437811c402040e71b3b5d4c7eb1d0ee208ce5`) uses 25.24 µm square plates for `ffCsp` and `ffCsm`. The block results below used their previous dimensions. See the [full-slot measurements](slot_17_rc.md) for the capacitor ECO.
 
 | Check | Result |
 |---|---|

@@ -6,10 +6,10 @@ use ldo_bias  XBIAS
 timestamp 1796323820
 transform 1 0 95772 0 1 19670
 box 0 0 37200 4580
-use cap_w22p199_l22p199_m1  XCFF
-timestamp 1796320754
+use cap_w13p13_l13p13_m1  XCFF
+timestamp 1796391000
 transform 1 0 181804 0 1 37862
-box -2460 -3184 2654 3184
+box -646 -3184 2654 3184
 use cap_w54p72_l54p72_m1  XCPRE_D
 timestamp 1796320755
 transform 1 0 61760 0 1 81634
