@@ -4,6 +4,8 @@
 
 ### What changed on the new full-slot RC
 
+The comparisons below record the 60° / 20 mV limits used at the time of the ECO. Under the [current specification](../../SPEC.md), all 1,080 schematic PM cases meet 55° and all 60 schematic VIN steps meet 40 mV. The extracted TT and hot FF VIN steps meet 40 mV; full extracted PVT coverage remains open.
+
 * **Loaded stability, SS / −40 °C / 3.0 V / 0.95 µA / 100 pF:** two-source Tian gives a single downward crossing at 11.07 MHz, PM 97.84° (target 60°). The dense 0.25 MHz sweep resolves a −1.64 dB peak at 64 MHz, below unity, versus the baseline's second downward crossing with only 8.3° PM. Gain margin improved from 0.27 to 2.22 dB: the peak is still close to unity. This is one operating point, not a full stability regression.
 * **Same corner, 22 µs load handoff:** VOUT stayed in 1.649–1.914 V (limit 1.62–1.98 V); PGOOD stayed above 2.94 V. Excursions increased versus the previous 1.663–1.891 V at this point. The ECO transient used an 8 ns maximum step.
 * **VIN step, 1 mA external / 100 pF / array disabled:** 300 mV in 100 ns, both directions and both returns. TT / 27 °C improved from 28.34 to 19.28 mV worst excursion; FF / 125 °C worsened from 24.42 to 25.91 mV. The latter fails 20 mV, even though both recover to within 1 mV in less than 4 µs. These use full-slot distributed RC with ideal port sources and 1 µA IBIAS.

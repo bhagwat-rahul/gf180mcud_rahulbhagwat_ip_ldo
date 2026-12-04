@@ -18,6 +18,9 @@ from pathlib import Path
 
 import numpy as np
 
+from check_line import LINE_TRAN_MAX_MV, LINE_TRAN_RECOVERY_US
+from loopgain import PM_MIN_DEG
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -253,6 +256,9 @@ def main():
     add(f'Runner: `sim/run_all.sh --{args.mode} --load-steps {args.load_steps}`  ')
     add('')
     add(f'Raw decks, logs and per-case `.dat` files: `{os.path.relpath(work, ROOT)}`.')
+    add('Figures: [corner summary](plots/corner_summary.png), '
+        '[DC and transient waveforms](plots/ldo_results.png), '
+        '[loop gain](plots/ldo_loopgain.png).')
     add('')
     add('## Verdict')
     add('')
@@ -346,7 +352,8 @@ def main():
             add(f'AC cases flagged: **{len(flagged)}**.  These are included in '
                 '`run/ac.csv`; the count is not hidden in the verdict.')
             for r in flagged[:12]:
-                reason = 'invalid OP/gain' if not r.get('valid') else 'PM < 60°'
+                reason = ('invalid OP/gain' if not r.get('valid') else 'not a single downward crossing'
+                          if not r.get('single_crossover') else f'PM < {PM_MIN_DEG}°')
                 add(f'- `{r["name"]}` — {reason}')
             if len(flagged) > 12:
                 add(f'- … and {len(flagged) - 12} more in `run/ac.csv`.')
@@ -435,7 +442,7 @@ def main():
             add('')
             add(f'VIN step 3.3↔3.0/3.6 V, 100 ns edge: '
                 f'**{sum(1 for r in line_tr if r.get("ok"))}/{len(line_tr)}** '
-                'meet the provisional ≤20 mV / ≤20 µs gate; '
+                f'meet the ≤{LINE_TRAN_MAX_MV:g} mV / ≤{LINE_TRAN_RECOVERY_US:g} µs gate; '
                 f'deviation {min(r["deviation_mV"] for r in line_tr):.1f}–'
                 f'{max(r["deviation_mV"] for r in line_tr):.1f} mV, '
                 f'recovery max {max(r["recovery_us"] for r in line_tr):.2f} µs.')

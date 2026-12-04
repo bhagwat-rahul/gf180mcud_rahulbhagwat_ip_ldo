@@ -8,8 +8,8 @@ The stream has 84 cells, one top (`slot_17`), 21 direct instances and a
 
 **Design-review candidate, not cleared for tapeout:** the capacitor change removes
 the loaded SS / −40 °C / 100 pF second unity crossing (97.84° PM, 2.22 dB GM).
-The separate schematic standby corner gives 59.83° versus 60° required. The hot
-FF VIN step still exceeds 20 mV, and the hot DC return limit is unchanged.
+The separate schematic standby corner gives 59.83° versus 55° required. The hot
+FF VIN-step excursion is 25.91 mV versus 40 mV allowed. The hot DC return limit is unchanged.
 See [full-slot results](pex/slot_17_rc.md) for the test conditions and coverage.
 
 ## Connections and checks

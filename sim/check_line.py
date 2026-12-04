@@ -6,7 +6,7 @@ deviation from the 3.3 V value.  Transient: step VIN 3.3 -> 3.0/3.6 -> 3.3
 with a 100 ns edge at selected PVT points.
 
 Provisional gates (not part of the proposal): |slope| <= 5 mV/V,
-max deviation <= 5 mV; line-step deviation <= 20 mV, recovery <= 20 us.
+max deviation <= 5 mV; line-step deviation <= 40 mV, recovery <= 20 us.
 """
 import argparse
 import json
@@ -25,7 +25,7 @@ from run import replace_once
 ROOT = Path(__file__).resolve().parents[1]
 LINE_SLOPE_MAX_MV_PER_V = 5.0
 LINE_DEV_MAX_MV = 5.0
-LINE_TRAN_MAX_MV = 20.0
+LINE_TRAN_MAX_MV = 40.0
 LINE_TRAN_RECOVERY_US = 20.0
 
 

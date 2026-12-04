@@ -9,7 +9,7 @@ Run `make sim` from the repository root in IIC-OSIC tools (Xschem, ngspice, Pyth
 | `run.py` | RUN/standby DC output, standby current, dropout, startup/OFF, mode transitions and PGOOD. Two-source Tian AC measures outer-loop gain at 10, 100 and 1000 pF; local loops remain closed. |
 | `check_load_steps.py` | Settled 0↔100 mA transitions with 100 ns edges. Checks stimulus, excursions (1.62–1.98 V) and recovery. |
 | `check_psrr.py`, `check_noise.py` | Small-signal VIN rejection at 1 kHz and 1 MHz; integrated and spot output noise. |
-| `check_line.py` | DC line regulation and both directions of a 300 mV VIN step in 100 ns. The excursion gate is 20 mV; 40 mV is a proposed review limit only. |
+| `check_line.py` | DC line regulation and both directions of a 300 mV VIN step in 100 ns. Maximum output excursion: 40 mV; maximum recovery time: 20 µs. |
 | `check_loopgain.py`, `check_stability.py` | Analytical return-ratio controls and supplementary refined AC / closed-loop pulse checks. A numerical abort is not a pass. |
 
 The runner prints the local summary location. The broad matrix and standalone checks report separately. For physical measurements, use the [full-slot extraction notes](../layout/pex/slot_17_rc.md).

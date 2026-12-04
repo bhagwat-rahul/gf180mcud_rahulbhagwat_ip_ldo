@@ -8,6 +8,9 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
+from check_line import LINE_TRAN_MAX_MV
+from loopgain import PM_MIN_DEG
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -27,8 +30,8 @@ def main():
     psrr = read('psrr') or []
     metrics = [
         (dc, 'iq_total_max_A', 1e6, 'Standby current (µA)', 20),
-        (ac, 'min_pm_deg', 1, 'Phase margin, valid AC cases (°)', 60),
-        (line, 'deviation_mV', 1, 'VIN-step output excursion (mV)', 20),
+        (ac, 'min_pm_deg', 1, 'Phase margin, valid AC cases (°)', PM_MIN_DEG),
+        (line, 'deviation_mV', 1, 'VIN-step output excursion (mV)', LINE_TRAN_MAX_MV),
         (psrr, 'psrr_1k_db', 1, 'PSRR at 1 kHz (dB)', 40),
         (psrr, 'psrr_1m_db', 1, 'PSRR at 1 MHz (dB)', 20),
         (read('noise') or [], 'rms_10_100k_uv', 1, 'Noise, 10 Hz–100 kHz (µVrms)', 100),

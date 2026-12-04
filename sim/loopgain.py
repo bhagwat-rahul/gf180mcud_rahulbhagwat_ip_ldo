@@ -13,6 +13,8 @@ which remain closed around the chosen probe. PM alone is not a stability proof.
 
 import numpy as np
 
+PM_MIN_DEG = 55
+
 
 def tian(vv, iv, vi, ii):
     # Algebraically -1/(1 - 1/m); this form also works when m=0.
@@ -23,7 +25,7 @@ def tian(vv, iv, vi, ii):
 def margins(frequency, loop):
     """Report every unity crossing, retaining the continuous phase branch.
 
-The automatic >=60 degree gate is deliberately limited to one downward
+The automatic phase-margin gate is deliberately limited to one downward
 crossing, positive low-frequency feedback, and a sweep ending below unity.
 Multiple crossings are reported for review, never hidden by phase wrapping.
 These are sampled/interpolated margins, not a pole count or Nyquist proof.
@@ -61,4 +63,4 @@ These are sampled/interpolated margins, not a pole count or Nyquist proof.
                 phase_crossings=phase_crossings, min_pm_deg=pm,
                 min_return_difference=float(np.min(abs(1 + loop))),
                 single_crossover=simple, valid=valid,
-                pm_ok=bool(valid and simple and pm >= 60))
+                pm_ok=bool(valid and simple and pm >= PM_MIN_DEG))

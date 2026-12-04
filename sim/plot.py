@@ -9,6 +9,8 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
+from loopgain import PM_MIN_DEG
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -64,7 +66,7 @@ def main():
     method = 'Tian two-excitation' if selected and all(r.get('method') == 'Tian two-excitation' for r in selected) else 'Voltage-only approximation'
     axes[0].set(ylabel='Outer-loop return ratio (dB)', title=f'Typical / 27 °C / 3.3 V / 100 pF\n{method} — not multiloop signoff')
     axes[0].legend()
-    axes[1].axhline(-120, color='gray', linestyle='--', label='60° margin phase at unity crossing')
+    axes[1].axhline(PM_MIN_DEG - 180, color='gray', linestyle='--', label=f'{PM_MIN_DEG}° margin phase at unity crossing')
     axes[1].set(xlabel='Frequency (Hz)', ylabel='Phase (degrees)')
     axes[1].legend()
     fig.savefig(args.out / 'ldo_loopgain.png', dpi=170)
