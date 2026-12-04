@@ -56,7 +56,15 @@ The snapshot is untracked to avoid committing ~35 MB of images. The
 installed PDK at `/foss/pdks/gf180mcuD` remains authoritative for the
 exact models and rule decks, and is newer than the published docs.
 
-## Specification tests and current status
+## Fast line-rejection power stage (editable design)
+
+`schematics/ldo_power_stage.sch` adds a capacitively coupled differential pair that drives the pass array's internal `PG` net. PGOOD and standby switches bypass this path during startup and mode changes. The block is routed in `layout/ldo_power_stage.mag`; the [extracted SPICE model and placement notes](layout/pex/README.md) apply to this block, **not** to the previously delivered slot GDS.
+
+With the revised VIN routing and asymmetric standby driver timing, the schematic passes all 60 ±300 mV / 100 ns VIN steps (16.57 mV worst VOUT deviation, ≤5.55 µs recovery) and all 405 PSRR cases (worst 66.98 dB at 1 kHz and 27.93 dB at 1 MHz). The nominal RUN → STANDBY → RUN transient stays within 1.7807–1.8424 V. Standby IQ peaks at 19.61 µA. Of 1,080 Tian cases, 1,077 passed directly; the three FF/−40 °C/3.0 V/10 mA cases initially found a 1.664 V DC point. Enabling the LDO then applying the load reaches 1.80067 V; initializing the same AC fixtures from that operating point gives 82.83–96.65°. The minimum valid margin overall is 61.89°. See the [routed-stage checks](layout/pex/README.md#verification) for the separate extracted results.
+
+The previous fast-driver revision passed all 270 external 100 mA load steps (1.665–1.959 V). Its separate tight-tolerance pulse stability cross-check did not converge at nominal operating points. Neither is a full-slot signoff.
+
+## Earlier design and submitted GDS: baseline results
 
 Schematic results below use real GF180 MOS/poly/MIM models. The 1.2 V reference
 and 1 µA bias are ideal; mismatch, layout parasitics and package models are not
@@ -83,7 +91,7 @@ The exact-step gate (1.62–1.98 V) is wider than ±3%; see the caveat below.
 Supporting in-run transient: 10 cases with 10 µs and 100 ns edges; the 100 ns
 edge reaches 1.7380–1.8766 V and all cases settle inside ±3%.
 
-## Additional characterization (not in the proposal)
+## Baseline additional characterization (not in the proposal)
 
 These benches were added from the Razavi LDO review to cover supply rejection,
 line disturbance and output noise. They are **not part of the five-item
@@ -98,11 +106,11 @@ proposal**, so the limits below are provisional engineering targets.
 
 The PSRR and line-step results are the two findings to discuss in the review:
 the low-frequency PSRR is strong, but it rolls off to 11.9–26.3 dB at 1 MHz; a
-0.6 V, 100 ns input step produces 26.1–132.5 mV of output deviation (recovery
+0.3 V, 100 ns input step produces 26.1–132.5 mV of output deviation (recovery
 is sub-microsecond). Whether these are acceptable depends on the downstream
 domain's supply/noise sensitivity, which the proposal does not specify.
 
-## Delivery and physical checks
+## Submitted GDS: delivery and physical checks
 
 | Check | Result | Status |
 |---|---|---|
@@ -148,9 +156,7 @@ matrix. Raw decks/logs remain in ignored `.amp/in/run-all/`.
 - The high-value resistors use the manufacturable 1 kΩ/sq HRES device
   (`ppolyf_u_1k`) in both schematic and layout; the lengths preserve the
   nominal resistances. The table above is from the post-conversion run.
-- The characterization is **schematic-level**. The extracted PEX netlist exists
-  but has not been run through AC/transient/dropout/startup simulations, and
-  mismatch/Monte Carlo is not included.
+- The baseline tables do not establish extracted **full-slot** AC/transient/dropout/startup performance. The new power-stage results above use block PEX; neither includes mismatch/Monte Carlo.
 - The exact-step 1.62–1.98 V gate is provisional and wider than ±3%. The full
   270-case PVT matrix passes that gate; it does not meet ±3% during the edge.
 - The stability validation aborts on the known `vstby#branch` trap/LTE solver

@@ -16,6 +16,12 @@ C {iopin.sym} 980 -90 0 0 {name=p7 lab=PGOOD}
 C {ldo_softstart.sym} 200 160 0 0 {name=XSS}
 C {ldo_error_amp.sym} 700 100 0 0 {name=XEA}
 C {ldo_power_stage.sym} 1250 100 0 0 {name=XPWR}
+N 1400 100 1440 100 {lab=PB}
+C {lab_pin.sym} 1440 100 0 1 {name=lpwrpb lab=PB}
+N 1400 130 1440 130 {lab=STBY}
+C {lab_pin.sym} 1440 130 0 1 {name=lpwrst lab=STBY}
+N 1400 160 1440 160 {lab=PGOOD}
+C {lab_pin.sym} 1440 160 0 1 {name=lpwrpg lab=PGOOD}
 C {ldo_bias.sym} 200 650 0 0 {name=XBIAS}
 C {ldo_pgood.sym} 1250 700 0 0 {name=XPG}
 N 350 220 550 220 {lab=VREF_SS}

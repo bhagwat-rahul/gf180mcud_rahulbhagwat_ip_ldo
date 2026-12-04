@@ -173,11 +173,11 @@ Layout notes:
 ## 2. `ldo_power_stage.mag`
 
 Source: `ldo_power_stage` subckt. Pins: `VIN`, `VSS`, `EN`, `ENB`, `GATE`,
-`VOUT`. Items: 4. This is the 20 mm pass device and output discharge.
+`VOUT`, `PB`, `STBY`, `PGOOD`. The error amp drives `GATE`; the local line-rejection driver drives the pass array's internal gate `PG`. Do not short `PG` to `GATE` at the top level.
 
 | Device | Type / size | Terminals → nets |
 |---|---|---|
-| `XMPASS` | `pfet_03v3` W=50 µm L=0.28 µm, m=400 | `D`=VOUT, `G`=GATE, `S`=VIN, `B`=VIN |
+| `XMPASS` | `pfet_03v3` W=50 µm L=0.28 µm, m=400 | `D`=VOUT, `G`=PG, `S`=VIN, `B`=VIN |
 | `XMPOFF` | `pfet_03v3` W=40 µm L=0.5 µm | `D`=GATE, `G`=EN, `S`=VIN, `B`=VIN |
 | `XRDIS` | `ppolyf_u` W=10 µm L=14.114 µm (≈500 Ω) | `+`=DIS, `-`=VOUT, `B`=VSS |
 | `XMNDIS` | `nfet_03v3` W=20 µm L=0.5 µm | `D`=DIS, `G`=ENB, `S`=VSS, `B`=VSS |
@@ -185,7 +185,7 @@ Source: `ldo_power_stage` subckt. Pins: `VIN`, `VSS`, `EN`, `ENB`, `GATE`,
 Layout notes:
 
 - `XMPASS` is the dominant block. Use the finger grid as generated; do not
-  reorder fingers. Source bus to VIN, drain bus to VOUT, gate rail to GATE.
+  reorder fingers. Source bus to VIN, drain bus to VOUT, gate rail to PG.
   Strap both ends of the gate rail and both source/drain buses; a single-end
   feed creates a gate-delay gradient across 400 fingers.
 - Size the VIN/VOUT m1/m2/m3 straps for 100 mA DC plus transient. Use via
@@ -455,7 +455,7 @@ top-level passives. It is the floorplan/routing cell, not a leaf.
 |---|---|---|
 | `XSS` | `ldo_softstart` | VSS→VSS, ENB→ENB, VREF→VREF, VREF_SS→VREF_SS |
 | `XEA` | `ldo_error_amp` | VIN→VIN, VSS→VSS, PB→PB, ENB→ENB, STBY→STBY, VREF→VREF_SS, VFB→VFB, GATE→GATE |
-| `XPWR` | `ldo_power_stage` | VIN→VIN, VSS→VSS, EN→EN, ENB→ENB, GATE→GATE, VOUT→VOUT |
+| `XPWR` | `ldo_power_stage` | VIN→VIN, VSS→VSS, EN→EN, ENB→ENB, GATE→GATE, VOUT→VOUT, PB→PB, STBY→STBY, PGOOD→PGOOD |
 | `XBIAS` | `ldo_bias` | VIN→VIN, VSS→VSS, IBIAS→IBIAS, EN→EN, STBY→STBY, GATE→GATE, ENB→ENB, PB→PB |
 | `XPG` | `ldo_pgood` | VIN→VIN, VSS→VSS, PB→PB, EN→EN, ENB→ENB, VREF→VREF, VFB→VFB, PGOOD→PGOOD |
 | `XCS` | `ldo_startup` | VIN→VIN, VSS→VSS, COMP2→COMP2, GATE→GATE, VOUT→VOUT, ENB→ENB |

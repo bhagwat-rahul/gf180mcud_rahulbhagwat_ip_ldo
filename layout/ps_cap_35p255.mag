@@ -1,0 +1,35 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1796379376
+<< mimcap >>
+rect -3646 3446 3406 3526
+rect -3646 -3446 -3566 3446
+rect 3326 -3446 3406 3446
+rect -3646 -3526 3406 -3446
+<< mimcapcontact >>
+rect -3566 -3446 3326 3446
+<< metal4 >>
+rect -3766 3579 3784 3659
+rect -3766 3526 3616 3579
+rect -3766 -3526 -3646 3526
+rect 3406 -3526 3616 3526
+rect -3766 -3579 3616 -3526
+rect 3704 -3579 3784 3579
+rect -3766 -3659 3784 -3579
+<< via4 >>
+rect 3616 -3579 3704 3579
+<< metal5 >>
+rect 3616 3579 3704 3589
+rect 3616 -3589 3704 -3579
+rect -150 -3526 150 4190
+rect 3510 -4190 3810 3590
+rect -300 3890 300 4490
+rect -300 -4490 3960 -3890
+<< labels >>
+flabel metal5 -260 4150 -180 4230 0 FreeSans 700 0 0 0 PS_CAP_35P255_TOP
+port 0 nsew
+flabel metal5 3620 -4230 3700 -4150 0 FreeSans 700 0 0 0 PS_CAP_35P255_BOT
+port 1 nsew
+<< properties >>
+<< end >>

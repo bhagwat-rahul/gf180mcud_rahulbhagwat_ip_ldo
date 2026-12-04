@@ -20,6 +20,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ldo_tb_utils import base, make_net, pwl_line
 from check_loopgain import simulate
+from run import replace_once
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_SLOPE_MAX_MV_PER_V = 5.0
@@ -100,6 +101,8 @@ def main():
     p.add_argument('--out', type=Path, default=ROOT / '.amp/in/line')
     p.add_argument('--jobs', type=int, default=8)
     p.add_argument('--full', action='store_true')
+    p.add_argument('--power-stage-pex', action='store_true',
+                   help='Use the routed power-stage RC model in the otherwise schematic LDO')
     p.add_argument('--edge-ns', type=float, default=100.0)
     p.add_argument('--corners', nargs='+', default=None)
     p.add_argument('--temps', nargs='+', type=float, default=None)
@@ -109,6 +112,14 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     b = base(out)
+    if args.power_stage_pex:
+        pex = ROOT / 'layout/pex/ldo_power_stage_rc.spice'
+        pins = 'VIN VSS EN ENB GATE VOUT PB STBY PGOOD'
+        if f'.subckt ldo_power_stage_rc {pins}' not in pex.read_text().splitlines():
+            raise ValueError('Power-stage PEX port order changed; check the XPWR connection')
+        b = replace_once(b, f'XPWR {pins} ldo_power_stage\n',
+                         f'XPWR {pins} ldo_power_stage_rc\n')
+        b += f'\n.include "{pex}"\n.save v(vout)\n'
 
     if args.full:
         corners = args.corners or ['typical', 'ff', 'ss', 'fs', 'sf']
