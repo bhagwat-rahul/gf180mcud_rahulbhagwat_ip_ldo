@@ -1,8 +1,13 @@
 # Chipalooza Challenge #3 — 1.8 V, 100 mA LDO (GF180MCU-D, slot 17)
 
-Single-slot LDO submitted to **Chipalooza Challenge #3** (wafer.space,
-GF180MCU-D). The delivered layout is `gds/slot_17.gds` (top cell `slot_17`,
-1274.27 × 412.71 µm).
+Single-slot LDO for **Chipalooza Challenge #3** (wafer.space, GF180MCU-D).
+The current routed candidate is [gds/slot17.gds](gds/slot17.gds); the harness
+reads the same file as `gds/slot_17.gds`. Its hierarchical top is `slot_17`,
+1274.27 × 412.71 µm. **Not cleared for tapeout:** the extracted preload handoff
+clears the hot VIN limit, but east VSS exceeds its rating and the cold loaded
+loop misses the phase-margin target at 100 pF. See the [full-slot measurements](layout/pex/slot_17_rc.md)
+and [physical checks](layout/STATUS.md). Earlier schematic and block results below
+are not signoff for the assembled slot.
 
 ## Target specification (proposal)
 
@@ -110,7 +115,7 @@ the low-frequency PSRR is strong, but it rolls off to 11.9–26.3 dB at 1 MHz; a
 is sub-microsecond). Whether these are acceptable depends on the downstream
 domain's supply/noise sensitivity, which the proposal does not specify.
 
-## Submitted GDS: delivery and physical checks
+## Historical physical checks (earlier submitted GDS, not the current route)
 
 | Check | Result | Status |
 |---|---|---|
@@ -168,8 +173,8 @@ matrix. Raw decks/logs remain in ignored `.amp/in/run-all/`.
 - The extracted load clears 100 mA by only 1.19 mA at SS, −40 °C, VIN=3.0 V
   and IBIAS=0.95 µA. The nominal enable/disable transient holds PGOOD high;
   mismatch, full-chip power routing and self-heating remain pre-tapeout items.
-- The harness top still contains its pre-existing frame/slot10 failures
-  (8,721 violations); the slot itself adds none.
+- The earlier submitted layout added no violations to its 8,721-marker
+  harness baseline. That comparison does not qualify the current GDS.
 - 100 mA on-die operation still needs harness supply/return, package and
   thermal approval (~330 mW at nominal full load).
 

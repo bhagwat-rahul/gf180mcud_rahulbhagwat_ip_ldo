@@ -12,6 +12,7 @@ C {iopin.sym} 420 -90 0 0 {name=p3 lab=LDENB}
 C {iopin.sym} 560 -90 0 0 {name=p4 lab=VOUT}
 C {iopin.sym} 700 -90 0 0 {name=p5 lab=PGOOD}
 C {iopin.sym} 840 -90 0 0 {name=p6 lab=STBY}
+C {opin.sym} 980 -90 0 0 {name=p7 lab=LOAD_DIS}
 C {gf180mcu_fd_pr/pfet_03v3.sym} 200 150 0 0 {name=MPINV model=pfet_03v3 spiceprefix=X W=2u L=0.5u nf=1 m=1 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
 N 220 120 220 150 {lab=VIN}
 C {lab_pin.sym} 220 120 0 0 {name=lp1 lab=VIN}

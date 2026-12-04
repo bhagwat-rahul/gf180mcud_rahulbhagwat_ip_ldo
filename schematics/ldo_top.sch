@@ -80,7 +80,25 @@ N 2150 320 2150 340 {lab=PREG}
 C {gf180mcu_fd_pr/ppolyf_u.sym} 2210 370 0 0 {name=RPRE W=100u L=34.114u model=ppolyf_u spiceprefix=X m=1}
 C {lab_pin.sym} 2190 370 0 0 {name=lrb5 lab=VSS}
 N 2210 280 2210 340 {lab=PRE}
-N 2210 400 2210 430 {lab=VSS}
+N 2210 400 2210 450 {lab=RX}
+N 2210 450 2210 500 {lab=RX}
+N 2210 450 2350 450 {lab=RX}
+C {lab_wire.sym} 2270 450 0 0 {name=l45 lab=RX}
+C {gf180mcu_fd_pr/nfet_03v3.sym} 2190 530 0 0 {name=MHAND model=nfet_03v3 spiceprefix=X W=20u L=0.28u nf=1 m=10 ad=7.2p as=7.2p pd=40.72u ps=40.72u nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
+N 2210 530 2210 560 {lab=VSS}
+N 2210 560 2210 600 {lab=VSS}
+C {lab_pin.sym} 2210 600 0 0 {name=lhandss lab=VSS}
+C {gf180mcu_fd_pr/ppolyf_u.sym} 2350 530 0 0 {name=RKEEP W=30u L=30.703u model=ppolyf_u spiceprefix=X m=1}
+N 2350 450 2350 500 {lab=RX}
+C {lab_pin.sym} 2330 530 0 0 {name=lkeepb lab=VSS}
+N 2350 560 2350 600 {lab=VSS}
+C {lab_pin.sym} 2350 600 0 0 {name=lkeepss lab=VSS}
+C {gf180mcu_fd_pr/ppolyf_u_1k.sym} 2010 530 3 0 {name=RGATE W=1.0u L=496.878u model=ppolyf_u_1k spiceprefix=X m=1}
+C {lab_pin.sym} 2010 550 0 0 {name=lrgateb lab=VSS}
+N 1940 530 1980 530 {lab=LOAD_DIS}
+C {lab_pin.sym} 1940 530 0 0 {name=lhanddis lab=LOAD_DIS}
+N 2040 530 2170 530 {lab=GSW}
+C {lab_wire.sym} 2100 530 0 0 {name=lhandg lab=GSW}
 C {gf180mcu_fd_pr/pfet_03v3.sym} 2400 300 0 0 {name=MPDIO model=pfet_03v3 spiceprefix=X W=10u L=1u nf=1 m=1 ad="'int((nf+1)/2)*W/nf*0.18u'" as="'int((nf+2)/2)*W/nf*0.18u'" pd="'2*int((nf+1)/2)*(W/nf+0.18u)'" ps="'2*int((nf+2)/2)*(W/nf+0.18u)'" nrd="'0.18u/W'" nrs="'0.18u/W'" sa=0 sb=0 sd=0}
 N 2380 300 2380 330 {lab=PREG}
 N 2380 330 2420 330 {lab=PREG}
@@ -106,9 +124,9 @@ C {lab_wire.sym} 2000 460 0 0 {name=l41 lab=VOUT}
 C {lab_wire.sym} 2090 280 0 0 {name=l42 lab=VOUT}
 C {lab_wire.sym} 2210 280 0 0 {name=l43 lab=PRE}
 C {lab_wire.sym} 2150 340 0 0 {name=l44 lab=PREG}
-C {lab_wire.sym} 2210 430 0 0 {name=l45 lab=VSS}
 T {RUN: EN=1, STBY=0  |  STANDBY: EN=1, STBY=1  |  OFF: EN=0
-Feedback: 600 kohm / 1.2 Mohm. RUN preload: MPPRE + 120 ohm, ~14 mA nominal and ~9 mA hot/slow, off in STANDBY.
+Feedback: 600 kohm / 1.2 Mohm. In RUN, LOAD_DIS high bypasses RKEEP for full preload;
+with the on-die load active, MHAND opens and RKEEP stays in series with RPRE. PREG disables preload in STANDBY.
 RBLEED 360 kohm (~5 uA) is load compensation, not just a discharge helper.
 pplus_u (185 ohm/sq, TC +1375ppm/C vs nplus +1360ppm/C) keeps the same
 cold-heavy/hot-light bleed that fixes ss/-40C STANDBY PM and ff/125C IQ,
@@ -118,7 +136,7 @@ reverse-biased; the model includes those diodes.
 Compensation zero: RZERO 400 ohm in RUN; STANDBY opens MSWZ so RZB 18 kohm
 sets a ~20 kHz zero (STANDBY crossover is ~20 kHz, RUN crossover ~10 MHz).
 Mode sequencing: preload gate PREG turns off fast through MPDIO but returns slowly
-through RPRE_D/CPRE_D (1 Mohm, 6 pF); the amp delays the boost bias similarly.
+through RPRE_D/CPRE_D (500 kohm, 6 pF); the amp delays the boost bias similarly.
 PDK R/C devices; harness and package wrapper deferred.} 650 1040 0 0 0.3 0.3 {}
 N 50 160 10 160 {lab=VSS}
 C {lab_pin.sym} 10 160 0 0 {name=l6 lab=VSS}
@@ -205,3 +223,5 @@ N 3050 650 3000 650 {lab=STBY}
 C {lab_pin.sym} 3000 650 0 0 {name=lxlstby lab=STBY}
 N 3350 560 3400 560 {lab=VOUT}
 C {lab_pin.sym} 3400 560 0 0 {name=lxlvout lab=VOUT}
+N 3350 620 3400 620 {lab=LOAD_DIS}
+C {lab_pin.sym} 3400 620 0 1 {name=lxldis lab=LOAD_DIS}
