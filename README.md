@@ -1,8 +1,7 @@
 # Chipalooza Challenge #3 — 1.8 V, 100 mA LDO (GF180MCU-D, slot 17)
 
 Single-slot LDO for **Chipalooza Challenge #3** (wafer.space, GF180MCU-D).
-The current routed candidate is [gds/slot17.gds](gds/slot17.gds); the harness
-reads the same file as `gds/slot_17.gds`. Its hierarchical top is `slot_17`,
+The harness reads [gds/slot_17.gds](gds/slot_17.gds). Its hierarchical top is `slot_17`,
 1274.27 × 412.71 µm. **Not cleared for tapeout:** the extracted preload handoff
 clears the hot VIN limit, but east VSS exceeds its rating and the cold loaded
 loop misses the phase-margin target at 100 pF. See the [full-slot measurements](layout/pex/slot_17_rc.md)

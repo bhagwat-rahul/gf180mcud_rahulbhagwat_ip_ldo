@@ -1,6 +1,6 @@
 """Keep Magic M1 pin boundary polygons on drawn metal for stock GDS readback.
 
-Usage: python clip_slot_pin_annotations.py magic.gds slot17.gds
+Usage: python clip_slot_pin_annotations.py magic.gds slot_17.gds
 Only edit 34/10 boundaries. These are annotations, but the GF180 Magic
 reader paints them as M1. Keep instances and text; never flatten the output.
 """

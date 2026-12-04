@@ -1,7 +1,7 @@
 # Slot 17 routed candidate — not cleared for tapeout
 
 Open `slot_17.mag` in this directory with its `.magicrc`. The prefill GDS is
-`../gds/slot17.gds`; `../gds/slot_17.gds` is the harness-compatible link.
+`../gds/slot_17.gds`, the file used by the harness.
 SHA-256: `8a1b54040728f72d9e32659b78212e9a7f8292554a895153eef775a7c93b795b`.
 The stream has 84 cells, one top (`slot_17`), 21 direct instances and a
 1274.270 × 412.710 µm bounding box. Only extraction/check copies were flattened.
@@ -35,7 +35,7 @@ ground from the west return rather than through the preload branch.
 
 To regenerate the hierarchical stream, open `slot_17.mag` from `layout/` in
 Magic and use `gds write /tmp/slot-raw.gds` **before any flatten command**.
-Run `python scripts/clip_slot_pin_annotations.py /tmp/slot-raw.gds /tmp/slot17.gds`
+Run `python scripts/clip_slot_pin_annotations.py /tmp/slot-raw.gds /tmp/slot_17.gds`
 from the project root in the IIC container. This clips M1 pin annotation
 boundaries to actual M1: the stock Magic GDS reader interprets unsupported
 parts of these annotations as conducting metal. For RC extraction, run
