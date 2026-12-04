@@ -10,9 +10,11 @@
 
 A separate SS / −40 °C light-load spot check applied only the 3.3 → 3.6 V edge and resolved the first 1.5 µs with a 0.5 ns maximum step. VOUT dipped 22.50 mV on the resized layout. The late oscillation shrank to 0.04 mV peak-to-peak in the final 0.2 µs, but the initial excursion still fails 20 mV. This is not a four-edge cold sweep.
 
+**Schematic regressions:** the full suite found 59.83° PM in standby at SS, −40 °C, 3.6 V, 1 nF and zero external load (unchanged main: 61.89°; limit 60°). The new schematic also misses the 20 mV VIN limit in 20 of 60 transient cases; worst is 36.38 mV at FS, 125 °C, zero external load, falling VIN. Unchanged main passed all 60 schematic VIN cases. A 40 mV limit would cover the new schematic results but is not verified across PVT on the resized layout.
+
 ## Baseline before resizing the capacitors
 
-The remaining measurements below are for the previous preload-handoff deck (SHA-256 `011536b25d1d89fab1fa3cc44405f96afe5616ba96437210dcb62e3ad91d986f`), not signoff for the capacitor ECO. A four-edge VIN replay at 1 mA / 100 pF across five MOS corners at 27 and 125 °C gave a worst excursion of 31.42 mV (SS, 27 °C, 3.0 → 3.3 V in 100 ns). This is a lower bound on the worst excursion, not an all-temperature limit.
+The remaining measurements below are for the previous preload-handoff deck (SHA-256 `011536b25d1d89fab1fa3cc44405f96afe5616ba96437210dcb62e3ad91d986f`), not signoff for the capacitor ECO. A four-edge VIN replay at 1 mA / 100 pF across five MOS corners at −40, 27 and 125 °C gave a worst excursion of 67.46 mV (SF, −40 °C, 3.3 → 3.6 V in 100 ns). The largest excursion at 27 and 125 °C was 31.42 mV.
 
 All 275 device-terminal nets were resistance-extracted. All 91,972 interconnect resistors match the extracted endpoints and values; the deck also includes 19,593 interconnect capacitors, 941 MOS devices, 235 physical resistor segments and 38 MIM capacitors. Netgen uniquely matched the interconnect-shorted netlist to `ldo_top` from the editable schematic: 129 combined devices, 70 nets, nine matching pins.
 
