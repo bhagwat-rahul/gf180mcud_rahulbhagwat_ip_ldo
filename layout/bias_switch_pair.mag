@@ -1,0 +1,56 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1796335000
+<< nwell >>
+rect -458 -695 458 695
+<< nsubdiff >>
+rect -429 -666 429 -594
+rect -429 594 429 666
+rect -429 -594 -357 594
+rect 357 -594 429 594
+<< metal1 >>
+rect -423 -660 423 -600
+rect -423 600 423 660
+rect -423 -600 -363 600
+rect 363 -600 423 600
+rect -173 -520 -77 -450
+rect -173 450 -77 520
+rect 77 -520 173 -450
+rect 77 450 173 520
+rect -250 -398 -204 398
+rect 204 -398 250 398
+rect 227 -100 393 100
+<< nsubdiffcont >>
+rect -416 -455 -370 455
+rect 370 -455 416 455
+<< pmos >>
+rect -175 -400 -75 400
+rect 75 -400 175 400
+<< polysilicon >>
+rect -175 -521 -75 -400
+rect -175 400 -75 521
+rect 75 -521 175 -400
+rect 75 400 175 521
+<< polycontact >>
+rect -162 -508 -88 -462
+rect -162 462 -88 508
+rect 88 -508 162 -462
+rect 88 462 162 508
+<< pdiff >>
+rect -263 -400 -175 400
+rect -75 -400 75 400
+rect 175 -400 263 400
+<< pdiffc >>
+rect -250 -387 -204 387
+rect 204 -387 250 387
+<< labels >>
+rlabel metal1 393 0 393 0 0 VIN
+port 0 nsew
+rlabel metal1 125 485 125 485 0 ENB
+port 1 nsew
+rlabel metal1 -125 485 -125 485 0 STBY
+port 2 nsew
+rlabel metal1 -227 0 -227 0 0 ADSOURCE
+port 3 nsew
+<< end >>
