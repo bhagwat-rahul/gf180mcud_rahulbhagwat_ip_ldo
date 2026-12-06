@@ -2,8 +2,8 @@
 
 Open `slot_17.mag` in this directory with its `.magicrc`. The prefill GDS is
 `../gds/slot_17.gds`, the file used by the harness.
-SHA-256: `a0e36fc1867c6bac38a25199a2eec5b63b4bd4bfb01a4bc362cadd5c276ba530`.
-The stream has 84 cells, one top (`slot_17`), 21 direct instances and a
+SHA-256: `c0245dc65c0fbab544118affee40082345f7527d2619b006cbdc845522d128a0`.
+The stream has 85 cells, one top (`slot_17`), 21 direct instances and a
 1274.270 × 412.710 µm bounding box. Only extraction/check copies were flattened.
 
 **Design-review candidate, not cleared for tapeout:** the capacitor change removes
@@ -21,6 +21,7 @@ See [full-slot results](pex/slot_17_rc.md) for the test conditions and coverage.
 | VOUT | West `s17_an[0]` (sense/light external load; not a 100 mA output pad) |
 | VREF / IBIAS | `analog_bus0` / `ibias0` |
 | EN / STBY / LDENB | `dig_in[0]` / `[4]` / `[8]` |
+| LSEL0 … LSEL3 | `dig_in[12]` … `[15]`, least to most significant |
 | PGOOD | `dig_out[0]` |
 | Unused digital outputs | `dig_out[1]` through `[11]`, each tied to 3.3 V-domain VSS through its own 0.50 × 0.28 µm M3 resistor (`rm3`) |
 
@@ -31,10 +32,10 @@ ground from the west return rather than through the preload branch.
 | Check on this revision | Result |
 |---|---|
 | Native Magic `drc(full)` / stream feedback / antenna | 0 / 0 / 0 |
-| Netgen vs [slot schematic](../schematics/slot_17.sch) | Native and stock Magic readback of the delivered GDS: unique, 140 combined devices, 81 nets, 20 matching pins. Readback extracted one `rm3` from each unused output to VSS. |
+| Netgen vs [slot schematic](../schematics/slot_17.sch) | Native and stock Magic readback of the delivered GDS: unique, 160 combined devices, 93 nets, 24 matching pins, including the eleven `rm3` output ties. |
 | GF180-D KLayout full slot deck, prefill | 23 markers: `DCF.1a` ×21, `DCF.1b` ×1, `PL.8` ×1; no other markers, including antenna |
 | Dummy fill and surrounding-harness crop | Not rerun on this ECO. Final fill is applied at die level. |
-| Native distributed PEX | The saved nine-port deck predates the output tie-offs. No new distributed-RC simulation was run for this pin-only change. |
+| Native distributed PEX | The saved 24-port deck includes the programmable load and output ties. All 16 codes were monotonic at cold SS, nominal TT and hot FF ([results](pex/slot_17_rc.md)). Earlier stability and VIN-step numbers above predate the selector. |
 
 To regenerate the hierarchical stream, open `slot_17.mag` from `layout/` in
 Magic and use `gds write /tmp/slot-raw.gds` **before any flatten command**.

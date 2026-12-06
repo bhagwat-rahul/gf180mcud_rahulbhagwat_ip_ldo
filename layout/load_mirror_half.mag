@@ -83,7 +83,11 @@ rect 6502 810 6570 930
 rect 7030 810 7098 930
 rect 7558 810 7626 930
 rect 8086 810 8154 930
-rect -150 930 8470 1010
+rect -150 930 255 1010
+rect 673 930 783 1010
+rect 1201 930 1839 1010
+rect 2257 930 3951 1010
+rect 4369 930 8470 1010
 << pdiff >>
 rect -110 -800 8430 800
 << pdiffc >>
@@ -257,5 +261,13 @@ flabel metal3 4000 -1750 4320 -1670 0 FreeSans 700 0 0 0 D
 port 2 nsew
 flabel metal1 4000 1072 4320 1176 0 FreeSans 700 0 0 0 B
 port 3 nsew
+rlabel metal1 728 970 728 970 0 G1
+port 4 nsew
+rlabel metal1 1256 970 1256 970 0 G2
+port 5 nsew
+rlabel metal1 2312 970 2312 970 0 G3
+port 6 nsew
+rlabel metal1 4424 970 4424 970 0 G4
+port 7 nsew
 << properties >>
 << end >>

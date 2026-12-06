@@ -225,3 +225,7 @@ N 3350 560 3400 560 {lab=VOUT}
 C {lab_pin.sym} 3400 560 0 0 {name=lxlvout lab=VOUT}
 N 3350 620 3400 620 {lab=LOAD_DIS}
 C {lab_pin.sym} 3400 620 0 1 {name=lxldis lab=LOAD_DIS}
+C {ipin.sym} 3350 690 0 0 {name=pSel0 lab=LSEL0}
+C {ipin.sym} 3350 720 0 0 {name=pSel1 lab=LSEL1}
+C {ipin.sym} 3350 750 0 0 {name=pSel2 lab=LSEL2}
+C {ipin.sym} 3350 780 0 0 {name=pSel3 lab=LSEL3}

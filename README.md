@@ -8,6 +8,8 @@ A PMOS pass bank regulates nominal 3.3 V to 1.8 V. The error amplifier compares 
 
 `EN=0` turns the regulator off and discharges VOUT. With `EN=1`, `STBY=0` selects RUN and `STBY=1` selects low-current standby. In RUN the internal test load can turn on after `PGOOD` when `LDENB=0`; the preload reduces as the test load takes over. The VOUT pad is for sensing or light loading, not delivering 100 mA off-chip.
 
+Set `dig_in[15:12]` **while the load is disabled** (`LDENB=1`, `dig_in[8]`). Bit 12 is the LSB. Then clear `LDENB` to apply the selected current. There are 16 active settings: `0x0` selects 1/16 of the mirror, `0x7` selects half, and `0xF` selects full scale. At nominal extracted DC these draw **7.86, 58.33 and 110.76 mA** from VOUT, respectively. Zero is not off. The steps are monotonic, not calibrated; changing several bits while enabled is not specified to be glitch-free.
+
 ## Specification
 
 [SPEC.md](SPEC.md) lists the targets, test conditions and measured pass/fail status. It separates schematic results from extracted-slot checks and the harness continuous-current limit.

@@ -18,3 +18,7 @@ C {iopin.sym} 400 150 0 1 {name=p8 lab=PGOOD}
 C {opin.sym} 620 40 0 0 {name=p9 lab=dig_out[1:11]}
 C {gf180mcu_fd_pr/rm3.sym} 620 70 0 0 {name=RTIE[1:11] W=0.28u L=0.50u model=rm3 spiceprefix=X m=1}
 C {lab_pin.sym} 620 100 0 0 {name=l0 lab=VSS}
+C {ipin.sym} 400 190 0 0 {name=pSel0 lab=LSEL0}
+C {ipin.sym} 400 220 0 0 {name=pSel1 lab=LSEL1}
+C {ipin.sym} 400 250 0 0 {name=pSel2 lab=LSEL2}
+C {ipin.sym} 400 280 0 0 {name=pSel3 lab=LSEL3}

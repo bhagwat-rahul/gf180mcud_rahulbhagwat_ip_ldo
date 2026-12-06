@@ -78,3 +78,7 @@ N 1250 370 1250 330 {lab=VOUT}
 C {lab_pin.sym} 1250 330 0 0 {name=l21 lab=VOUT}
 N 1250 430 1250 470 {lab=0}
 C {lab_pin.sym} 1250 470 0 0 {name=l22 lab=0}
+C {lab_pin.sym} 400 240 0 0 {name=pSel0 lab=VIN}
+C {lab_pin.sym} 400 270 0 0 {name=pSel1 lab=VIN}
+C {lab_pin.sym} 400 300 0 0 {name=pSel2 lab=VIN}
+C {lab_pin.sym} 400 330 0 0 {name=pSel3 lab=VIN}

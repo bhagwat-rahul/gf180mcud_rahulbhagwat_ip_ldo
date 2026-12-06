@@ -7,6 +7,7 @@ Run `make sim` from the repository root in IIC-OSIC tools (Xschem, ngspice, Pyth
 | Bench | Measurement |
 |---|---|
 | `run.py` | RUN/standby DC output, standby current, dropout, startup/OFF, mode transitions and PGOOD. Two-source Tian AC measures outer-loop gain at 10, 100 and 1000 pF; local loops remain closed. |
+| `check_load_codes.py` | Measures the current entering `ldo_load` from VOUT for every static code at cold SS, nominal TT and hot FF. Checks regulation, monotonic steps, ≥100 mA at full scale, and that `LDENB`, standby and regulator-off override full scale. |
 | `check_load_steps.py` | Settled 0↔100 mA transitions with 100 ns edges. Checks stimulus, excursions (1.62–1.98 V) and recovery. |
 | `check_psrr.py`, `check_noise.py` | Small-signal VIN rejection at 1 kHz and 1 MHz; integrated and spot output noise. |
 | `check_line.py` | DC line regulation and both directions of a 300 mV VIN step in 100 ns. Maximum output excursion: 40 mV; maximum recovery time: 20 µs. |

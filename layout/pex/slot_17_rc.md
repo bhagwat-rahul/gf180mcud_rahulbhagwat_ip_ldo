@@ -1,10 +1,18 @@
 # Slot 17: extracted verification
 
-This nine-port characterization predates the eleven digital output tie-offs. For the current twenty-port slot LVS and stream checks, see [layout status](../STATUS.md).
+The current [distributed RC deck](slot_17_rc.spice) has 24 ports: `VIN VSS VREF IBIAS EN STBY LDENB VOUT PGOOD`, followed by `dig_out[1]` through `dig_out[11]` in ascending order, then `LSEL0 LSEL1 LSEL2 LSEL3`. Include the GF180MCU-D transistor, resistor and MIM model decks. Its SHA-256 is `f753087ddd45a144e3e04904a0ab5d80a2d0cc8da3b1bbe2e3acd26f1a4d4284`; it contains 92,120 interconnect resistors and 19,872 parasitic capacitors. See [layout status](../STATUS.md) for GDS readback.
 
-[`slot_17_rc.spice`](slot_17_rc.spice) is the distributed RC subcircuit. Its pin order is `VIN VSS VREF IBIAS EN STBY LDENB VOUT PGOOD`. Include the GF180MCU-D device models separately. The capacitor ECO reduces the top-level VOUT–VFB MIM to 13.13 µm square and the matched BP/BM sensing capacitors to 25.24 µm square. The extracted layout contains 91,973 interconnect resistors and 19,595 parasitic capacitors across 275 resistance-extracted nets. The deck SHA-256 is `042a1723f731775c3e9fbf75d28d633e58c93b7b8984e6be2b19be538e6073f7`. Collapsed-deck and GDS-readback LVS each match the updated schematic.
+**Programmable-load DC:** no external output load; both VSS returns connected. Current is the sum entering the 210 output devices, not VIN current. All 16 enabled codes increased monotonically, VOUT remained within ±3%, and PGOOD stayed high. With the load disabled the worst bank leakage at these three points was 0.37 µA.
 
-### What changed on the new full-slot RC
+| Operating point | `0x0` (mA) | `0x7` (mA) | `0xF` (mA) |
+|---|---:|---:|---:|
+| SS / −40 °C / 3.0 V / 0.95 µA bias | 7.38 | 54.55 | 103.06 |
+| TT / 27 °C / 3.3 V / 1.00 µA bias | 7.86 | 58.33 | 110.76 |
+| FF / 125 °C / 3.6 V / 1.05 µA bias | 8.33 | 62.07 | 118.38 |
+
+At the same three operating points, a **capacitance-only extracted slot transient** toggled `LDENB` off→on→off with 100 ns edges at fixed codes `0x0` and `0xF`, 100 pF on VOUT. Across the six 22 µs runs VOUT stayed in 1.675–1.899 V and PGOOD stayed high. The bench weakly referenced otherwise floating capacitance-only frame nodes to ground (1 TΩ). This is not a distributed-RC transient, a phase-margin sweep, or a live-code-change test.
+
+### Historical nine-port results: before the programmable load and output ties
 
 The comparisons below record the 60° / 20 mV limits used at the time of the ECO. Under the [current specification](../../SPEC.md), all 1,080 schematic PM cases meet 55° and all 60 schematic VIN steps meet 40 mV. The extracted TT and hot FF VIN steps meet 40 mV; full extracted PVT coverage remains open.
 

@@ -96,6 +96,7 @@ run_step() {
 
 # 1. Analytical loop-gain controls (no PDK needed).
 run_step loopgain python3 sim/check_loopgain.py --out "$WORK/loopgain"
+run_step load-codes python3 sim/check_load_codes.py
 
 # 2. Broad DC/AC/dropout/transient/startup/PGOOD matrix.
 if [[ "$REUSE" == 1 && -f "$WORK/run/results.json" ]]; then
@@ -157,7 +158,7 @@ run_step summarize python3 sim/summarize.py \
 run_step review python3 sim/make_review_plots.py --results "$RESULTS"
 
 failed=0
-for name in loopgain run load-steps psrr line noise stability plots schematics summarize review; do
+for name in loopgain load-codes run load-steps psrr line noise stability plots schematics summarize review; do
     [[ -f "$WORK/$name.exit" ]] || continue
     code="$(cat "$WORK/$name.exit")"
     if [[ "$code" != 0 ]]; then
