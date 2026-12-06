@@ -1,14 +1,16 @@
 # Slot 17: extracted verification
 
-The current [distributed RC deck](slot_17_rc.spice) has 24 ports: `VIN VSS VREF IBIAS EN STBY LDENB VOUT PGOOD`, followed by `dig_out[1]` through `dig_out[11]` in ascending order, then `LSEL0 LSEL1 LSEL2 LSEL3`. Include the GF180MCU-D transistor, resistor and MIM model decks. Its SHA-256 is `f753087ddd45a144e3e04904a0ab5d80a2d0cc8da3b1bbe2e3acd26f1a4d4284`; it contains 92,120 interconnect resistors and 19,872 parasitic capacitors. See [layout status](../STATUS.md) for GDS readback.
+The current [distributed RC deck](slot_17_rc.spice) has 24 ports: `VIN VSS VREF IBIAS EN STBY LDENB VOUT PGOOD`, followed by `dig_out[1]` through `dig_out[11]` in ascending order, then `LSEL0 LSEL1 LSEL2 LSEL3`. Include the GF180MCU-D transistor, resistor and MIM model decks. Its SHA-256 is `e08d6b1ee14badad1aaeb37f19cf8401dc8a05bc02bbd956bf2a817f6f66f954`; it contains 92,132 interconnect resistors and 19,876 parasitic capacitors. See [layout status](../STATUS.md) for GDS readback.
 
-**Programmable-load DC:** no external output load; both VSS returns connected. Current is the sum entering the 210 output devices, not VIN current. All 16 enabled codes increased monotonically, VOUT remained within ±3%, and PGOOD stayed high. With the load disabled the worst bank leakage at these three points was 0.37 µA.
+**Southwest bus taps:** comparing the distributed resistor networks before and after rerouting, effective resistance from the west VOUT pad to the top feedback resistor fell from 74.30 to 24.07 Ω. With both VSS ports grounded, resistance from the PGOOD hysteresis NMOS source fell from 15.44 to 11.63 Ω; from the soft-start discharge NMOS source it fell from 15.96 to 10.82 Ω. These are local sense and return paths, not the load-bank supply resistance.
+
+**Programmable-load DC:** no external output load; both VSS returns connected. Current is the sum entering the 210 output devices, not VIN current. All 16 enabled codes increased monotonically, VOUT remained within ±3%, and PGOOD stayed high. With the load disabled the worst bank leakage at these three points was 0.36 µA.
 
 | Operating point | `0x0` (mA) | `0x7` (mA) | `0xF` (mA) |
 |---|---:|---:|---:|
-| SS / −40 °C / 3.0 V / 0.95 µA bias | 7.38 | 54.55 | 103.06 |
-| TT / 27 °C / 3.3 V / 1.00 µA bias | 7.86 | 58.33 | 110.76 |
-| FF / 125 °C / 3.6 V / 1.05 µA bias | 8.33 | 62.07 | 118.38 |
+| SS / −40 °C / 3.0 V / 0.95 µA bias | 7.37 | 54.47 | 102.86 |
+| TT / 27 °C / 3.3 V / 1.00 µA bias | 7.85 | 58.24 | 110.54 |
+| FF / 125 °C / 3.6 V / 1.05 µA bias | 8.32 | 61.98 | 118.15 |
 
 At the same three operating points, a **capacitance-only extracted slot transient** toggled `LDENB` off→on→off with 100 ns edges at fixed codes `0x0` and `0xF`, 100 pF on VOUT. Across the six 22 µs runs VOUT stayed in 1.675–1.899 V and PGOOD stayed high. The bench weakly referenced otherwise floating capacitance-only frame nodes to ground (1 TΩ). This is not a distributed-RC transient, a phase-margin sweep, or a live-code-change test.
 

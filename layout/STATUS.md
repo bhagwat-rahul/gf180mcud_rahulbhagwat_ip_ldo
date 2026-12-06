@@ -2,7 +2,7 @@
 
 Open `slot_17.mag` in this directory with its `.magicrc`. The prefill GDS is
 `../gds/slot_17.gds`, the file used by the harness.
-SHA-256: `c0245dc65c0fbab544118affee40082345f7527d2619b006cbdc845522d128a0`.
+SHA-256: `297f265fd6c4d1fc56506e4a573e2d9b8ceeb1313cb18503dba2fab9ecc7779a`.
 The stream has 85 cells, one top (`slot_17`), 21 direct instances and a
 1274.270 × 412.710 µm bounding box. Only extraction/check copies were flattened.
 
