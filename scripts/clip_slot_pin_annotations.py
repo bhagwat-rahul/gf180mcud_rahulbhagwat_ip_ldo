@@ -1,8 +1,8 @@
 """Keep Magic M1 pin boundary polygons on drawn metal for stock GDS readback.
 
 Usage: python clip_slot_pin_annotations.py magic.gds slot_17.gds
-Only edit 34/10 boundaries. These are annotations, but the GF180 Magic
-reader paints them as M1. Keep instances and text; never flatten the output.
+Clip 34/10 pin boundaries and complete the top-level M3 resistor markers
+needed for GF180 Magic readback. Keep instances and text; never flatten.
 """
 
 import sys
@@ -34,6 +34,10 @@ def clip(source, destination):
                 shapes.insert(annotation & metal)
     # Restore annotations supported by metal drawn only at the parent level.
     top.shapes(pins).insert(supported - db.Region(top.begin_shapes_rec(pins)))
+    # The PDK writes MET3RES but its reader recognizes rm3 only where both
+    # MET3RES and RESDEF cover M3. This adds identification, not conductor.
+    m3res, resdef = layout.layer(110, 13), layout.layer(110, 5)
+    top.shapes(resdef).insert(db.Region(top.shapes(m3res)) - db.Region(top.shapes(resdef)))
     layout.write(destination)
 
 

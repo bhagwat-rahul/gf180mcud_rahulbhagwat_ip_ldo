@@ -1,5 +1,7 @@
 # Slot 17: extracted verification
 
+This nine-port characterization predates the eleven digital output tie-offs. For the current twenty-port slot LVS and stream checks, see [layout status](../STATUS.md).
+
 [`slot_17_rc.spice`](slot_17_rc.spice) is the distributed RC subcircuit. Its pin order is `VIN VSS VREF IBIAS EN STBY LDENB VOUT PGOOD`. Include the GF180MCU-D device models separately. The capacitor ECO reduces the top-level VOUT–VFB MIM to 13.13 µm square and the matched BP/BM sensing capacitors to 25.24 µm square. The extracted layout contains 91,973 interconnect resistors and 19,595 parasitic capacitors across 275 resistance-extracted nets. The deck SHA-256 is `042a1723f731775c3e9fbf75d28d633e58c93b7b8984e6be2b19be538e6073f7`. Collapsed-deck and GDS-readback LVS each match the updated schematic.
 
 ### What changed on the new full-slot RC

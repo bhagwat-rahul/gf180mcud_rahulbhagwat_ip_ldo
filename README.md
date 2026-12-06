@@ -1,6 +1,6 @@
 # Chipalooza 3 · Slot 17 · GF180MCU-D LDO
 
-The harness imports [gds/slot_17.gds](gds/slot_17.gds), a hierarchical 1274.27 × 412.71 µm design with top cell `slot_17`. The editable [Xschem design](schematics/ldo_top.sch) and [Magic slot](layout/slot_17.mag) match by LVS, including GDS readback. This is a design-review candidate, not a qualified 100 mA continuous regulator in the harness.
+The harness imports [gds/slot_17.gds](gds/slot_17.gds), a hierarchical 1274.27 × 412.71 µm design with top cell `slot_17`. The [slot schematic](schematics/slot_17.sch) wraps the [LDO core](schematics/ldo_top.sch) and ties off the eleven unused digital outputs. It matches the [Magic slot](layout/slot_17.mag) by LVS, including GDS readback. Passing design review does not qualify 100 mA continuous operation in the harness.
 
 ## Operation
 

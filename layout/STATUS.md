@@ -2,7 +2,7 @@
 
 Open `slot_17.mag` in this directory with its `.magicrc`. The prefill GDS is
 `../gds/slot_17.gds`, the file used by the harness.
-SHA-256: `dec67a3bd46259957bad256dddcb8a20ef05959041e0ffff3c22625609ac51a6`.
+SHA-256: `a0e36fc1867c6bac38a25199a2eec5b63b4bd4bfb01a4bc362cadd5c276ba530`.
 The stream has 84 cells, one top (`slot_17`), 21 direct instances and a
 1274.270 × 412.710 µm bounding box. Only extraction/check copies were flattened.
 
@@ -22,6 +22,7 @@ See [full-slot results](pex/slot_17_rc.md) for the test conditions and coverage.
 | VREF / IBIAS | `analog_bus0` / `ibias0` |
 | EN / STBY / LDENB | `dig_in[0]` / `[4]` / `[8]` |
 | PGOOD | `dig_out[0]` |
+| Unused digital outputs | `dig_out[1]` through `[11]`, each tied to 3.3 V-domain VSS through its own 0.50 × 0.28 µm M3 resistor (`rm3`) |
 
 The pass array and internal load share a distributed VOUT bus. The mirror
 reference has a separate VIN feed. The bias and feedback divider pick up
@@ -30,17 +31,17 @@ ground from the west return rather than through the preload branch.
 | Check on this revision | Result |
 |---|---|
 | Native Magic `drc(full)` / stream feedback / antenna | 0 / 0 / 0 |
-| Netgen vs editable schematic | Native and stock Magic readback of the delivered GDS: unique, 129 combined devices, 70 nets, nine matching pins |
+| Netgen vs [slot schematic](../schematics/slot_17.sch) | Native and stock Magic readback of the delivered GDS: unique, 140 combined devices, 81 nets, 20 matching pins. Readback extracted one `rm3` from each unused output to VSS. |
 | GF180-D KLayout full slot deck, prefill | 23 markers: `DCF.1a` ×21, `DCF.1b` ×1, `PL.8` ×1; no other markers, including antenna |
 | Dummy fill and surrounding-harness crop | Not rerun on this ECO. Final fill is applied at die level. |
-| Native distributed PEX | 275 terminal nets, 91,973 interconnect resistors, 19,595 parasitic capacitors; collapsed-interconnect LVS matches uniquely |
+| Native distributed PEX | The saved nine-port deck predates the output tie-offs. No new distributed-RC simulation was run for this pin-only change. |
 
 To regenerate the hierarchical stream, open `slot_17.mag` from `layout/` in
 Magic and use `gds write /tmp/slot-raw.gds` **before any flatten command**.
 Run `python scripts/clip_slot_pin_annotations.py /tmp/slot-raw.gds /tmp/slot_17.gds`
 from the project root in the IIC container. This clips M1 pin annotation
 boundaries to actual M1: the stock Magic GDS reader interprets unsupported
-parts of these annotations as conducting metal. For RC extraction, run
+parts of these annotations as conducting metal. It also supplies the RESDEF marker required for stock Magic to read the M3 tie resistors back as devices. For RC extraction, run
 `magic -dnull -noconsole -rcfile "$repo/layout/.magicrc" "$repo/layout/pex/extract_slot.tcl"`
 from an empty writable directory with `repo` set to the repository root.
 
