@@ -10,16 +10,14 @@ A PMOS pass bank regulates nominal 3.3 V to 1.8 V. The error amplifier compares 
 
 Set `dig_in[15:12]` **while the load is disabled** (`LDENB=1`, `dig_in[8]`). Bit 12 is the LSB. Then clear `LDENB` to apply the selected current. There are 16 active settings: `0x0` selects 1/16 of the mirror, `0x7` selects half, and `0xF` selects full scale. At nominal extracted DC these draw **7.85, 58.24 and 110.54 mA** from VOUT, respectively. Zero is not off. The steps are monotonic, not calibrated; changing several bits while enabled is not specified to be glitch-free.
 
-## Specification
+## Verify the [electrical specification](SPEC.md)
 
-[SPEC.md](SPEC.md) lists the targets, test conditions and measured pass/fail status. It separates schematic results from extracted-slot checks and the harness continuous-current limit.
-
-## Run the schematic tests
-
-From the repository root in the IIC-OSIC tools container with the GF180MCU-D PDK installed:
+From the repository root inside IIC-OSIC with the GF180MCU-D PDK installed:
 
 ```sh
-make sim
+make test
 ```
 
-This regenerates local characterization data, plots and a pass/fail summary. A nonzero exit means at least one check failed; it does not suppress the measurements. See [bench coverage](sim/README.md) for the difference between schematic characterization and physical verification.
+Read `results/SUMMARY.md` for the verdict and worst measurements. A failed bench returns a nonzero exit and prints its log path. `make sim-quick` runs a smaller schematic check and writes `results/quick/SUMMARY.md` separately.
+
+The full run tests the editable schematic and checks hot-corner PSRR on the saved slot RC extraction. It does not regenerate the layout or qualify the harness. See [bench coverage](sim/README.md) and [physical checks](layout/STATUS.md).

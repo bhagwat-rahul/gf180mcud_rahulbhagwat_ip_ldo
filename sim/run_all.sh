@@ -83,14 +83,29 @@ done
 echo "[run_all] root=$ROOT"
 echo "[run_all] mode=$MODE jobs=$JOBS load-steps=$LOAD_STEPS extra=$EXTRA_TESTS pdk=$PDK_ROOT/$PDK"
 
+# Never publish an earlier pass when a bench aborts before writing its JSON.
+rm -f "$RESULTS/SUMMARY.md" "$RESULTS/manifest.json" "$WORK/stability/ERROR.txt" || exit 2
+for name in loopgain run load-steps psrr slot-psrr line noise stability; do
+    if [[ "$name" == run && "$REUSE" == 1 && -f "$WORK/run/results.json" ]]; then
+        continue
+    fi
+    rm -f "$WORK/$name.exit" "$WORK/$name/results.json" "$RESULTS/$name/results.json" || exit 2
+done
+
+failed=0
 run_step() {
     local name="$1"
     shift
     echo "[run_all] $name: $*"
     "$@" >"$WORK/$name.log" 2>&1
     local code=$?
-    printf '%s\n' "$code" >"$WORK/$name.exit"
-    echo "[run_all] $name exit $code"
+    printf '%s\n' "$code" >"$WORK/$name.exit" || exit 2
+    if [[ "$code" == 0 ]]; then
+        echo "PASS  $name"
+    else
+        echo "FAIL  $name (exit $code): $WORK/$name.log"
+        failed=1
+    fi
     return 0
 }
 
@@ -101,6 +116,7 @@ run_step load-codes python3 sim/check_load_codes.py
 # 2. Broad DC/AC/dropout/transient/startup/PGOOD matrix.
 if [[ "$REUSE" == 1 && -f "$WORK/run/results.json" ]]; then
     echo "[run_all] reuse $WORK/run/results.json"
+    [[ -f "$WORK/run.exit" && "$(cat "$WORK/run.exit")" == 0 ]] || failed=1
 else
     if [[ "$MODE" == full ]]; then
         run_step run python3 sim/run.py --full --jobs "$JOBS" --out "$WORK/run"
@@ -128,6 +144,10 @@ if [[ "$EXTRA_TESTS" == 1 ]]; then
     [[ "$MODE" == full ]] && extra+=(--full)
     run_step psrr python3 sim/check_psrr.py \
         --jobs "$JOBS" "${extra[@]}" --out "$WORK/psrr"
+    if [[ "$MODE" == full ]]; then
+        run_step slot-psrr python3 sim/check_psrr.py \
+            --slot-pex --jobs "$JOBS" --out "$WORK/slot-psrr"
+    fi
     run_step line python3 sim/check_line.py \
         --jobs "$JOBS" "${extra[@]}" --out "$WORK/line"
     run_step noise python3 sim/check_noise.py \
@@ -157,14 +177,10 @@ run_step summarize python3 sim/summarize.py \
 # 7. Design-review figure pack from the same raw run.
 run_step review python3 sim/make_review_plots.py --results "$RESULTS"
 
-failed=0
-for name in loopgain load-codes run load-steps psrr line noise stability plots schematics summarize review; do
-    [[ -f "$WORK/$name.exit" ]] || continue
-    code="$(cat "$WORK/$name.exit")"
-    if [[ "$code" != 0 ]]; then
-        echo "[run_all] $name reported failure (exit $code); see $RESULTS/SUMMARY.md"
-        failed=1
-    fi
-done
-echo "[run_all] summary: $RESULTS/SUMMARY.md"
+if [[ -f "$RESULTS/SUMMARY.md" ]]; then
+    echo "[run_all] summary: $RESULTS/SUMMARY.md"
+else
+    echo "Missing summary: see $WORK/summarize.log" >&2
+    failed=1
+fi
 exit "$failed"

@@ -1,6 +1,14 @@
-# Schematic characterization
+# Running the LDO tests
 
-Run `make sim` from the repository root in IIC-OSIC tools (Xschem, ngspice, Python and GF180MCU-D). Set `JOBS` to control parallelism. `make sim-quick` runs the nominal configuration instead. Both generate local plots and a measured summary; neither runs layout extraction, LVS, harness EM or thermal checks.
+Run `make test` (also `make sim`) from the repository root inside IIC-OSIC with GF180MCU-D, Xschem, ngspice, Python, NumPy and Matplotlib. Use `make test JOBS=4` to limit parallelism. Allow several GB for raw simulation data.
+
+| Command | Coverage | Local report |
+|---|---|---|
+| `make test` | Full schematic suite, including 270 load steps, plus 12 extracted PSRR cases | `results/SUMMARY.md` |
+| `make sim-quick` | Nominal schematic subset plus three-point load-code and VIN-step checks | `results/quick/SUMMARY.md` |
+| `python3 sim/check_psrr.py --slot-pex --out .amp/in/slot-psrr` | Only the saved slot RC deck, SS and FS at 125 °C, 3 V, 0/1 mA and 10/100/1000 pF | `.amp/in/slot-psrr/results.json` |
+
+The runner continues after a bench fails and returns nonzero at the end. Inspect the indicated log and `manifest.json` for tool versions and exit codes. Neither suite runs extraction, LVS, harness EM or thermal checks.
 
 `run.py` netlists the editable `ldo_tb.sch`. The full matrix covers TT/FF/SS/FS/SF, −40/27/125 °C and 3.0/3.3/3.6 V. The bias and reference are ideal. External load is a testbench sink: zero external load in RUN still includes the internal preload. The 100 mA external-sink test characterizes the regulator; it is not permission to draw 100 mA through the sense pad.
 

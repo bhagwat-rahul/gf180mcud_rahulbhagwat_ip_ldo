@@ -1,14 +1,14 @@
 JOBS ?= 8
 
-.PHONY: sim sim-full sim-quick sim-reuse review
+.PHONY: test sim sim-full sim-quick sim-reuse review
 
-sim: sim-full
+test sim: sim-full
 
 sim-full:
 	./sim/run_all.sh --full --load-steps full --jobs $(JOBS)
 
 sim-quick:
-	./sim/run_all.sh --quick --jobs $(JOBS)
+	./sim/run_all.sh --quick --jobs $(JOBS) --out .amp/in/run-quick --results results/quick
 
 sim-reuse:
 	./sim/run_all.sh --full --reuse --jobs $(JOBS)

@@ -57,21 +57,24 @@ def check(row, source, out):
     # Broad pulse around the dominant crossover. Begin at the solved operating
     # point, not a power-up transient, and leave every physical loop closed.
     fu = row['crossings_Hz_deg'][0][0]
-    amplitude = max(row['load_A'], 5e-6) * .001
+    # At zero load a 5 nA pulse moves PB by less than the solver's 1 nV
+    # tolerance. Check linearity at 100 nA and again at half amplitude.
+    amplitude = max(row['load_A'] * .001, 100e-9)
     delay, edge, width = 1 / fu, 1 / (50 * fu), 1 / (5 * fu)
     stop = max(30 / fu, 50e-6)
-    # Resolve internal responses too, rather than choosing timestep only from
-    # the outer crossover. Residual PB convergence errors remain reported.
-    step = min(2e-9, 1 / (100 * fu))
+    # Standby spans nearly a millisecond. Still resolve each edge and repeat
+    # at half the step to check convergence on all four nodes.
+    step = min(20e-9 if row['standby'] else 2e-9, edge / 2)
     pulse_end = delay + 2 * edge + width
     waves, pulses = {}, []
     for scale, divisor in [(1, 1), (1, 2), (-1, 1), (-1, 2), (.5, 2)]:
         sample = f'{name}_pulse_{scale}_{divisor}'
         pulse = (f'\nIPERT VOUT 0 PWL(0 0 {delay} 0 {delay + edge} {scale * amplitude} '
                  f'{delay + edge + width} {scale * amplitude} {pulse_end} 0)\n'
-                 # STANDBY PB excursions can be only a few nanovolts. Use
-                 # tighter solver accuracy rather than relaxing agreement tests.
-                 '.options reltol=1e-7 vntol=1e-11 abstol=1e-14 method=trap\n')
+                 # Avoid ngspice falling back to a partially charged soft-start
+                 # node. A nodeset seeds the DC solve without clamping the pulse.
+                 '.nodeset v(xdut.vref_ss)=1.2 v(pgood)=3\n'
+                 '.options reltol=1e-6 vntol=1e-9 abstol=1e-12 method=trap\n')
         dt = step / divisor
         simulate(out, sample, closed + pulse, f'op\nwrdata {out / (sample + "_op.dat")} {opvars}\n'
                  f'tran {dt} {stop} 0 {dt}\nwrdata {out / (sample + ".dat")} {opvars}')
@@ -79,6 +82,8 @@ def check(row, source, out):
         # each waveform to its own converged DC, not the looser AC/DC solution.
         baseline = read(out, sample + '_op')[0, 1:]
         d = read(out, sample)
+        np.testing.assert_allclose(baseline, op, rtol=1e-6, atol=1e-8)
+        np.testing.assert_allclose(d[-1, 0], stop, atol=1e-15)
         delta = d[:, 1:] - baseline
         peak = np.max(abs(delta), axis=0)
         late = np.max(abs(delta[d[:, 0] > .75 * stop]), axis=0)

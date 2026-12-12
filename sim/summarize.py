@@ -119,12 +119,13 @@ def main():
     stability = load(work / 'stability' / 'results.json')
     loopgain = load(work / 'loopgain' / 'results.json')
     psrr = load(work / 'psrr' / 'results.json')
+    slot_psrr = load(work / 'slot-psrr' / 'results.json')
     line = load(work / 'line' / 'results.json')
     noise = load(work / 'noise' / 'results.json')
     zero = zero_load_stats(work)
 
     exits = {name: read_exit(work, name) for name in
-             ('loopgain', 'run', 'load-steps', 'psrr', 'line', 'noise',
+             ('loopgain', 'load-codes', 'run', 'load-steps', 'psrr', 'slot-psrr', 'line', 'noise',
               'stability', 'plots', 'schematics')}
 
     # ---------------- copy the small artifacts ----------------
@@ -135,11 +136,13 @@ def main():
         (work / 'run' / 'ac.csv', 'run/ac.csv'),
         (work / 'run' / 'dropout.csv', 'run/dropout.csv'),
         (work / 'run' / 'sources.json', 'run/sources.json'),
+        (work / 'load-codes.log', 'load-codes.log'),
         (work / 'load-steps' / 'results.json', 'load-steps/results.json'),
         (work / 'stability' / 'results.json', 'stability/results.json'),
         (work / 'stability' / 'ERROR.txt', 'stability/ERROR.txt'),
         (work / 'loopgain' / 'results.json', 'loopgain/results.json'),
         (work / 'psrr' / 'results.json', 'psrr/results.json'),
+        (work / 'slot-psrr' / 'results.json', 'slot-psrr/results.json'),
         (work / 'line' / 'results.json', 'line/results.json'),
         (work / 'noise' / 'results.json', 'noise/results.json'),
     ]:
@@ -179,24 +182,29 @@ def main():
     startups = [r for r in transient if str(r.get('name', '')).startswith('startup_')]
     modes = by_name('modes')
 
-    load_ok = None if steps is None else all(r.get('ok') for r in steps)
+    def bench_ok(name, rows):
+        if exits[name] is None:
+            return None
+        return exits[name] == 0 and bool(rows) and all(r.get('ok') for r in rows)
+
+    load_ok = bench_ok('load-steps', steps)
+    codes_ok = None if exits['load-codes'] is None else exits['load-codes'] == 0
     stability_exit = exits.get('stability')
-    if stability is None:
-        stability_ok = False if stability_exit not in (None, 0) else None
-    else:
-        stability_ok = all(
-            r.get('agreement_ok') and all(p.get('decayed') for p in r.get('pulses', []))
-            for r in stability)
+    stability_ok = None if stability_exit is None else (
+        stability_exit == 0 and bool(stability) and all(
+            r.get('agreement_ok') and r.get('pulses') and all(p.get('decayed') for p in r['pulses'])
+            for r in stability))
     stability_label = ('ABORTED'
                        if stability is None and stability_exit not in (None, 0)
                        else status(stability_ok))
-    loopgain_ok = None if loopgain is None else (
-        exits.get('loopgain') == 0 and all(r.get('pm_ok') for r in loopgain if r.get('label') == 'stable'))
-    psrr_ok = None if psrr is None else all(r.get('ok') for r in psrr)
+    loopgain_ok = None if exits['loopgain'] is None else (
+        exits['loopgain'] == 0 and bool(loopgain) and all(r.get('pm_ok') for r in loopgain if r.get('label') == 'stable'))
+    psrr_ok = bench_ok('psrr', psrr)
+    slot_ok = bench_ok('slot-psrr', slot_psrr)
     line_dc = [] if line is None else line.get('dc', [])
     line_tr = [] if line is None else line.get('transient', [])
-    line_ok = None if line is None else all(r.get('ok') for r in line_dc + line_tr)
-    noise_ok = None if noise is None else all(r.get('ok') for r in noise)
+    line_ok = bench_ok('line', line_dc) and bench_ok('line', line_tr)
+    noise_ok = bench_ok('noise', noise)
 
     # ---------------- manifest ----------------
     def cmd_out(cmd):
@@ -263,12 +271,25 @@ def main():
     add('## Verdict')
     add('')
     run_exit = exits.get('run')
-    broad_ok = bool(run) and not any(failures.values()) and (run_exit is None or run_exit == 0)
+    broad_ok = (bool(failures) and not any(failures.values()) and run_exit == 0
+                and run.get('full') == (args.mode == 'full'))
+    checks = [broad_ok, codes_ok, load_ok, stability_ok, loopgain_ok, psrr_ok, line_ok, noise_ok]
+    if args.mode == 'full':
+        checks.append(slot_ok)
+    verdict = 'FAIL' if False in checks else 'PARTIAL' if None in checks or args.mode != 'full' or args.load_steps != 'full' else 'PASS'
+    add(f'Electrical suite: **{verdict}**')
+    add('')
+    add(f'- Programmable load, codes and overrides: **{status(codes_ok)}** ([currents](load-codes.log))')
     add(f'- Broad DC/AC/dropout/transient/startup/PGOOD matrix: **{status(broad_ok)}**')
     add(f'- Exact 0↔100 mA / 100 ns load steps: **{status(load_ok)}**')
     add(f'- Stability numerical validation: **{stability_label}**')
     add(f'- Analytical loop-gain fixtures: **{status(loopgain_ok)}**')
-    add(f'- PSRR (provisional): **{status(psrr_ok)}**')
+    add(f'- Schematic PSRR (provisional): **{status(psrr_ok)}**')
+    if args.mode == 'full':
+        add(f'- Extracted slot PSRR, hot SS/FS: **{status(slot_ok)}**')
+        if slot_ok:
+            add(f'  {len(slot_psrr)} cases, minima {min(r["psrr_1k_db"] for r in slot_psrr):.2f} dB at 1 kHz '
+                f'and {min(r["psrr_1m_db"] for r in slot_psrr):.2f} dB at 1 MHz.')
     add(f'- Line regulation/transient (provisional): **{status(line_ok)}**')
     add(f'- Output noise (provisional): **{status(noise_ok)}**')
     add('')
@@ -279,7 +300,7 @@ def main():
         add('')
     add('## Load-current convention and 0 A external')
     add('')
-    add('All load currents in this bundle are **external testbench sink current**. '
+    add('Except for the programmable-load check, loads are **external testbench sink currents**. '
         'The RUN preload (`MPPRE` + `RPRE`) is on in RUN and off in STANDBY/OFF, '
         'so a "0 mA" point is 0 A external, not zero total supply current. '
         'The preload is the specified RUN minimum load; true zero internal '
@@ -379,7 +400,9 @@ def main():
             add(f'Across all {len(steps)} cases: VOUT '
                 f'{fmt(min(r.get("min_V") for r in steps), 5, " V")} – '
                 f'{fmt(max(r.get("max_V") for r in steps), 5, " V")}, '
-                f'recovery ≤ {fmt(max(r.get("recovery_us") for r in steps), 3, " µs")}.')
+                f'recovery ≤ {fmt(max(r["recovery_us"] for r in steps), 3, " µs")}.'
+                if all(r.get('recovery_us') is not None for r in steps)
+                else 'At least one case did not recover within the simulated interval.')
         add('')
         add('The 1.62–1.98 V gate is a provisional large-signal gate, wider than '
             'the ±3% DC band (1.746–1.854 V). If the application requires ±3% '
@@ -430,6 +453,8 @@ def main():
     add('')
     if line is None:
         add('Not run.')
+    elif any('error' in r for r in line_dc + line_tr):
+        add('Incomplete line measurements. See `line/results.json` for failed cases.')
     else:
         if line_dc:
             add(f'DC line regulation: **{sum(1 for r in line_dc if r.get("ok"))}'
@@ -445,7 +470,7 @@ def main():
                 f'meet the ≤{LINE_TRAN_MAX_MV:g} mV / ≤{LINE_TRAN_RECOVERY_US:g} µs gate; '
                 f'deviation {min(r["deviation_mV"] for r in line_tr):.1f}–'
                 f'{max(r["deviation_mV"] for r in line_tr):.1f} mV, '
-                f'recovery max {max(r["recovery_us"] for r in line_tr):.2f} µs.')
+                f'recovery max {fmt(max((r["recovery_us"] for r in line_tr if r["recovery_us"] is not None), default=None), 2, " µs")}.')
             worst = sorted(line_tr, key=lambda r: -r['deviation_mV'])[:5]
             add('')
             add('| Case | Load | Direction | Deviation | Recovery | Status |')
@@ -454,13 +479,15 @@ def main():
                 add(f'| {r["corner"]}/{r["temp_C"]:g} °C | '
                     f'{r["load_A"]*1e3:g} mA | {r["direction"]} | '
                     f'{r["deviation_mV"]:.1f} mV | '
-                    f'{r["recovery_us"]:.2f} µs | {status(r.get("ok"))} |')
+                    f'{fmt(r["recovery_us"], 2, " µs")} | {status(r.get("ok"))} |')
     add('')
 
     add('### Output noise')
     add('')
     if noise is None:
         add('Not run.')
+    elif not any('vn_1m_nv' in r for r in noise):
+        add('No valid noise measurements. See `noise/results.json`.')
     else:
         rows = [r for r in noise if 'vn_1m_nv' in r]
         add(f'{len(rows)} cases; **{sum(1 for r in rows if r.get("ok"))}** meet '
@@ -519,11 +546,8 @@ def main():
     add('')
     add('## Scope and caveats')
     add('')
-    add('- These are **schematic-level** results with real GF180 MOS/poly/MIM '
-        'models. The 1.2 V reference and 1 µA bias are ideal; mismatch, layout '
-        'parasitics and package models are not included in these runs.')
-    add('- The extracted-layout PEX netlist exists, but no post-layout '
-        'AC/transient/dropout/startup simulations are included here.')
+    add('- Only the slot PSRR check uses extracted RC. All other benches use '
+        'the schematic. Neither includes package effects or mismatch.')
     add('- Physical checks are documented separately in `layout/STATUS.md`.')
     add('- PSRR, line-step and output-noise limits above are provisional; '
         'they are not part of the five-item proposal. The load\'s '
@@ -546,7 +570,7 @@ def main():
     print(f'verdict: broad={status(broad_ok)} load_steps={status(load_ok)} '
           f'stability={stability_label} loopgain={status(loopgain_ok)} '
           f'psrr={status(psrr_ok)} line={status(line_ok)} noise={status(noise_ok)}')
-    return 0
+    return int(verdict == 'FAIL')
 
 
 if __name__ == '__main__':
