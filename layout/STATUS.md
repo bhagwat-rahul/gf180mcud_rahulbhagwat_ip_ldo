@@ -2,14 +2,14 @@
 
 Open `slot_17.mag` in this directory with its `.magicrc`. The prefill GDS is
 `../gds/slot_17.gds`, the file used by the harness.
-SHA-256: `297f265fd6c4d1fc56506e4a573e2d9b8ceeb1313cb18503dba2fab9ecc7779a`.
+SHA-256: `7e2e6929abf81d6ec734e822d9ccd8b54c8746377638bce4af531bedaad8fc2a`.
 The stream has 85 cells, one top (`slot_17`), 21 direct instances and a
 1274.270 × 412.710 µm bounding box. Only extraction/check copies were flattened.
 
-**Design-review candidate, not cleared for tapeout:** the capacitor change removes
-the loaded SS / −40 °C / 100 pF second unity crossing (97.84° PM, 2.22 dB GM).
-The separate schematic standby corner gives 59.83° versus 55° required. The hot
-FF VIN-step excursion is 25.91 mV versus 40 mV allowed. The hot DC return limit is unchanged.
+**Design-review candidate, not cleared for tapeout:** a 5 µm M5 strap connects
+the amplifier GATE directly to the startup compensation plates. At full load
+and SS / −40 °C / 100 pF, both VIN round trips now stay within 18 mV of the
+initial output. The hot DC return limit remains open.
 See [full-slot results](pex/slot_17_rc.md) for the test conditions and coverage.
 
 ## Connections and checks
@@ -35,7 +35,7 @@ ground from the west return rather than through the preload branch.
 | Netgen vs [slot schematic](../schematics/slot_17.sch) | Native and stock Magic readback of the delivered GDS: unique, 160 combined devices, 93 nets, 24 matching pins, including the eleven `rm3` output ties. |
 | GF180-D KLayout full slot deck, prefill | 23 markers: `DCF.1a` ×21, `DCF.1b` ×1, `PL.8` ×1; no other markers, including antenna |
 | Dummy fill and surrounding-harness crop | Not rerun on this ECO. Final fill is applied at die level. |
-| Native distributed PEX | The saved 24-port deck includes the programmable load and output ties. All 16 codes were monotonic at cold SS, nominal TT and hot FF ([results](pex/slot_17_rc.md)). Earlier stability and VIN-step numbers above predate the selector. |
+| Native distributed PEX | All 16 codes were monotonic at cold SS, nominal TT and hot FF. See [VIN-step and phase-margin coverage](pex/slot_17_rc.md). |
 
 To regenerate the hierarchical stream, open `slot_17.mag` from `layout/` in
 Magic and use `gds write /tmp/slot-raw.gds` **before any flatten command**.

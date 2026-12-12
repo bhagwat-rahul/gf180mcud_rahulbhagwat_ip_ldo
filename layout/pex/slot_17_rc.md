@@ -1,6 +1,25 @@
 # Slot 17: extracted verification
 
-The current [distributed RC deck](slot_17_rc.spice) has 24 ports: `VIN VSS VREF IBIAS EN STBY LDENB VOUT PGOOD`, followed by `dig_out[1]` through `dig_out[11]` in ascending order, then `LSEL0 LSEL1 LSEL2 LSEL3`. Include the GF180MCU-D transistor, resistor and MIM model decks. Its SHA-256 is `e08d6b1ee14badad1aaeb37f19cf8401dc8a05bc02bbd956bf2a817f6f66f954`; it contains 92,132 interconnect resistors and 19,876 parasitic capacitors. See [layout status](../STATUS.md) for GDS readback.
+The current [distributed RC deck](slot_17_rc.spice) has 24 ports: `VIN VSS VREF IBIAS EN STBY LDENB VOUT PGOOD`, followed by `dig_out[1]` through `dig_out[11]` in ascending order, then `LSEL0 LSEL1 LSEL2 LSEL3`. Include the GF180MCU-D transistor, resistor and MIM model decks. Its SHA-256 is `b2b127269b34265131a2b541fc98ba17dbbd9797095744b4c11ca57520731e4e`; it contains 92,135 interconnect resistors and 19,878 parasitic capacitors. See [layout status](../STATUS.md) for GDS readback.
+
+### The M5 GATE strap brought all 21 failing VIN steps below 40 mV
+
+The 5 µm strap joins existing M5 on `XEA.GATE` and the two `XCGF` plates, retaining the original M2 path and the intentional GATE–PG resistor. Effective resistance from the amplifier GATE label to X530 and X671 fell from 69.49 and 70.46 Ω to 3.09 and 2.29 Ω, respectively. These results use the physical extraction, with no diagnostic resistor.
+
+At 100 pF, VIN stepped from 3.3 V at 50 µs and returned at 90 µs, with 100 ns edges and a 20 ns maximum timestep. The table compares the largest absolute VOUT deviation from the pre-step voltage across both edges for each group of previously failing codes. Bias was 0.95 µA at SS and 1 µA at TT.
+
+| Corner | VIN destination (V) | Load codes | Before (mV) | After (mV) |
+|---|---:|---|---:|---:|
+| SS / −40 °C | 3.6 | `0x6–0xF` | 72.35 | 17.90 |
+| SS / −40 °C | 3.0 | `0xA–0xF` | 59.15 | 18.28 |
+| TT / 27 °C | 3.6 | `0xC–0xF` | 65.76 | 14.99 |
+| TT / 27 °C | 3.0 | `0xF` | 46.24 | 15.20 |
+
+Six passing controls also passed in both directions: SS disabled, SS `0x5` and FF / 125 °C / 1.05 µA `0xF`. Their worst excursion was 20.26 mV. Across all 27 runs, PGOOD stayed high and recovery to within 1 mV after the return took at most 1.36 µs (limit 20 µs). A separate SS `0xF` rising-edge replay at 0.25 ns maximum timestep measured 17.38 mV over 2.5 µs, down from 74.01 mV.
+
+Two-source Tian phase margin at `0xF` / 100 pF was 94.42°, 93.26° and 90.58° at the SS, TT and FF operating points below. SS standby at 1 nF gave 64.66° (limit 55°). These checks cover 27 of 102 VIN steps and four of 162 phase-margin cases on this revision.
+
+### DC and previous routing checks
 
 **Southwest bus taps:** comparing the distributed resistor networks before and after rerouting, effective resistance from the west VOUT pad to the top feedback resistor fell from 74.30 to 24.07 Ω. With both VSS ports grounded, resistance from the PGOOD hysteresis NMOS source fell from 15.44 to 11.63 Ω; from the soft-start discharge NMOS source it fell from 15.96 to 10.82 Ω. These are local sense and return paths, not the load-bank supply resistance.
 
@@ -12,7 +31,7 @@ The current [distributed RC deck](slot_17_rc.spice) has 24 ports: `VIN VSS VREF 
 | TT / 27 °C / 3.3 V / 1.00 µA bias | 7.85 | 58.24 | 110.54 |
 | FF / 125 °C / 3.6 V / 1.05 µA bias | 8.32 | 61.98 | 118.15 |
 
-At the same three operating points, a **capacitance-only extracted slot transient** toggled `LDENB` off→on→off with 100 ns edges at fixed codes `0x0` and `0xF`, 100 pF on VOUT. Across the six 22 µs runs VOUT stayed in 1.675–1.899 V and PGOOD stayed high. The bench weakly referenced otherwise floating capacitance-only frame nodes to ground (1 TΩ). This is not a distributed-RC transient, a phase-margin sweep, or a live-code-change test.
+Before the GATE strap, a **capacitance-only extracted slot transient** at the same three operating points toggled `LDENB` off→on→off with 100 ns edges at fixed codes `0x0` and `0xF`, 100 pF on VOUT. Across the six 22 µs runs VOUT stayed in 1.675–1.899 V and PGOOD stayed high. The bench weakly referenced otherwise floating capacitance-only frame nodes to ground (1 TΩ). This is not a distributed-RC transient, a phase-margin sweep, or a live-code-change test.
 
 ### Historical nine-port results: before the programmable load and output ties
 
