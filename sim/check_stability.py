@@ -57,10 +57,14 @@ def check(row, source, out):
     # Broad pulse around the dominant crossover. Begin at the solved operating
     # point, not a power-up transient, and leave every physical loop closed.
     fu = row['crossings_Hz_deg'][0][0]
-    # At zero load a 5 nA pulse moves PB by less than the solver's 1 nV
-    # tolerance. Check linearity at 100 nA and again at half amplitude.
     amplitude = max(row['load_A'] * .001, 100e-9)
     delay, edge, width = 1 / fu, 1 / (50 * fu), 1 / (5 * fu)
+    if row['standby']:
+        # Keep I/C >= 0.3 mV/µs so large loads give a measurable PB response.
+        # Preserve charge: the two ramps together contribute one edge of area.
+        peak_current = max(amplitude, 300 * row['cap_F'])
+        width = (width + edge) * (amplitude / peak_current) - edge
+        amplitude = peak_current
     stop = max(30 / fu, 50e-6)
     # Standby spans nearly a millisecond. Still resolve each edge and repeat
     # at half the step to check convergence on all four nodes.
