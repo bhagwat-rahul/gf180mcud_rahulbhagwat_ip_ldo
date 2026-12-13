@@ -2,9 +2,13 @@
 
 Open `slot_17.mag` in this directory with its `.magicrc`. The prefill GDS is
 `../gds/slot_17.gds`, the file used by the harness.
-SHA-256: `7e2e6929abf81d6ec734e822d9ccd8b54c8746377638bce4af531bedaad8fc2a`.
-The stream has 85 cells, one top (`slot_17`), 21 direct instances and a
+SHA-256: `d9c255e7d12421df3824263f2df89a3b04f9e69d8d724c2dc4fd0be583a057f4`.
+The stream has 86 cells, one top (`slot_17`), 22 direct instances and a
 1274.270 × 412.710 µm bounding box. Only extraction/check copies were flattened.
+
+The `rahul_tinyeda` cell draws “Rahul • TinyEDA” in isolated M5 at the upper
+right (1025–1259 µm × 392.5–409 µm). This is the only geometry added since
+the [RC measurements](pex/slot_17_rc.md). Extraction predates the artwork.
 
 **Design-review candidate, not cleared for tapeout:** a 5 µm M5 strap connects
 the amplifier GATE directly to the startup compensation plates. At full load
