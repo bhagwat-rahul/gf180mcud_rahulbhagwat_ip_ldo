@@ -24,6 +24,6 @@ The load-step window, DC line, PSRR and noise limits are provisional engineering
 
 ## What a pass covers
 
-Only the **12 hot PSRR cases** use the saved slot RC extraction: SS/FS, 125 °C, 3.0 V, 0/1 mA, 10/100/1000 pF. See [extracted measurements](layout/pex/slot_17_rc.md) for separate VIN-step, DC and stability checks. The tests do not cover mismatch, package losses or self-heating.
+Only the **12 hot PSRR cases** use the saved slot RC extraction: SS/FS, 125 °C, 3.0 V, 0/1 mA, 10/100/1000 pF. See [extracted measurements](layout/pex/slot_17_rc.md) for separate VIN-step, DC and stability checks. The deterministic suite excludes mismatch. The [separate Monte Carlo screen](verification/README.md) applies the same DC output and standby current limits to each draw. Neither covers package losses or self-heating.
 
 **100 mA is a regulator test condition.** The VOUT pad is for sensing or light loads. The hot harness return exceeds continuous-current limits at full scale. [Physical verification and harness limits](layout/STATUS.md) are separate from the electrical suite.

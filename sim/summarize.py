@@ -250,7 +250,6 @@ def main():
         'artifacts': sorted(copied),
         'artifact_sha256': {rel: sha256(out / rel) for rel in copied},
     }
-    (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
 
     # ---------------- SUMMARY.md ----------------
     lines = []
@@ -277,6 +276,8 @@ def main():
     if args.mode == 'full':
         checks.append(slot_ok)
     verdict = 'FAIL' if False in checks else 'PARTIAL' if None in checks or args.mode != 'full' or args.load_steps != 'full' else 'PASS'
+    manifest['electrical_verdict'] = verdict
+    (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     add(f'Electrical suite: **{verdict}**')
     add('')
     add(f'- Programmable load, codes and overrides: **{status(codes_ok)}** ([currents](load-codes.log))')

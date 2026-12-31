@@ -16,8 +16,13 @@ From the repository root inside IIC-OSIC with the GF180MCU-D PDK installed:
 
 ```sh
 make test
+make report
 ```
 
-Read `results/SUMMARY.md` for the verdict and worst measurements. A failed bench returns a nonzero exit and prints its log path. `make sim-quick` runs a smaller schematic check and writes `results/quick/SUMMARY.md` separately.
+`make test` writes `results/SUMMARY.md` and returns nonzero on failure. `make report` reads those saved results and writes a compact margin table and CSV under `verification/performance/` without rerunning simulations.
+
+Use `make help` to list individual benches or `make test-quick` for a smaller suite in `results/quick/`. See [verification commands and reports](verification/README.md).
+
+The [saved PVT data](verification/pvt/README.md) cover TT, SS, FF, SF and FS. Run `make test-mc-full` separately for seeded DC mismatch, process and combined variation. The [eight-seed hot FF pilot](verification/pilot/hot/mismatch/README.md) found three standby current excursions above 20 µA.
 
 The full run tests the editable schematic and checks hot-corner PSRR on the saved slot RC extraction. It does not regenerate the layout or qualify the harness. See [bench coverage](sim/README.md) and [physical checks](layout/STATUS.md).

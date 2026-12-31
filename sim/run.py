@@ -25,7 +25,20 @@ from loopgain import margins, tian
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMATICS = ROOT / 'schematics'
 LOW, HIGH = 1.8 * 0.97, 1.8 * 1.03
+STANDBY_IQ_MAX = 20e-6
 STARTUP_MIN = -0.05  # bounded negative tolerance during startup; target is 0 V
+
+
+def dc_metrics(d, standby):
+    maximum = .001 if standby else .1
+    if len(d) != 101 or not np.allclose(d[:, 0], np.linspace(0, maximum, 101), rtol=1e-8, atol=1e-12):
+        raise ValueError('Incomplete DC load sweep')
+    iq_vin = -d[:, 2] - d[:, 0]
+    iq_total = iq_vin + 1e-6 - d[:, 3]  # imported bias and reference current
+    return dict(vout_min_V=float(d[:, 1].min()), vout_max_V=float(d[:, 1].max()),
+                iq_vin_max_A=float(iq_vin.max()), iq_total_max_A=float(iq_total.max()),
+                dc_ok=bool(np.all((d[:, 1] >= LOW) & (d[:, 1] <= HIGH))),
+                iq_ok=bool(not standby or iq_total.max() <= STANDBY_IQ_MAX))
 
 
 def replace_once(text, old, new):
@@ -64,11 +77,11 @@ def netlist(out, schematics=SCHEMATICS):
 def corner_net(base, corner):
     """Apply one MOS corner and the matching available passive corner.
 
-    The PDK passive decks define only typical/ff/ss. Mixed MOS corners
+    The passive decks define typical/ff/ss and statistical. Mixed MOS corners
     (fs/sf) leave the passives at typical instead of inventing a skew.
     """
     net = replace_once(base, 'sm141064.spice typical', f'sm141064.spice {corner}')
-    passive = corner if corner in ('typical', 'ff', 'ss') else 'typical'
+    passive = corner if corner in ('typical', 'ff', 'ss', 'statistical') else 'typical'
     net = replace_once(net, 'sm141064.spice res_typical',
                        f'sm141064.spice res_{passive}')
     net = replace_once(net, 'sm141064.spice mimcap_typical',
@@ -79,6 +92,9 @@ def corner_net(base, corner):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--full', action='store_true')
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument('--dc-only', action='store_true')
+    subset.add_argument('--ac-only', action='store_true')
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--out', type=Path, default=ROOT / '.amp/in/sim')
     parser.add_argument('--schematics', type=Path, default=SCHEMATICS)
@@ -132,14 +148,8 @@ def main():
         run(name, circuit(corner, temp, vin, standby=standby),
             f'dc ILOAD 0 {maximum} {step}\nwrdata {out / (name + ".dat")} '
             'v(vout) i(vsup) i(vref) v(pgood) v(xdut.gate)')
-        d = data(name)
-        iq_vin = -d[:, 2] - d[:, 0]
-        iq_total = iq_vin + 1e-6 - d[:, 3]  # imported bias and reference current
         return dict(name=name, corner=corner, temp_C=temp, vin_V=vin, standby=standby,
-                    vout_min_V=float(d[:, 1].min()), vout_max_V=float(d[:, 1].max()),
-                    iq_vin_max_A=float(iq_vin.max()), iq_total_max_A=float(iq_total.max()),
-                    dc_ok=bool(np.all((d[:, 1] >= LOW) & (d[:, 1] <= HIGH))),
-                    iq_ok=bool(not standby or iq_total.max() <= 20e-6))
+                    **dc_metrics(data(name), standby))
 
     def ac_case(case):
         corner, temp, vin, cap, current, standby = case
@@ -186,11 +196,36 @@ def main():
                     method='Tian two-excitation', **measured,
                     voltage_only_crossings_Hz_deg=margins(voltage[:, 0], legacy)['crossings_Hz_deg'])
 
+    failures = {}
+    results = dict(full=args.full, failures=failures)
+
+    def finish():
+        (out / 'results.json').write_text(json.dumps(results, indent=2) + '\n')
+        for name in ('dc', 'ac', 'dropout'):
+            if name in results:
+                rows = results[name]
+                with (out / f'{name}.csv').open('w') as f:
+                    writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+                    writer.writeheader()
+                    writer.writerows(rows)
+        print('Failures:', failures)
+        print('Outputs:', out)
+        raise SystemExit(int(any(failures.values())))
+
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        dc = list(pool.map(dc_case, [(*pvt, mode) for pvt in pvts for mode in [False, True]]))
-        cases = [(*pvt, cap, current, mode) for pvt in pvts for cap in caps
-                 for mode in [False, True] for current in (loads if not mode else [0, .001])]
-        ac = list(pool.map(ac_case, cases))
+        if not args.ac_only:
+            dc = list(pool.map(dc_case, [(*pvt, mode) for pvt in pvts for mode in [False, True]]))
+            results['dc'] = dc
+            failures['dc'] = sum(not r['dc_ok'] for r in dc)
+            failures['standby_iq'] = sum(not r['iq_ok'] for r in dc)
+        if not args.dc_only:
+            cases = [(*pvt, cap, current, mode) for pvt in pvts for cap in caps
+                     for mode in [False, True] for current in (loads if not mode else [0, .001])]
+            ac = list(pool.map(ac_case, cases))
+            results['ac'] = ac
+            failures['ac'] = sum(not r['pm_ok'] for r in ac)
+    if args.ac_only:
+        finish()
 
     # Dropout characterization uses a fresh DC sweep, not an AC operating point.
     dropout = []
@@ -207,6 +242,11 @@ def main():
         dropout.append(dict(corner=corner, temp_C=temp, vout_at_2p1V=at_21,
                             lowest_VIN_in_band=float(good[:, 0].min()) if len(good) else None,
                             headroom_300mV_ok=LOW <= at_21 <= HIGH))
+
+    results['dropout'] = dropout
+    failures['dropout'] = sum(not r['headroom_300mV_ok'] for r in dropout)
+    if args.dc_only:
+        finish()
 
     transient = []
     for name, edge in [('load_10us', 10e-6), ('load_100ns', 100e-9)]:
@@ -276,28 +316,17 @@ def main():
                        1.59 < pgood['rising_equivalent_vout_V'][0] < 1.65 and
                        1.50 < pgood['falling_equivalent_vout_V'][0] < 1.56)
 
-    results = dict(full=args.full, dc=dc, ac=ac, dropout=dropout, transient=transient, pgood=pgood)
-    results['failures'] = dict(dc=sum(not r['dc_ok'] for r in dc),
-                              standby_iq=sum(not r['iq_ok'] for r in dc),
-                              ac=sum(not r['pm_ok'] for r in ac),
-                              dropout=sum(not r['headroom_300mV_ok'] for r in dropout),
-                              transient=sum(not r['settled_ok'] for r in transient),
-                              startup=sum(not r.get('startup_ok', True) for r in transient
-                                          if r['name'].startswith('startup')),
-                              pgood=int(not pgood['ok']))
-    (out / 'results.json').write_text(json.dumps(results, indent=2) + '\n')
-    for name, rows in [('dc', dc), ('ac', ac), ('dropout', dropout)]:
-        with (out / f'{name}.csv').open('w') as f:
-            writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-            writer.writeheader()
-            writer.writerows(rows)
+    results.update(transient=transient, pgood=pgood)
+    failures.update(transient=sum(not r['settled_ok'] for r in transient),
+                    startup=sum(not r.get('startup_ok', True) for r in transient
+                                if r['name'].startswith('startup')),
+                    pgood=int(not pgood['ok']))
     print(json.dumps({k: results[k] for k in ['failures', 'transient', 'pgood']}, indent=2))
     print('DC range:', min(r['vout_min_V'] for r in dc), max(r['vout_max_V'] for r in dc))
     print('Max STANDBY Iq (VIN + imported bias/reference):', max(r['iq_total_max_A'] for r in dc if r['standby']))
     print('Worst valid Tian outer-loop margin:', min((r for r in ac if r['valid']),
                                                    key=lambda r: r['min_pm_deg'], default=None))
-    print('Outputs:', out)
-    raise SystemExit(1 if any(results['failures'].values()) else 0)
+    finish()
 
 
 if __name__ == '__main__':

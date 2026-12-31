@@ -1,0 +1,43 @@
+{
+  "exported_utc": "2026-12-31T18:14:22.981408+00:00",
+  "mode": "process",
+  "conditions": [
+    [
+      "statistical",
+      27,
+      3.3
+    ]
+  ],
+  "first_seed": 1,
+  "samples": 8,
+  "ngspice": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Thu Oct 15 12:56:03 UTC 2026\n******",
+  "sources": {
+    "schematics/ldo_bias.sch": "b99b2ccf67cb0b785a250891247eec9efd9e9fba3e10951dd1de448f3a5e4781",
+    "schematics/ldo_bias.sym": "95de9c0d1e8c54ea864ace6971eeeebcd23a8362121429a0680d1bf11fd00011",
+    "schematics/ldo_error_amp.sch": "231ea7b13a656cefd97fb95964b2cac12992d1231929dd67f3c63ba4bc52b843",
+    "schematics/ldo_error_amp.sym": "cc15203636a9c6b9badf2179fc03a93159970c0ebb229581a3450684b60b7110",
+    "schematics/ldo_pgood.sch": "c1054fed9ecb60cedabad054ef98b758576212f33fce61bc7a2ba16019d74b8f",
+    "schematics/ldo_pgood.sym": "e2ce8bbf81565fe864d4c0d562e84a00542726dcae1e1c37fa2936084cd5a33c",
+    "schematics/ldo_power_stage.sch": "a4ab591895e5eb0ba57d496a5f738f992f028979784256940cd44ad3ea8518b7",
+    "schematics/ldo_power_stage.sym": "1e70afe6bdc9602d2f48ace3892b389d7076d661c2885287bb46f5aacc3b8578",
+    "schematics/ldo_softstart.sch": "f1ded0db2d27e566fecc6e01b1216991f23a11c735d93525544bf060553ede46",
+    "schematics/ldo_softstart.sym": "6d2a0a88a9307cffb8f09b3f5c41ab9e8f6f7d891e770264cc1ffc995684999a",
+    "schematics/ldo_startup.sch": "f66a58f1f468472037d9c1956924bac1b6b401afb25f86c2c57acbc0161eb1ff",
+    "schematics/ldo_startup.sym": "f42dbd055af5cd1ea66e59a63af6c4d37934e49fb1e2a8c02aa23ba80c2c86a0",
+    "schematics/ldo_tb.sch": "ad580085009c1a73f73b925dc43da7c4f5cc9cf313c956355070adff5dc42f0c",
+    "schematics/ldo_tb.sym": "106c9b9209dfb07d0af738d839a7dba0fafda1628f809706665278f85eca5fee",
+    "schematics/ldo_top.sch": "aed3ac000e6a073582c2b0785fd5b5c0b0d1929138846d3f69fcbbe64a1ba6e8",
+    "schematics/ldo_top.sym": "6932ff4205bc800064a6afa4d7ff1141147b269d3008cc4e67df829f8145f88b",
+    "schematics/slot_17.sch": "00b0b40ed849b2e8372165008a5e5f4bfca95143c608886a8106170fc346c112",
+    "schematics/xschemrc": "011d7f63da266dfda3147020b37dec54f7748bb6e612e524956a94b7832713a0",
+    "model_sha256": "69a7ab877344a6d477fdd11440457f64e7ad88a624504a737a161da463de8bc8",
+    "mim_model_sha256": "9b85cd009968d9aeb6b61046b24a63f39d6a463c4e4aee3949c8fd183c06666f",
+    "design_sha256": "7e222f050318388f37543a64fbd0be55cc15e4b93f57501a09f7c159c4c9e561",
+    "sim/check_mc.py": "75f67b0f7fd427dab3c590ad8bd1b73f297688cb552cde46dc12a48a6e56fd26",
+    "sim/run.py": "f4556e51fc77dd682d9df53ddf1d0e6cf00a92200699ddd444630c13bc9147f2",
+    "sim/check_loopgain.py": "b48d4f74d3625252e0ebae23cac85cfd85524c955232fed6c67db0d153eed05f",
+    "sim/ldo_tb_utils.py": "50beff694f04036d98f06ad9e3f98f3ca0ff5169b13e6b9c7fce35dea195de5f",
+    "netlist": "5a4aad4dad487a3db99aa53f2983405839a7c2bd07f695c0da42acdff4d9aa09"
+  },
+  "csv_sha256": "626ef5181b29a82b63ac8d6ab401d8e4007b48ed4454aeaa46f9e302bc3676b6"
+}
