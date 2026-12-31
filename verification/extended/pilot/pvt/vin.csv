@@ -1,0 +1,2 @@
+corner,temp_C,vin_V,load_mA,direction,cap_pF,status,load_A,edge_ns,pre_V,min_V,max_V,deviation_mV,recovery_us,settled_V
+typical,-40,3.3,0,down,10,PASS,0.0,100,1.8006337426012664,1.787716274677092,1.8138000277051942,13.16628510392781,2.3231329587276575,1.8006338214421675

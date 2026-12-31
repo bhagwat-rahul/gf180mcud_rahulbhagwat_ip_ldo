@@ -23,6 +23,8 @@ make report
 
 Use `make help` to list individual benches or `make test-quick` for a smaller suite in `results/quick/`. See [verification commands and reports](verification/README.md).
 
+Use `make test-extended` to run or resume the [additional PVT and Monte Carlo package](verification/README.md#extended-verification). `make test-package` also reruns the baseline from scratch. `make test-pilot` exercises a small subset and reports any failures.
+
 The [saved PVT data](verification/pvt/README.md) cover TT, SS, FF, SF and FS. Run `make test-mc-full` separately for seeded DC mismatch, process and combined variation. The [eight-seed hot FF pilot](verification/pilot/hot/mismatch/README.md) found three standby current excursions above 20 µA.
 
 The full run tests the editable schematic and checks hot-corner PSRR on the saved slot RC extraction. It does not regenerate the layout or qualify the harness. See [bench coverage](sim/README.md) and [physical checks](layout/STATUS.md).

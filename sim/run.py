@@ -89,25 +89,19 @@ def corner_net(base, corner):
     return net
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--full', action='store_true')
-    subset = parser.add_mutually_exclusive_group()
-    subset.add_argument('--dc-only', action='store_true')
-    subset.add_argument('--ac-only', action='store_true')
-    parser.add_argument('--jobs', type=int, default=4)
-    parser.add_argument('--out', type=Path, default=ROOT / '.amp/in/sim')
-    parser.add_argument('--schematics', type=Path, default=SCHEMATICS)
-    args = parser.parse_args()
-    out = args.out.resolve()
-    base = netlist(out, args.schematics)
+class Bench:
+    def __init__(self, base, out, schematics=SCHEMATICS):
+        self.base = base
+        self.out = out
+        self.schematics = schematics.resolve()
 
-    def run(name, net, commands):
+    def run(self, name, net, commands):
+        out = self.out
         path = out / f'{name}.spice'
         path.write_text(net + '\n.control\nset num_threads=1\nset wr_singlescale\nset wr_vecnames\n'
                         'set numdgt=17\n' + commands + '\n.endc\n.end\n')
         with (out / f'{name}.log').open('w') as log:
-            subprocess.run(['ngspice', '-b', str(path)], cwd=args.schematics.resolve(),
+            subprocess.run(['ngspice', '-b', str(path)], cwd=self.schematics,
                            stdout=log, stderr=log, check=True)
         log = (out / f'{name}.log').read_text()
         # GF180MCU-D uses BSIM models.  This ngspice build also probes
@@ -119,14 +113,14 @@ def main():
         if re.search(r'(?im)^\s*(error\b|fatal\b)|timestep too small|analysis aborted', log):
             raise RuntimeError(f'Simulation error; inspect {name}.log')
 
-    def data(name):
-        values = np.loadtxt(out / f'{name}.dat', skiprows=1, ndmin=2)
+    def data(self, name):
+        values = np.loadtxt(self.out / f'{name}.dat', skiprows=1, ndmin=2)
         if not np.isfinite(values).all():
             raise RuntimeError(f'Non-finite results in {name}')
         return values
 
-    def circuit(corner='typical', temp=27, vin=3.3, current=.001, cap=100e-12, standby=False):
-        net = corner_net(base, corner)
+    def circuit(self, corner='typical', temp=27, vin=3.3, current=.001, cap=100e-12, standby=False):
+        net = corner_net(self.base, corner)
         net = replace_once(net, 'VSUP VIN 0 3.3', f'VSUP VIN 0 {vin}')
         net = replace_once(net, 'VEN EN 0 3.3', f'VEN EN 0 {vin}')
         net = replace_once(net, 'VSTBY STBY 0 0', f'VSTBY STBY 0 {vin if standby else 0}')
@@ -134,27 +128,21 @@ def main():
         net = replace_once(net, 'CLOAD VOUT 0 100p', f'CLOAD VOUT 0 {cap}')
         return net + f'\n.temp {temp}\n'
 
-    corners = ['typical', 'ff', 'ss', 'fs', 'sf'] if args.full else ['typical']
-    temps = [-40, 27, 125] if args.full else [27]
-    volts = [3.0, 3.3, 3.6] if args.full else [3.3]
-    caps = [10e-12, 100e-12, 1e-9] if args.full else [100e-12]
-    loads = [0, 1e-5, 1e-4, .001, .01, .1]
-    pvts = list(product(corners, temps, volts))
-
-    def dc_case(case):
+    def dc_case(self, case):
         corner, temp, vin, standby = case
         name = f'dc_{corner}_{temp}_{vin}_{int(standby)}'
         maximum, step = (.001, .00001) if standby else (.1, .001)
-        run(name, circuit(corner, temp, vin, standby=standby),
-            f'dc ILOAD 0 {maximum} {step}\nwrdata {out / (name + ".dat")} '
-            'v(vout) i(vsup) i(vref) v(pgood) v(xdut.gate)')
+        self.run(name, self.circuit(corner, temp, vin, standby=standby),
+                 f'dc ILOAD 0 {maximum} {step}\nwrdata {self.out / (name + ".dat")} '
+                 'v(vout) i(vsup) i(vref) v(pgood) v(xdut.gate)')
         return dict(name=name, corner=corner, temp_C=temp, vin_V=vin, standby=standby,
-                    **dc_metrics(data(name), standby))
+                    **dc_metrics(self.data(name), standby))
 
-    def ac_case(case):
+    def ac_case(self, case):
+        out, run, data = self.out, self.run, self.data
         corner, temp, vin, cap, current, standby = case
         name = f'ac_{corner}_{temp}_{vin}_{cap}_{current}_{int(standby)}'
-        net = circuit(corner, temp, vin, current, cap, standby)
+        net = self.circuit(corner, temp, vin, current, cap, standby)
         # Tian's two-source probe keeps DC closed and accounts for loading
         # in both directions. Adaptive bias/local compensation remain closed;
         # this is an outer-loop measurement, not whole-circuit signoff.
@@ -177,6 +165,7 @@ def main():
                 'real(v(xdut.vfb)) imag(v(xdut.vfb))')
         voltage, current_data = data(name + '_voltage'), data(name + '_current')
         np.testing.assert_array_equal(voltage[:, 0], current_data[:, 0])
+        np.testing.assert_allclose(voltage[:, 0], np.logspace(0, 9, 1801))
         np.testing.assert_allclose(data(name + '_voltage_op'), data(name + '_current_op'),
                                    rtol=1e-6, atol=1e-8)
         op = float(data(name + '_voltage_op')[0, 1])
@@ -196,6 +185,76 @@ def main():
                     method='Tian two-excitation', **measured,
                     voltage_only_crossings_Hz_deg=margins(voltage[:, 0], legacy)['crossings_Hz_deg'])
 
+    def startup(self, name, resistance, corner, temp, vin=3.3):
+        net = replace_once(self.circuit(corner, temp, vin), 'ILOAD VOUT 0 0.001', f'RLOAD VOUT 0 {resistance}')
+        net = replace_once(net, f'VEN EN 0 {vin}',
+                           f'VEN EN 0 PWL(0 0 10u 0 11u {vin} 800u {vin} 801u 0)')
+        self.run(name, net, f'tran 20n 1.2m\nwrdata {self.out / (name + ".dat")} '
+                 'v(vout) v(pgood) v(en) v(xdut.vref_ss)')
+        d = self.data(name)
+        if d[-1, 0] < .0012 * .999:
+            raise ValueError('Truncated startup')
+        settled = float(d[np.argmin(abs(d[:, 0] - .00075)), 1])
+        discharged = d[(d[:, 0] >= .000801) & (d[:, 1] < .18), 0]
+        discharge_us = float((discharged[0] - .000801) * 1e6) if len(discharged) else None
+        off_pgood = float(d[-1, 2])
+        min_v, max_v = float(d[:, 1].min()), float(d[:, 1].max())
+        settled_ok = bool(LOW <= settled <= HIGH and d[-1, 1] < .01
+                          and off_pgood < .33 and discharge_us is not None
+                          and discharge_us < 10)
+        return dict(name=name, min_V=min_v, max_V=max_v, settled_V=settled, off_V=float(d[-1, 1]),
+                    off_pgood_V=off_pgood, discharge_90pct_us=discharge_us, settled_ok=settled_ok,
+                    startup_ok=bool(min_v >= STARTUP_MIN and max_v <= HIGH and settled_ok))
+
+    def modes(self, corner='typical', temp=27, vin=3.3):
+        net = replace_once(self.circuit(corner, temp, vin), 'VSTBY STBY 0 0',
+                           f'VSTBY STBY 0 PWL(0 0 200u 0 201u {vin} 600u {vin} 601u 0)')
+        self.run('modes', net, f'tran 20n 1m\nwrdata {self.out / "modes.dat"} v(vout) v(stby) i(vsup) v(pgood)')
+        d = self.data('modes')
+        if d[-1, 0] < .001 * .999:
+            raise ValueError('Truncated mode change')
+        return dict(name='modes', min_V=float(d[:, 1].min()), max_V=float(d[:, 1].max()),
+                    settled_ok=bool(np.all((d[:, 1] >= LOW) & (d[:, 1] <= HIGH))))
+
+    def pgood(self, corner='typical', temp=27, vin=3.3):
+        net = replace_once(self.circuit(corner, temp, vin),
+                           'XDUT VIN 0 VREF IBIAS EN STBY LDENB VOUT PGOOD VIN VIN VIN VIN ldo_top',
+                           f'XBIAS VIN 0 IBIAS EN STBY GATE ENB PB ldo_bias\nVGATE GATE 0 {vin}\n'
+                           'XPG VIN 0 PB EN ENB VREF VFB PGOOD ldo_pgood\n'
+                           'VFB VFB 0 PWL(0 .9 100u .9 1.1m 1.2 1.2m 1.2 2.2m .9)')
+        net = replace_once(net, 'ILOAD VOUT 0 0.001', 'RLOAD VOUT 0 1k')
+        self.run('pgood', net, f'tran 100n 2.3m\nwrdata {self.out / "pgood.dat"} v(vfb) v(pgood)')
+        d = self.data('pgood')
+        if d[-1, 0] < .0023 * .999:
+            raise ValueError('Truncated PGOOD ramp')
+        high = d[:, 2] > vin / 2
+        rises = np.where(~high[:-1] & high[1:])[0] + 1
+        falls = np.where(high[:-1] & ~high[1:])[0] + 1
+        rising = [float(1.5 * d[i, 1]) for i in rises]
+        falling = [float(1.5 * d[i, 1]) for i in falls]
+        return dict(rising_equivalent_vout_V=rising, falling_equivalent_vout_V=falling,
+                    ok=len(rising) == len(falling) == 1 and 1.59 < rising[0] < 1.65 and 1.50 < falling[0] < 1.56)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--full', action='store_true')
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument('--dc-only', action='store_true')
+    subset.add_argument('--ac-only', action='store_true')
+    parser.add_argument('--jobs', type=int, default=4)
+    parser.add_argument('--out', type=Path, default=ROOT / '.amp/in/sim')
+    parser.add_argument('--schematics', type=Path, default=SCHEMATICS)
+    args = parser.parse_args()
+    out = args.out.resolve()
+    bench = Bench(netlist(out, args.schematics), out, args.schematics)
+    circuit, run, data = bench.circuit, bench.run, bench.data
+    corners = ['typical', 'ff', 'ss', 'fs', 'sf'] if args.full else ['typical']
+    temps = [-40, 27, 125] if args.full else [27]
+    volts = [3.0, 3.3, 3.6] if args.full else [3.3]
+    caps = [10e-12, 100e-12, 1e-9] if args.full else [100e-12]
+    loads = [0, 1e-5, 1e-4, .001, .01, .1]
+    pvts = list(product(corners, temps, volts))
     failures = {}
     results = dict(full=args.full, failures=failures)
 
@@ -214,14 +273,14 @@ def main():
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         if not args.ac_only:
-            dc = list(pool.map(dc_case, [(*pvt, mode) for pvt in pvts for mode in [False, True]]))
+            dc = list(pool.map(bench.dc_case, [(*pvt, mode) for pvt in pvts for mode in [False, True]]))
             results['dc'] = dc
             failures['dc'] = sum(not r['dc_ok'] for r in dc)
             failures['standby_iq'] = sum(not r['iq_ok'] for r in dc)
         if not args.dc_only:
             cases = [(*pvt, cap, current, mode) for pvt in pvts for cap in caps
                      for mode in [False, True] for current in (loads if not mode else [0, .001])]
-            ac = list(pool.map(ac_case, cases))
+            ac = list(pool.map(bench.ac_case, cases))
             results['ac'] = ac
             failures['ac'] = sum(not r['pm_ok'] for r in ac)
     if args.ac_only:
@@ -271,50 +330,9 @@ def main():
         startups += [('startup_hot_ff', 1e12, 'ff', 125),
                      ('startup_cold_tt', 18, 'typical', -40),
                      ('startup_ss_27', 18, 'ss', 27), ('startup_ss_125', 18, 'ss', 125)]
-    for name, resistance, corner, temp in startups:
-        net = replace_once(circuit(corner, temp), 'ILOAD VOUT 0 0.001', f'RLOAD VOUT 0 {resistance}')
-        net = replace_once(net, 'VEN EN 0 3.3',
-                           'VEN EN 0 PWL(0 0 10u 0 11u 3.3 800u 3.3 801u 0)')
-        run(name, net, f'tran 20n 1.2m\nwrdata {out / (name + ".dat")} '
-            'v(vout) v(pgood) v(en) v(xdut.vref_ss)')
-        d = data(name)
-        settled = float(d[np.argmin(abs(d[:, 0] - .00075)), 1])
-        discharged = d[(d[:, 0] >= .000801) & (d[:, 1] < .18), 0]
-        discharge_us = float((discharged[0] - .000801) * 1e6) if len(discharged) else None
-        off_pgood = float(d[-1, 2])
-        min_v, max_v = float(d[:, 1].min()), float(d[:, 1].max())
-        settled_ok = bool(LOW <= settled <= HIGH and d[-1, 1] < .01
-                          and off_pgood < .33 and discharge_us is not None
-                          and discharge_us < 10)
-        transient.append(dict(name=name, min_V=min_v, max_V=max_v,
-                              settled_V=settled, off_V=float(d[-1, 1]),
-                              off_pgood_V=off_pgood, discharge_90pct_us=discharge_us,
-                              settled_ok=settled_ok,
-                              startup_ok=bool(min_v >= STARTUP_MIN and max_v <= HIGH
-                                              and settled_ok)))
-
-    net = replace_once(circuit(), 'VSTBY STBY 0 0', 'VSTBY STBY 0 PWL(0 0 200u 0 201u 3.3 600u 3.3 601u 0)')
-    run('modes', net, f'tran 20n 1m\nwrdata {out / "modes.dat"} v(vout) v(stby) i(vsup) v(pgood)')
-    d = data('modes')
-    transient.append(dict(name='modes', min_V=float(d[:, 1].min()), max_V=float(d[:, 1].max()),
-                          settled_ok=bool(np.all((d[:, 1] >= LOW) & (d[:, 1] <= HIGH)))))
-
-    # Comparator characterized separately with rising AND falling input.
-    net = replace_once(circuit(), 'XDUT VIN 0 VREF IBIAS EN STBY LDENB VOUT PGOOD VIN VIN VIN VIN ldo_top',
-                       'XBIAS VIN 0 IBIAS EN STBY GATE ENB PB ldo_bias\nVGATE GATE 0 3.3\n'
-                       'XPG VIN 0 PB EN ENB VREF VFB PGOOD ldo_pgood\n'
-                       'VFB VFB 0 PWL(0 .9 100u .9 1.1m 1.2 1.2m 1.2 2.2m .9)')
-    net = replace_once(net, 'ILOAD VOUT 0 0.001', 'RLOAD VOUT 0 1k')
-    run('pgood', net, f'tran 100n 2.3m\nwrdata {out / "pgood.dat"} v(vfb) v(pgood)')
-    d = data('pgood')
-    high = d[:, 2] > 1.65
-    rises = np.where(~high[:-1] & high[1:])[0] + 1
-    falls = np.where(high[:-1] & ~high[1:])[0] + 1
-    pgood = dict(rising_equivalent_vout_V=[float(1.5 * d[i, 1]) for i in rises],
-                 falling_equivalent_vout_V=[float(1.5 * d[i, 1]) for i in falls])
-    pgood['ok'] = bool(len(rises) == len(falls) == 1 and
-                       1.59 < pgood['rising_equivalent_vout_V'][0] < 1.65 and
-                       1.50 < pgood['falling_equivalent_vout_V'][0] < 1.56)
+    transient.extend(bench.startup(*case) for case in startups)
+    transient.append(bench.modes())
+    pgood = bench.pgood()
 
     results.update(transient=transient, pgood=pgood)
     failures.update(transient=sum(not r['settled_ok'] for r in transient),

@@ -1,5 +1,9 @@
 JOBS ?= 8
 SAMPLES ?= 100
+DC_SAMPLES ?= 300
+STEP_SAMPLES ?= 30
+EXT_OUT ?= verification/extended
+EXT_FLAGS ?=
 FIRST_SEED ?= 1
 MC_OUT ?= verification/mc
 MC_FLAGS ?=
@@ -12,6 +16,7 @@ REPORT ?= verification/performance
 .PHONY: help test sim sim-full test-quick sim-quick sim-reuse review report verify-layout
 .PHONY: test-dc test-stability test-transient test-line test-psrr test-noise test-load
 .PHONY: test-mc test-mc-full test-mismatch test-process test-combined
+.PHONY: test-package test-extended test-pvt-extra test-mc-targeted test-pilot
 
 help: ## List commands (default; no simulation)
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' Makefile
@@ -66,6 +71,25 @@ test-mc: ## All three seeded DC screens at 27 C / 3.3 V
 
 test-mc-full: ## All three DC screens over 3 temperatures and 3 supplies
 	$(MAKE) test-mc MC_FLAGS="--temps -40 27 125 --volts 3.0 3.3 3.6 $(MC_FLAGS)"
+
+test-pvt-extra: ## Expanded PVT, including separate 1 nF characterization
+	python3 sim/check_extended.py pvt --jobs $(JOBS) --out "$(EXT_OUT)" $(EXT_FLAGS)
+
+test-mc-targeted: ## Fixed-corner mismatch: PM and PSRR (100 seeds), steps (30)
+	python3 sim/check_extended.py mc --jobs $(JOBS) --out "$(EXT_OUT)" --first-seed $(FIRST_SEED) \
+		--samples $(SAMPLES) --step-samples $(STEP_SAMPLES) $(EXT_FLAGS)
+
+test-pilot: ## One case per added bench plus two nominal DC seeds
+	$(MAKE) -k test-pvt-extra test-mc-targeted test-mc EXT_FLAGS="--pilot $(EXT_FLAGS)" \
+		MC_OUT="$(EXT_OUT)/pilot/dc" SAMPLES=2
+
+test-extended: ## Resume extra PVT, targeted mismatch and 300-seed full DC MC
+	@failed=0; $(MAKE) -k test-pvt-extra test-mc-targeted || failed=1; \
+		$(MAKE) test-mc-full SAMPLES=$(DC_SAMPLES) || failed=1; exit $$failed
+
+test-package: ## Fresh baseline and report, then resumable extended checks
+	@failed=0; $(MAKE) test || failed=1; $(MAKE) report || failed=1; \
+		$(MAKE) test-extended || failed=1; exit $$failed
 
 report: ## Export Markdown, CSV and manifest from saved RESULTS (no simulation)
 	python3 sim/make_report.py --results "$(RESULTS)" --out "$(REPORT)"

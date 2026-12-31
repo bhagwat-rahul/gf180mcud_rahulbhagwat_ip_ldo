@@ -1,0 +1,2 @@
+corner,temp_C,vin_V,load_mA,cap_pF,status,load_A,cap_F,psrr_1k_db,psrr_100k_db,psrr_1m_db,psrr_10m_db,psrr_min_db,last_freq_40db_hz
+typical,-40,3.0,0.01,10,PASS,1e-05,1e-11,72.92027913719397,44.88587243587501,31.191917304443738,11.25549045498018,-0.10470603333330435,501187.2336272806

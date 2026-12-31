@@ -1,0 +1,2 @@
+corner,temp_C,vin_V,load_mA,cap_pF,status,load_A,cap_F,vn_1k_nv,vn_100k_nv,vn_1m_nv,rms_10_100k_uv,rms_10_1m_uv
+typical,-40,3.0,0.01,10,PASS,1e-05,1e-11,295.3073505437204,32.89456998670863,13.798351569276118,28.585548399956508,33.61777151141507

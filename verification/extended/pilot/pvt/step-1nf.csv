@@ -1,0 +1,2 @@
+corner,temp_C,vin_V,cap_pF,direction,status,edge_ns,max_step_ns,initial_V,min_V,max_V,final_V,recovery_us,peak_gate_source_A,peak_gate_sink_A,peak_supply_A,stimulus_ok,initial_ok,excursion_ok,recovery_ok
+typical,-40,3.0,1000,down,PASS,100.0,2,1.8004866451529098,1.795645292611092,1.8570904424456174,1.8005746436213275,0.005444847075161926,0.00041445202132771276,0.00022193393131577605,0.11639322242002555,True,True,True,True

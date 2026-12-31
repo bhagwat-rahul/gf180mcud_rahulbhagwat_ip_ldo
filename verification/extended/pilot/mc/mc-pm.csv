@@ -1,0 +1,2 @@
+corner,temp_C,vin_V,standby,load_mA,cap_pF,seed,status,min_pm_deg,op_vout_V,single_crossover,valid
+ss,-40,3.6,True,0,1000,1,PASS,61.59132794718703,1.8046423169651815,True,True

@@ -36,6 +36,9 @@ def one(base_text, out, corner, temp, vin, load, cap):
                  f'wrdata {out / (name + ".dat")} frequency onoise_spectrum')
         d = np.loadtxt(out / f'{name}.dat', skiprows=1, ndmin=2)
         f, vn = d[:, 0], d[:, 2]
+        np.testing.assert_allclose(f, np.logspace(1, 6, 251))
+        if not np.isfinite(vn).all():
+            raise ValueError('Non-finite noise spectrum')
         at = lambda x: float(np.interp(x, f, vn))
         rms_100k = rms_noise(f, vn, 1e5) * 1e6
         rms_1m = rms_noise(f, vn, 1e6) * 1e6

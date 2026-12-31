@@ -1,0 +1,2 @@
+corner,temp_C,vin_V,status,rising_equivalent_vout_V,falling_equivalent_vout_V
+typical,-40,3.0,PASS,[1.6238606803706406],[1.5329474999998491]

@@ -1,0 +1,2 @@
+corner,temp_C,vin_V,load_mA,status,min_V,max_V,settled_V,off_V,off_pgood_V,discharge_90pct_us,settled_ok,startup_ok
+typical,-40,3.0,0,PASS,-0.01580401353206641,1.8005801119980942,1.8005746434936452,1.1175761576771643e-05,5.824822032919748e-09,0.3648897275149556,True,True

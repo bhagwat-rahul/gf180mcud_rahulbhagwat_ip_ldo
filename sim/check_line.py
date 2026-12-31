@@ -57,16 +57,18 @@ def dc_case(base_text, out, corner, temp, load):
     return result
 
 
-def tran_case(base_text, out, corner, temp, load, direction, edge_ns):
+def tran_case(base_text, out, corner, temp, load, direction, edge_ns, cap_pf=100):
     name = f'line_tran_{corner}_{temp:g}_{load:g}_{direction}_{edge_ns:g}'
     edge = edge_ns * 1e-9
-    net = make_net(base_text, corner, temp, 3.3, load, 100e-12,
+    net = make_net(base_text, corner, temp, 3.3, load, cap_pf * 1e-12,
                    supply=pwl_line(direction, edge=edge))
     try:
         simulate(out, name, net,
                  f'tran 20n 140u\nwrdata {out / (name + ".dat")} v(vout)')
         d = np.loadtxt(out / f'{name}.dat', skiprows=1, ndmin=2)
         t, v = d[:, 0], d[:, 1]
+        if not np.isfinite(d).all() or t[-1] < 140e-6 * .999:
+            raise ValueError('Invalid VIN pulse trace')
         pre = float(np.interp(49e-6, t, v))
         active = (t >= 50e-6) & (t <= 130e-6)
         dev = float(np.max(np.abs(v[active] - pre))) * 1e3

@@ -22,21 +22,42 @@ FIELDS = ['corner', 'temp_C', 'vin_V', 'seed', 'status', 'run_min_V', 'run_max_V
           'standby_min_V', 'standby_max_V', 'standby_iq_uA']
 
 
+def prepare(work, extra_scripts=()):
+    base = netlist(work)
+    sources = json.loads((work / 'sources.json').read_text())
+    for script in ('check_mc', 'run', 'check_loopgain', 'ldo_tb_utils', *extra_scripts):
+        path = ROOT / 'sim' / (script + '.py')
+        sources[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
+    sources['netlist'] = hashlib.sha256(base.encode()).hexdigest()
+    version = subprocess.check_output(['ngspice', '-v'], text=True).strip()
+    fingerprint = hashlib.sha256((version + json.dumps(sources, sort_keys=True)).encode()).hexdigest()
+    return base, sources, version, work / fingerprint[:16]
+
+
+def checkpoint(path, row):
+    temp = path.with_suffix('.tmp')
+    temp.write_text(json.dumps(row, allow_nan=False))
+    temp.replace(path)
+
+
+def seeded(net, mode, seed):
+    if mode != 'mismatch':
+        net = replace_once(net, 'sw_stat_global=0', 'sw_stat_global=1')
+    if mode != 'process':
+        net = replace_once(net, 'sw_stat_mismatch=0', 'sw_stat_mismatch=1')
+    return net + f'\n.option seed={seed}\n'
+
+
 def draw(base, mode, work, case, force):
     corner, temp, vin, seed = case
     row = dict(corner=corner, temp_C=temp, vin_V=vin, seed=seed)
     out = work / f'{corner}_{temp}_{vin}_{seed}'
     saved = out / 'result.json'
     if saved.exists() and not force:
-        return json.loads(saved.read_text())
+        return json.loads(saved.read_text()), True
     saved.unlink(missing_ok=True)
     net = make_net(base, 'typical' if corner == 'tt' else corner, temp, vin, en=vin)
-    if mode != 'mismatch':
-        net = replace_once(net, 'sw_stat_global=0', 'sw_stat_global=1')
-    if mode != 'process':
-        net = replace_once(net, 'sw_stat_mismatch=0', 'sw_stat_mismatch=1')
-    # Set the seed before model evaluation. Do not reset between the two sweeps.
-    net += f'\n.option seed={seed}\n'
+    net = seeded(net, mode, seed)
     for name in ('run', 'standby'):
         (out / f'{name}.dat').unlink(missing_ok=True)
     try:
@@ -51,13 +72,13 @@ wrdata {out}/standby.dat v(vout) i(vsup) i(vref) v(stby)''')
         r, s = dc_metrics(run, False), dc_metrics(standby, True)
     except (subprocess.CalledProcessError, OSError, RuntimeError, ValueError, IndexError) as exc:
         print(f'ERROR {out}: {exc}', flush=True)
-        return dict(row, status='ERROR')
+        return dict(row, status='ERROR'), False
     ok = r['dc_ok'] and s['dc_ok'] and s['iq_ok']
     row.update(status='PASS' if ok else 'FAIL', run_min_V=r['vout_min_V'], run_max_V=r['vout_max_V'],
                standby_min_V=s['vout_min_V'], standby_max_V=s['vout_max_V'],
                standby_iq_uA=s['iq_total_max_A'] * 1e6)
-    saved.write_text(json.dumps(row))
-    return row
+    checkpoint(saved, row)
+    return row, False
 
 
 def main():
@@ -81,16 +102,7 @@ def main():
     corners = (args.corners or CORNERS) if args.mc == 'mismatch' else ['statistical']
     conditions = list(dict.fromkeys(product(corners, args.temps, args.volts)))
     seeds = range(args.first_seed, args.first_seed + args.samples)
-    work = ROOT / '.amp/in/mc' / args.mc
-    base = netlist(work)
-    sources = json.loads((work / 'sources.json').read_text())
-    for script in ('check_mc', 'run', 'check_loopgain', 'ldo_tb_utils'):
-        path = ROOT / 'sim' / (script + '.py')
-        sources[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
-    sources['netlist'] = hashlib.sha256(base.encode()).hexdigest()
-    version = subprocess.check_output(['ngspice', '-v'], text=True).strip()
-    fingerprint = hashlib.sha256((version + json.dumps(sources, sort_keys=True)).encode()).hexdigest()
-    work = work / fingerprint[:16]
+    base, sources, version, work = prepare(ROOT / '.amp/in/mc' / args.mc)
     out = args.out / args.mc
     out.mkdir(parents=True, exist_ok=True)
     lines = [f'# LDO DC Monte Carlo: {args.mc}', '',
@@ -103,11 +115,12 @@ def main():
     with ThreadPoolExecutor(args.jobs) as pool:
         for condition in conditions:
             cases = [(*condition, seed) for seed in seeds]
-            group = list(pool.map(lambda c: draw(base, args.mc, work, c, args.force), cases))
+            completed = pool.map(lambda c: draw(base, args.mc, work, c, args.force), cases)
+            group, reused = zip(*completed)
             rows.extend(group)
             valid = [r for r in group if r['status'] != 'ERROR']
             passed = sum(r['status'] == 'PASS' for r in group)
-            print(args.mc, *condition, f'{passed}/{len(group)} passed', flush=True)
+            print(args.mc, *condition, f'{passed}/{len(group)} passed; {sum(reused)} reused', flush=True)
             stats = []
             for mode in ('run', 'standby'):
                 low = min((r[mode + '_min_V'] for r in valid), default=None)

@@ -1,0 +1,2 @@
+corner,temp_C,vin_V,status,min_V,max_V,settled_ok
+typical,-40,3.0,PASS,1.7767877802944796,1.8359905348468155,True
