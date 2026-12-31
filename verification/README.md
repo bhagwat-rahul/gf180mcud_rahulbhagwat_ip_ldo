@@ -1,10 +1,12 @@
 # Slot 17 verification
 
-## Saved results
+## Full run, 31 December 2026
 
-The [December 12 PVT report](pvt/README.md) covers TT (`typical`), SS, FF, SF and FS, −40/27/125 °C and 3.0/3.3/3.6 V. Its [90 DC sweeps](pvt/dc.csv) and [1,080 AC cases](pvt/ac.csv) passed. The report retains the original numerical stability failure. The [separate stability rerun](stability-rerun.json) used the same four AC cases with the corrected pulse stimulus. All pulses decayed and the worst waveform disagreement was 4.24% (limit <5%). This is not a new full run.
-
-At 27 °C and 3.3 V, the eight-seed pilots passed [40/40 local mismatch](pilot/mismatch/README.md), [8/8 global process](pilot/process/README.md) and [8/8 combined](pilot/combined/README.md) draws. At FF, 125 °C and 3.6 V, [seeds 4, 6 and 8](pilot/hot/mismatch/samples.csv) exceeded 20 µA standby current, peaking at 20.4094 µA. All eight stayed in the DC voltage band. These are paired samples, not a yield estimate.
+- The [baseline electrical suite](performance/README.md) **passed**. Of 21,450 extended cases, **358 failed electrical limits** and none had simulator errors.
+- [Extended PVT](extended/full/pvt/README.md): 11 mode-transition and 14 programmable-load cases failed out of 1,290.
+- [Targeted mismatch](extended/full/mc/README.md) failures: 23/600 phase margin, 116/600 PSRR and 13/60 load steps.
+- DC Monte Carlo failures: [172/13,500 mismatch](mc/mismatch/README.md), [2/2,700 process](mc/process/README.md) and [7/2,700 combined](mc/combined/README.md).
+- Monte Carlo used schematics only. Repeated seeds and deliberately selected weak corners make these rates unsuitable for estimating silicon yield.
 
 ## Extended verification
 
@@ -16,10 +18,6 @@ Run from the repository root inside IIC-OSIC with GF180MCU-D. **`make test-exten
 | `make test-pvt-extra` | Additional schematic checks below | `verification/extended/full/pvt/` |
 | `make test-mc-targeted` | 100 local mismatch seeds each at six PM and six PSRR points; 30 each at two load steps | `verification/extended/full/mc/` |
 | `make test-mc-full SAMPLES=300` | 18,900 paired DC draws across 63 conditions | `verification/mc/` |
-
-The [deterministic pilot](extended/pilot/pvt/README.md) flags [load code 0x1](extended/pilot/pvt/codes.csv) at TT, −40 °C, 3.0 V: VOUT ≈1.54 V and PGOOD low in the DC solution. The [targeted mismatch pilot](extended/pilot/mc/README.md) is a smoke test, not a yield measurement.
-
-The [three-seed PSRR resume check](extended/psrr-resume-check/mc-psrr.csv) passed 16 of 18 cases. At SS, 125 °C, 3.0 V and zero external load, mismatch seed 3 missed the 20 dB limit at 1 MHz with both 1 nF (19.809 dB) and 100 pF (19.987 dB). These are two conditions for the same seed. The full sweep has not run.
 
 **Resume:** repeat `make test-extended` in the same checkout. Completed cases, including electrical failures, are saved individually under `.amp/in/extended/` and `.amp/in/mc/`. Simulator errors and interrupted cases run again. Changes to the simulation sources, netlist, PDK inputs or ngspice version invalidate the corresponding cache. The CSVs are review evidence, not a replacement for this local cache.
 
